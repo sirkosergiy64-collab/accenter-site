@@ -103,12 +103,12 @@ footer{background:var(--band);color:#a69e92;font-size:13px;text-align:center;pad
 .tb{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid #3a352e;background:#2a2621;color:var(--cream);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .tb:hover{border-color:var(--gold)}
 .fvl{display:flex;flex-direction:column;gap:10px;margin:8px 0 0}
-.fvi{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.fvi{display:grid;grid-template-columns:76px minmax(0,1fr) 42px;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 .fvi img{width:76px;height:76px;object-fit:cover;border-radius:10px;display:block}
 .fvi .fva{font-size:12px;color:var(--mute)}.fvi .fvn{font-weight:600;color:var(--ink);text-decoration:none;display:block;margin:1px 0 6px;line-height:1.25}
 .fvi select{max-width:100%;font:14px Inter,sans-serif;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .fvq{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;margin-top:8px}.fvq button{width:34px;height:32px;border:0;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}.fvq span{min-width:22px;text-align:center;font-weight:600}
-.fvpr{text-align:right;white-space:nowrap;font-weight:600;color:var(--ink)}.fvpr small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.fvpr{font-weight:600;color:var(--ink);margin-top:6px}.fvpr small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .fvx{border:0;background:transparent;color:var(--mute);font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}
 .ftot{position:sticky;bottom:0;z-index:3;background:var(--band);color:var(--cream);border-radius:16px;padding:14px 16px;margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
 .ftot b{font:500 22px Lora,serif}.ftot small{display:block;color:#a69e92;font-size:12.5px;max-width:42ch}
@@ -119,7 +119,7 @@ body.favv .hlp,body.favv .up{display:none!important}
 .ffab.show{display:inline-flex}.ffab svg{width:18px;height:18px;fill:#1d1a16}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;background:#1d1a16;color:#EEE8DC;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;font:14px Inter,sans-serif;display:none;gap:10px;align-items:center;max-width:92vw}
 .toast.show{display:flex}.toast span{white-space:nowrap}.toast button{white-space:nowrap;border:0;background:none;color:var(--gold);font:600 14px Inter,sans-serif;cursor:pointer;padding:0}
-@media(max-width:560px){.fvi{grid-template-columns:64px minmax(0,1fr)}.fvi img{width:64px;height:64px}.fvpr{grid-column:2;text-align:left}}
+@media(max-width:560px){.fvi{grid-template-columns:64px minmax(0,1fr) 42px}.fvi img{width:64px;height:64px}}
 .tb.g{background:var(--gold);color:#1d1a16;border-color:var(--gold)}
 .tb.fv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.tb.fv.on svg{fill:var(--gold);stroke:var(--gold)}
 #fcnt{color:var(--gold)}
@@ -302,31 +302,29 @@ function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('f
 let FQ=ls.get('accFavQ',{});
 const fq=a=>FQ[a]||(FQ[a]={i:0,q:1});
 function favItems(){return [...FAV].map(a=>DATA.find(d=>d.a===a)).filter(Boolean)}
-function favLine(d){const s=fq(d.a),r=d.p[Math.min(s.i,d.p.length-1)]||[null,null,null];return{r,q:s.q,lo:r[1]==null?null:r[1]*s.q,from:r[1]!=null&&r[1]!==r[2]}}
+function favLine(d){const s=fq(d.a),r=d.p[Math.min(s.i,d.p.length-1)]||[null,null,null];return{r,q:1,lo:r[1]==null?null:r[1],from:r[1]!=null&&r[1]!==r[2]}}
 function favPanel(){
   const it=favItems();
   if(!it.length)return '<p class="empty">Тут поки порожньо. Натискайте ♡ на картках моделей — вони збережуться тут, навіть якщо закрити сторінку.</p>';
   let tot=0,req=0,from=false,qn=0;
   const rows=it.map(d=>{const L=favLine(d);qn+=L.q;if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
     const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
-    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}<div><span class="fvq"><button class="fvm" aria-label="Менше">−</button><span>${L.q}</span><button class="fvp" aria-label="Більше">+</button></span> <button class="fvx">Прибрати</button></div></div><div class="fvpr">${L.lo==null?'за запитом':(L.from?'від ':'')+one(L.lo)}${L.q>1&&L.lo!=null?`<small>${L.q} × ${one(L.r[1])}</small>`:''}</div></div>`}).join('');
+    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fav on fvh" aria-pressed="true" aria-label="Прибрати з обраного">${heart}</button></div>`}).join('');
   return `<div class="fvl">${rows}</div>
-  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')} · ${pl(qn,'предмет','предмети','предметів')}${req?' · '+req+' з ціною за запитом':''}</small><b>Разом: ${tot?(from?'від ':'')+one(tot):'за запитом'}</b><small>Ціни з доставкою до Львова. Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати менеджеру</button></div>
+  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати менеджеру</button></div>
   <p class="fnote">Обране зберігається в цьому браузері. Щоб переглянути з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
 }
 function favText(){
   const it=favItems();let tot=0,from=false,req=0;
   const lines=it.map((d,i)=>{const L=favLine(d);if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
-    return `${i+1}. ${d.a} — ${d.n}${d.p.length>1||d.p[0]?', '+L.r[0]:''}${L.q>1?' × '+L.q:''} — ${L.lo==null?'ціна за запитом':(L.from?'від ':'')+one(L.lo)}`});
+    return `${i+1}. ${d.a} — ${d.n}${d.p.length>1||d.p[0]?', '+L.r[0]:''} — ${L.lo==null?'ціна за запитом':(L.from?'від ':'')+one(L.lo)}`});
   return `Добрий день! Мене цікавлять моделі з каталогу Accenter:\n${lines.join('\n')}\nРазом: ${tot?(from?'від ':'')+one(tot):'за запитом'}${req?' (+ '+req+' з ціною за запитом)':''}\nДобірка: ${SITE}?sel=${[...FAV].map(encodeURIComponent).join(',')}`;
 }
 function saveQ(){ls.set('accFavQ',FQ)}
 main.addEventListener('change',e=>{const s=e.target.closest('.fvs');if(!s)return;fq(s.closest('.fvi').dataset.a).i=+s.value;saveQ();render()});
 main.addEventListener('click',e=>{
   const fi=e.target.closest('.fvi');if(!fi)return;const a=fi.dataset.a,s=fq(a);
-  if(e.target.closest('.fvm')){s.q=Math.max(1,s.q-1);saveQ();render()}
-  else if(e.target.closest('.fvp')){s.q=Math.min(99,s.q+1);saveQ();render()}
-  else if(e.target.closest('.fvx')){FAV.delete(a);delete FQ[a];saveQ();saveFav();VIEW.set=new Set(FAV);render()}
+  if(e.target.closest('.fvh')){FAV.delete(a);delete FQ[a];saveQ();saveFav();VIEW.set=new Set(FAV);render()}
 });
 main.addEventListener('click',e=>{if(!e.target.closest('#fsend'))return;$('toast').classList.remove('show');const txt=favText();
   openSheet('Надіслати обране менеджеру','Натисніть месенджер — список уже скопійовано, вставте його в чат.',[['Telegram · @accentrua','#2AABEE','https://t.me/accentrua'],['WhatsApp','#2BB741','https://wa.me/'+PHONE+'?text='+encodeURIComponent(txt)],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Список скопійовано — вставте його в чат.');
