@@ -178,8 +178,6 @@ body.favv .hlp,body.favv .up{display:none!important}
    <p class="lead">Доставка ексклюзивних меблів в Україну та Європу з кращих фабрик Китаю, а також виготовлення під ваш запит.</p>
    <p class="sub" id="cnt">Авторські меблі під замовлення</p>
    <p class="cond">Виготовлення під замовлення, передоплата 50%. Ціни під ключ: доставка з Китаю до Львова, розмитнення й усі інші витрати вже включені; доставку по Україні сплачуєте за тарифом перевізника (Нова пошта або інший). Ціни в доларах США. Оплата в доларах, гривнях або криптовалюті, безготівково — на рахунок ФОП або ТОВ, або готівкою в офісі у Львові. Курс фіксуємо перед оплатою.</p>
-   <a class="nwl" href="?nw" style="text-decoration:none;background:transparent;border:1px solid #C9A063;color:#C9A063">Новинки тижня →</a>
-   <button class="nwl" id="nwl">Нова колекція: травертин, камінь і скло →</button>
    <p class="ask">За додатковими питаннями по моделях або за додатковими фото пишіть в особисті повідомлення.</p>
    <div class="ct">
     <a href="tel:+380735058504"><i style="background:#C9A063"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></i><b>073 505 85 04</b></a>
@@ -297,7 +295,7 @@ function banner(){
    ?`<div class="bn"><b>Обране · ${pl(n,'модель','моделі','моделей')}</b><span>${n?'<button class="tb" id="share">Поділитися добіркою</button>':''}<button class="tb" id="all">← До каталогу</button></span></div>`
    :`<div class="bn"><b>${VIEW.kind==='one'?'Модель за посиланням':VIEW.kind==='new'?'Нова колекція · травертин, камінь, скло':VIEW.kind==='nw'?'Новинки тижня · '+pl(n,'модель','моделі','моделей'):VIEW.kind==='fab'?'Усі моделі однієї фабрики · '+pl(n,'модель','моделі','моделей'):'Добірка · '+pl(n,'модель','моделі','моделей')}</b><span>${VIEW.kind==='sel'?'<button class="tb" id="addall">Додати в обране</button>':''}<button class="tb g" id="all">Весь каталог</button></span></div>`;
 }
-$('nwl').onclick=()=>setView({kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))});
+if($('nwl'))$('nwl').onclick=()=>setView({kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))});
 function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').textContent='Обране · '+FAV.size;fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
 let FQ=ls.get('accFavQ',{});
 const fq=a=>FQ[a]||(FQ[a]={i:0,q:1});
