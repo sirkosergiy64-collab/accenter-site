@@ -101,7 +101,26 @@ footer{background:var(--band);color:#a69e92;font-size:13px;text-align:center;pad
 .tools{display:flex;gap:8px;align-items:center;flex:1 1 100%;flex-wrap:wrap}
 .tools .q{flex:1 1 200px;width:auto}
 .tb{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid #3a352e;background:#2a2621;color:var(--cream);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.tb:hover{border-color:var(--gold)}.tb.g{background:var(--gold);color:#1d1a16;border-color:var(--gold)}
+.tb:hover{border-color:var(--gold)}
+.fvl{display:flex;flex-direction:column;gap:10px;margin:8px 0 0}
+.fvi{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.fvi img{width:76px;height:76px;object-fit:cover;border-radius:10px;display:block}
+.fvi .fva{font-size:12px;color:var(--mute)}.fvi .fvn{font-weight:600;color:var(--ink);text-decoration:none;display:block;margin:1px 0 6px;line-height:1.25}
+.fvi select{max-width:100%;font:14px Inter,sans-serif;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fvq{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;margin-top:8px}.fvq button{width:34px;height:32px;border:0;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}.fvq span{min-width:22px;text-align:center;font-weight:600}
+.fvpr{text-align:right;white-space:nowrap;font-weight:600;color:var(--ink)}.fvpr small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.fvx{border:0;background:transparent;color:var(--mute);font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}
+.ftot{position:sticky;bottom:0;z-index:3;background:var(--band);color:var(--cream);border-radius:16px;padding:14px 16px;margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+.ftot b{font:500 22px Lora,serif}.ftot small{display:block;color:#a69e92;font-size:12.5px;max-width:42ch}
+.ftot .tb{border-color:var(--gold);margin-left:auto}
+body.favv .hlp,body.favv .up{display:none!important}
+.fnote{color:var(--mute);font-size:13px;margin:6px 2px 0}
+.ffab{position:fixed;right:14px;bottom:86px;z-index:20;display:none;align-items:center;gap:8px;padding:12px 16px;border-radius:99px;background:var(--gold);color:#1d1a16;font:600 15px Inter,sans-serif;border:0;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.ffab.show{display:inline-flex}.ffab svg{width:18px;height:18px;fill:#1d1a16}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;background:#1d1a16;color:#EEE8DC;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;font:14px Inter,sans-serif;display:none;gap:10px;align-items:center;max-width:92vw}
+.toast.show{display:flex}.toast span{white-space:nowrap}.toast button{white-space:nowrap;border:0;background:none;color:var(--gold);font:600 14px Inter,sans-serif;cursor:pointer;padding:0}
+@media(max-width:560px){.fvi{grid-template-columns:64px minmax(0,1fr)}.fvi img{width:64px;height:64px}.fvpr{grid-column:2;text-align:left}}
+.tb.g{background:var(--gold);color:#1d1a16;border-color:var(--gold)}
 .tb.fv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.tb.fv.on svg{fill:var(--gold);stroke:var(--gold)}
 #fcnt{color:var(--gold)}
 .cur{display:inline-flex;border:1px solid #3a352e;border-radius:99px;overflow:hidden}
@@ -195,6 +214,8 @@ footer{background:var(--band);color:#a69e92;font-size:13px;text-align:center;pad
 <footer>Accenter · авторські меблі · 073 505 85 04 · t.me/accentr_home</footer>
 <button class="up" id="up" aria-label="Нагору">↑</button>
 <div class="lbx" id="lbx"><img alt=""></div>
+<button class="ffab" id="ffab" aria-label="Переглянути обране"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span id="ffabn">Обране · 0</span></button>
+<div class="toast" id="toast"><span id="toastt"></span><button id="toastb">Переглянути →</button></div>
 <div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
  <button class="x" id="shx" aria-label="Закрити">×</button>
  <h3 id="shT">Запитати про модель</h3>
@@ -243,6 +264,7 @@ function filtered(){
   const f=q.value.trim().toLowerCase();
   return DATA.filter(d=>{
     if(VIEW&&!VIEW.set.has(d.a))return false;
+    if(VIEW&&VIEW.kind==='fav')return true;
     if(f&&!(d.a+' '+d.n+' '+(d.d||'')+' '+d.c+' '+d.m.join(' ')).toLowerCase().includes(f))return false;
     if(F.s.size&&!d.s.some(x=>F.s.has(x)))return false;
     if(F.mt.size&&!d.mt.some(x=>F.mt.has(x)))return false;
@@ -258,6 +280,7 @@ function render(){
   $('fcnt').textContent=n?'· '+n:'';
   $('fdone').textContent='Показати '+pl(list.length,'модель','моделі','моделей');
   banner();
+  if(VIEW&&VIEW.kind==='fav'){main.innerHTML=favPanel();return}
   if(!list.length){main.innerHTML='<p class="empty">Нічого не знайдено. Змініть фільтри або пошук.</p>';return}
   main.innerHTML=CATS.map((c,i)=>{
     const items=list.filter(d=>d.c===c); if(!items.length)return '';
@@ -271,12 +294,51 @@ function banner(){
   b.hidden=false;
   const n=[...VIEW.set].filter(a=>DATA.some(d=>d.a===a)).length;
   b.innerHTML=VIEW.kind==='fav'
-   ?`<div class="bn"><b>Обране · ${pl(n,'модель','моделі','моделей')}</b><span>${n?'<button class="tb g" id="share">Поділитися добіркою</button>':'Натискайте ♡ на картках, щоб зібрати добірку.'}<button class="tb" id="all">Весь каталог</button></span></div>`
+   ?`<div class="bn"><b>Обране · ${pl(n,'модель','моделі','моделей')}</b><span>${n?'<button class="tb" id="share">Поділитися добіркою</button>':''}<button class="tb" id="all">← До каталогу</button></span></div>`
    :`<div class="bn"><b>${VIEW.kind==='one'?'Модель за посиланням':VIEW.kind==='new'?'Нова колекція · травертин, камінь, скло':VIEW.kind==='nw'?'Новинки тижня · '+pl(n,'модель','моделі','моделей'):VIEW.kind==='fab'?'Усі моделі однієї фабрики · '+pl(n,'модель','моделі','моделей'):'Добірка · '+pl(n,'модель','моделі','моделей')}</b><span>${VIEW.kind==='sel'?'<button class="tb" id="addall">Додати в обране</button>':''}<button class="tb g" id="all">Весь каталог</button></span></div>`;
 }
 $('nwl').onclick=()=>setView({kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))});
-function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('favbtn').classList.toggle('on',FAV.size>0)}
-function setView(v){VIEW=v;try{history.replaceState(null,'',location.pathname)}catch(_){}render();scrollTo({top:document.querySelector('.bar').offsetTop,behavior:'instant'})}
+function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').textContent='Обране · '+FAV.size;fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
+let FQ=ls.get('accFavQ',{});
+const fq=a=>FQ[a]||(FQ[a]={i:0,q:1});
+function favItems(){return [...FAV].map(a=>DATA.find(d=>d.a===a)).filter(Boolean)}
+function favLine(d){const s=fq(d.a),r=d.p[Math.min(s.i,d.p.length-1)]||[null,null,null];return{r,q:s.q,lo:r[1]==null?null:r[1]*s.q,from:r[1]!=null&&r[1]!==r[2]}}
+function favPanel(){
+  const it=favItems();
+  if(!it.length)return '<p class="empty">Тут поки порожньо. Натискайте ♡ на картках моделей — вони збережуться тут, навіть якщо закрити сторінку.</p>';
+  let tot=0,req=0,from=false,qn=0;
+  const rows=it.map(d=>{const L=favLine(d);qn+=L.q;if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
+    const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
+    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}<div><span class="fvq"><button class="fvm" aria-label="Менше">−</button><span>${L.q}</span><button class="fvp" aria-label="Більше">+</button></span> <button class="fvx">Прибрати</button></div></div><div class="fvpr">${L.lo==null?'за запитом':(L.from?'від ':'')+one(L.lo)}${L.q>1&&L.lo!=null?`<small>${L.q} × ${one(L.r[1])}</small>`:''}</div></div>`}).join('');
+  return `<div class="fvl">${rows}</div>
+  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')} · ${pl(qn,'предмет','предмети','предметів')}${req?' · '+req+' з ціною за запитом':''}</small><b>Разом: ${tot?(from?'від ':'')+one(tot):'за запитом'}</b><small>Ціни з доставкою до Львова. Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати менеджеру</button></div>
+  <p class="fnote">Обране зберігається в цьому браузері. Щоб переглянути з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
+}
+function favText(){
+  const it=favItems();let tot=0,from=false,req=0;
+  const lines=it.map((d,i)=>{const L=favLine(d);if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
+    return `${i+1}. ${d.a} — ${d.n}${d.p.length>1||d.p[0]?', '+L.r[0]:''}${L.q>1?' × '+L.q:''} — ${L.lo==null?'ціна за запитом':(L.from?'від ':'')+one(L.lo)}`});
+  return `Добрий день! Мене цікавлять моделі з каталогу Accenter:\n${lines.join('\n')}\nРазом: ${tot?(from?'від ':'')+one(tot):'за запитом'}${req?' (+ '+req+' з ціною за запитом)':''}\nДобірка: ${SITE}?sel=${[...FAV].map(encodeURIComponent).join(',')}`;
+}
+function saveQ(){ls.set('accFavQ',FQ)}
+main.addEventListener('change',e=>{const s=e.target.closest('.fvs');if(!s)return;fq(s.closest('.fvi').dataset.a).i=+s.value;saveQ();render()});
+main.addEventListener('click',e=>{
+  const fi=e.target.closest('.fvi');if(!fi)return;const a=fi.dataset.a,s=fq(a);
+  if(e.target.closest('.fvm')){s.q=Math.max(1,s.q-1);saveQ();render()}
+  else if(e.target.closest('.fvp')){s.q=Math.min(99,s.q+1);saveQ();render()}
+  else if(e.target.closest('.fvx')){FAV.delete(a);delete FQ[a];saveQ();saveFav();VIEW.set=new Set(FAV);render()}
+});
+main.addEventListener('click',e=>{if(!e.target.closest('#fsend'))return;$('toast').classList.remove('show');const txt=favText();
+  openSheet('Надіслати обране менеджеру','Натисніть месенджер — список уже скопійовано, вставте його в чат.',[['Telegram · @accentrua','#2AABEE','https://t.me/accentrua'],['WhatsApp','#2BB741','https://wa.me/'+PHONE+'?text='+encodeURIComponent(txt)],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Список скопійовано — вставте його в чат.');
+  try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(_){}
+});
+let toastT;
+function toast(n){$('toastt').textContent='Додано в обране · '+n;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+const openFav=()=>{$('toast').classList.remove('show');setView({kind:'fav',set:new Set(FAV)})};
+$('toastb').onclick=()=>{$('toast').classList.remove('show');openFav()};
+$('ffab').onclick=openFav;
+
+function setView(v){VIEW=v;saveFav();document.body.classList.toggle('favv',!!(v&&v.kind==='fav'));try{history.replaceState(null,'',location.pathname)}catch(_){}render();scrollTo({top:document.querySelector('.bar').offsetTop,behavior:'instant'})}
 $('banner').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='all')setView(null);
@@ -293,7 +355,7 @@ main.addEventListener('click',e=>{
     else{const ul=b.previousElementSibling,open=b.dataset.open==='1';ul.innerHTML=(open?d.o.slice(0,2).map(o=>`<li class="one">${esc(o)}</li>`):d.o.map(o=>`<li>${esc(o)}</li>`)).join('');b.dataset.open=open?'0':'1';b.textContent=open?'Більше варіантів'+(d.o.length>2?' ('+d.o.length+')':''):'Згорнути'}
     return}
   const fv=e.target.closest('.fav');
-  if(fv){FAV.has(d.a)?FAV.delete(d.a):FAV.add(d.a);const on=FAV.has(d.a);fv.classList.toggle('on',on);fv.setAttribute('aria-pressed',on);fv.setAttribute('aria-label',on?'Прибрати з обраного':'Додати в обране');saveFav();if(VIEW&&VIEW.kind==='fav'&&!on){VIEW.set=new Set(FAV);render()}return}
+  if(fv){FAV.has(d.a)?FAV.delete(d.a):FAV.add(d.a);const on=FAV.has(d.a);fv.classList.toggle('on',on);fv.setAttribute('aria-pressed',on);fv.setAttribute('aria-label',on?'Прибрати з обраного':'Додати в обране');saveFav();if(on)toast(FAV.size);if(VIEW&&VIEW.kind==='fav'&&!on){VIEW.set=new Set(FAV);render()}return}
   if(e.target.closest('.askb')){const link=SITE+'?m='+encodeURIComponent(d.a);const txt=`Добрий день! Цікавить модель ${d.a} — ${d.n}. ${link}`;
     openSheet('Запитати про модель',`${d.a} · ${d.n}`,[['WhatsApp','#2BB741','https://wa.me/'+PHONE+'?text='+encodeURIComponent(txt)],['Telegram','#2AABEE','https://t.me/+'+PHONE],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Текст запиту скопійовано — вставте його в чат. Телефон: 073 505 85 04');return}
   const im=e.target.closest('.c img');
@@ -379,9 +441,10 @@ Promise.all([Promise.all([fetch('data.json').then(r=>r.json()),fetch('pending12.
   if(sp.has('nw')){const L=DATA.reduce((m,x)=>x.nw&&x.nw>m?x.nw:m,'');VIEW={kind:'nw',set:new Set(DATA.filter(x=>x.nw&&x.nw===L).map(x=>x.a))}}
   if(sp.get('f'))VIEW={kind:'fab',set:new Set(DATA.filter(x=>fab(x)===sp.get('f')).map(x=>x.a))};
   if(sp.has('new'))VIEW={kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))};
+  if(sp.has('fav'))VIEW={kind:'fav',set:new Set(FAV)};
   if(sp.get('sel'))VIEW={kind:'sel',set:new Set(sp.get('sel').split(',').filter(Boolean))};
   else if(sp.get('m'))VIEW={kind:'one',set:new Set([sp.get('m')])};
-  render();
+  render();saveFav();document.body.classList.toggle('favv',!!(VIEW&&VIEW.kind==='fav'));
   if(/^#cat-\d+$/.test(location.hash)){const t=document.querySelector(location.hash);if(t)go(t)}
 }).catch(()=>{main.innerHTML='<p class="empty">Не вдалося завантажити каталог. Оновіть сторінку.</p>'});
 }

@@ -63,6 +63,8 @@ table.t{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 6px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
 .cta a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:99px;font-weight:600;font-size:15px;text-decoration:none}
 .cta .p{background:var(--gold);color:#1d1a16}.cta .o{border:1px solid var(--gold);color:#94723e}
+.cta button.o{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;font:600 15px Inter,sans-serif;background:transparent;cursor:pointer}.cta .mfav.on{background:#f1e8d8}
+.mfn{margin:4px 0 0;font-size:14px}.mfn a{color:#94723e;font-weight:600}
 .trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none;font-size:13.5px;color:#4a453e}
 .trust li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 '''
@@ -121,6 +123,7 @@ def decor_block(d):
                     f'<p class="ds">{esc(r.get("d", ""))}</p><p><b>{price(None if NOP(r) else MINP(r), None if NOP(r) else MINP(r))}</b></p></div></article>' for r in pool)
     return f'<section class="more"><h2>Декор у тон до цієї моделі</h2><p style="color:#6b6357;margin:-4px 0 14px">Підібрали за стилем, кольором і матеріалами. Декор їде в тому ж контейнері, що й меблі. <a href="/catalog/dekor/">Увесь декор →</a></p><div class="grid">{cards}</div></section>'
 
+FJS = '''<script>(()=>{const b=document.querySelector('.mfav');if(!b)return;const k='accFav',g=()=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(_){return[]}},a=b.dataset.a,n=document.querySelector('.mfn');const ui=()=>{const on=g().includes(a);b.classList.toggle('on',on);b.textContent=on?'♥ В обраному':'♡ В обране';n.hidden=!g().length};ui();b.onclick=()=>{let f=g();f=f.includes(a)?f.filter(x=>x!==a):f.concat(a);try{localStorage.setItem(k,JSON.stringify(f))}catch(_){}ui()}})()</script>'''
 GJS = '''<script>(()=>{const s=document.querySelector('.gs');if(!s)return;const t=[...document.querySelectorAll('.gt img')],n=document.querySelector('.gn'),N=s.children.length;
 const go=i=>s.scrollTo({left:s.clientWidth*i+8*i,behavior:'smooth'});const cur=()=>Math.round(s.scrollLeft/(s.clientWidth+8));
 s.addEventListener('scroll',()=>{const i=cur();n.textContent=(i+1)+' / '+N;t.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true});
@@ -205,7 +208,7 @@ def page(d, rel):
    <table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else '<th>Ціна з доставкою в Україну</th>'}</tr></thead><tbody>{rows}</tbody></table>
    {'<p class="sn">Вартість і термін виготовлення назве менеджер — напишіть нам, розрахуємо з доставкою.</p>' if nop else '<p class="sn">Ціни в доларах США під ключ — з доставкою до Львова. Доставку по Україні сплачуєте за тарифом перевізника (Нова пошта або інший). Курс фіксуємо перед оплатою.</p>'}
    {kv}
-   <div class="cta"><a class="p" href="{wa}" target="_blank" rel="noopener">Запитати про модель</a><a class="o" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="o" href="/catalog/?m={a}">У каталозі · ₴ / €</a></div>
+   <div class="cta"><a class="p" href="{wa}" target="_blank" rel="noopener">Запитати про модель</a><a class="o" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="o" href="/catalog/?m={a}">У каталозі · ₴ / €</a><button class="o mfav" data-a="{a}" type="button">♡ В обране</button></div><p class="mfn" hidden><a href="/catalog/?fav">Переглянути обране →</a></p>{FJS}
    <ul class="trust"><li>Виготовлення під замовлення: розмір, колір, оздоблення</li><li>Фото й відео саме вашого товару зі складу в Гуанчжоу перед відправкою</li><li>Передоплата 50%, решта — на етапі доставки</li><li>Оплата в $, ₴, криптовалюті, на рахунок ФОП / ТОВ або готівкою в офісі у Львові</li></ul>
   </div>
  </div>
