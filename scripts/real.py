@@ -16,6 +16,9 @@ sec = f'''<!--REAL--><section id="real" style="padding-top:0"><div class="wrap">
  <style>.rgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}}.rcard{{display:block;background:#fff;border:1px solid var(--line,#e6dfd3);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit}}.rimg{{display:grid;grid-template-columns:1fr 1fr;gap:2px}}.rimg img{{width:100%;aspect-ratio:1;object-fit:cover;display:block}}.rtx{{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}}.rtx b{{font:500 19px Lora,serif}}.rtx span{{color:#6b6357;font-size:14px}}.rtx em{{font-style:normal;color:#94723e;font-weight:600;font-size:14px;margin-top:4px}}</style>
  <div class="rgrid">{cards}</div>
 </div></section><!--/REAL-->'''
+# Секцію тимчасово сховано на прохання Сергія (29.11): поки є файл ops/real-hidden, на головній порожні маркери.
+if os.path.exists(f'{R}/ops/real-hidden'):
+    sec = '<!--REAL--><!--/REAL-->'
 p = f'{R}/index.html'; c = open(p, encoding='utf-8').read()
 if '<!--REAL-->' in c:
     c = c[:c.index('<!--REAL-->')] + sec + c[c.index('<!--/REAL-->') + len('<!--/REAL-->'):]
