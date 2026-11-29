@@ -26,5 +26,8 @@ from apply_fix import apply as _fix
 _fix(D)
 for x in D:
     x['p'] = [[r[0], nice(r[1]), nice(r[2])] for r in x['p']]
+from pricing import apply as _price          # нова формула ціни й приховування збиткових моделей
+D, _hid = _price(D)
+print('сховано (мала маржа або декор):', len(_hid))
 json.dump(D, open(f'{R}/catalog/data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('merged', n, 'total', len(D))
