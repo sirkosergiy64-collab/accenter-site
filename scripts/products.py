@@ -123,7 +123,7 @@ def decor_block(d):
                     f'<p class="ds">{esc(r.get("d", ""))}</p><p><b>{price(None if NOP(r) else MINP(r), None if NOP(r) else MINP(r))}</b></p></div></article>' for r in pool)
     return f'<section class="more"><h2>Декор у тон до цієї моделі</h2><p style="color:#6b6357;margin:-4px 0 14px">Підібрали за стилем, кольором і матеріалами. Декор їде в тому ж контейнері, що й меблі. <a href="/catalog/dekor/">Увесь декор →</a></p><div class="grid">{cards}</div></section>'
 
-FJS = '''<script>(()=>{const b=document.querySelector('.mfav');if(!b)return;const k='accFav',g=()=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(_){return[]}},a=b.dataset.a,n=document.querySelector('.mfn');const ui=()=>{const on=g().includes(a);b.classList.toggle('on',on);b.textContent=on?'♥ В обраному':'♡ В обране';n.hidden=!g().length};ui();b.onclick=()=>{let f=g();f=f.includes(a)?f.filter(x=>x!==a):f.concat(a);try{localStorage.setItem(k,JSON.stringify(f))}catch(_){}ui()}})()</script>'''
+FJS = '<script src="/assets/fav.js" defer></script>'
 GJS = '''<script>(()=>{const s=document.querySelector('.gs');if(!s)return;const t=[...document.querySelectorAll('.gt img')],n=document.querySelector('.gn'),N=s.children.length;
 const go=i=>s.scrollTo({left:s.clientWidth*i+8*i,behavior:'smooth'});const cur=()=>Math.round(s.scrollLeft/(s.clientWidth+8));
 s.addEventListener('scroll',()=>{const i=cur();n.textContent=(i+1)+' / '+N;t.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true});
