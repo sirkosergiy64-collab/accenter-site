@@ -40,9 +40,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 a{color:inherit}
 .wrap{max-width:1200px;margin:auto;padding:0 max(5vw,18px)}
 nav{position:sticky;top:0;z-index:5;background:rgba(29,26,22,.96);backdrop-filter:blur(6px);color:var(--cream)}
-nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+nav .wrap{display:flex;align-items:center;gap:20px;height:66px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:500 18px Lora,serif;letter-spacing:.12em}
-.brand img{width:36px;height:36px}
+.brand img{width:48px;height:48px}
 .menu{display:flex;gap:22px;margin-left:auto;font-size:14px}
 .menu a{text-decoration:none;opacity:.85}.menu a:hover{opacity:1;color:var(--gold)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid var(--gold);transition:background .2s}
@@ -52,7 +52,8 @@ header.hero{background:var(--band);color:var(--cream)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:clamp(36px,6vw,84px)}
 .htop{display:flex;align-items:center;gap:clamp(16px,3vw,32px);margin-bottom:22px}
 .htop h1{margin:0}
-.logo{width:168px;height:168px;display:block;flex:none;border-radius:6px}
+.logo{width:200px;height:200px;display:block;flex:none;border-radius:6px}
+.htop h1{font-size:clamp(34px,4.4vw,54px);line-height:1.08}
 h1{font:400 clamp(38px,5.4vw,64px)/1.05 Lora,serif;letter-spacing:.01em;margin:0 0 18px;text-wrap:balance}
 .lead{font-size:clamp(17px,1.6vw,19px);color:#d9cfbf;max-width:34em;margin:0 0 28px}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
@@ -89,7 +90,11 @@ h2{font:400 clamp(30px,3.6vw,42px)/1.1 Lora,serif;margin:0 0 12px;text-wrap:bala
 .what .card h3{margin:2px 0 4px;font-size:18px}
 .what .card p{font-size:14.5px}
 .ic svg{width:22px;height:22px;stroke:#94723e;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dir{flex-direction:row!important;align-items:center;gap:12px!important;padding:14px 16px!important}
+.dir .ic{flex:none;width:40px;height:40px}
+.dir h3{margin:0!important;font-size:17px!important;flex:1}
+.dir .tag{margin-top:0!important;flex:none}
 .dir{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:border-color .2s}
 .dir:hover{border-color:var(--gold)}
 .dir h3{font:500 20px/1.25 Lora,serif;margin:8px 0 0}
@@ -97,7 +102,7 @@ h2{font:400 clamp(30px,3.6vw,42px)/1.1 Lora,serif;margin:0 0 12px;text-wrap:bala
 .tag{align-self:flex-start;margin-top:10px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:#f1e8d8;color:#7a5c2e}
 .tag.q{background:transparent;border:1px solid var(--line);color:#6f685e}
 @media(max-width:900px){.dirs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.dirs{grid-template-columns:minmax(0,1fr);gap:10px}.dir{padding:18px}}
+@media(max-width:600px){.dirs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dir{flex-direction:column!important;align-items:flex-start;padding:12px!important;gap:8px!important}.dir h3{font-size:15.5px!important}.dir .ic{width:34px;height:34px}.dir .tag{font-size:11.5px}}
 .tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:36px}
 .tier{border:1px solid var(--line);background:#fff;border-radius:16px;padding:22px 24px}
 .tier.ex{background:var(--band);border-color:var(--band);color:var(--cream)}
@@ -146,7 +151,7 @@ h2{font:400 clamp(30px,3.6vw,42px)/1.1 Lora,serif;margin:0 0 12px;text-wrap:bala
 .mgr a{color:#94723e;font-weight:600}
 @media(max-width:700px){.excl{grid-template-columns:minmax(0,1fr);gap:10px}}
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media(max-width:700px){.cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat{aspect-ratio:1}.cat:last-child{grid-column:1/-1;aspect-ratio:2/1}}
+@media(max-width:700px){.cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat{aspect-ratio:1}.cat:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:2/1}}
 .cat{position:relative;display:block;border-radius:16px;overflow:hidden;text-decoration:none;background:#ddd;aspect-ratio:4/3}
 .cat img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .cat:hover img{transform:scale(1.04)}
@@ -197,8 +202,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
  .menu{display:none}
 }
 @media(max-width:600px){
- .logo{width:120px;height:120px}
- .htop h1{font-size:clamp(30px,8.6vw,38px)}
+ .htop{gap:14px;margin-bottom:18px}
+ .logo{width:150px;height:150px}
+ .htop h1{font-size:clamp(25px,7vw,30px);line-height:1.12}
  .steps{grid-template-columns:minmax(0,1fr)}
  .cat span{font-size:17px}
 }
@@ -222,8 +228,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 </div></header>
 
 <section id="catalog"><div class="wrap">
- <h2>Каталог корпусних меблів</h2>
- <p class="sub">Ціни, розміри, варіанти кольорів і матеріали кожної моделі.</p>
+ <h2>Каталог меблів і декору</h2>
+ <p class="sub">Меблі й декор для всього дому: ціни, розміри, кольори й матеріали кожної моделі.</p>
  <div class="cats">
   <a class="cat" href="/catalog/bufety/"><img loading="lazy" src="/catalog/img/SB-02004.jpg" alt=""><span>Буфети</span></a>
   <a class="cat" href="/catalog/komody/"><img loading="lazy" src="/catalog/img/CH-01005.jpg" alt=""><span>Комоди</span></a>
@@ -242,22 +248,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
 <section id="directions" style="padding-top:0"><div class="wrap">
  <h2>Напрямки</h2>
- <p class="sub">Комплектуємо проєкт цілком — від корпусних меблів до світла й тераси. Каталог корпусних меблів уже онлайн, інші категорії підбираємо під ваш запит.</p>
+ <p class="sub">Комплектуємо проєкт цілком. Меблі й декор — у каталозі, інше підбираємо під ваш запит.</p>
  <div class="dirs">
-  <a class="dir" href="/catalog/"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 8h18v10H3zM3 13h18M12 8v10M6 18v2M18 18v2"/></svg></div><h3>Корпусні меблі</h3><p>Буфети, комоди, консолі, ТВ-тумби, столи, туалетні столики, шафи й вітрини.</p><span class="tag">Каталог</span></a>
-  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 3h6l3 7H6zM12 10v8M8 21h8"/></svg></div><h3>Дизайнерське світло</h3><p>Дизайнерські світильники для інтер'єру.</p><span class="tag q">Під запит</span></a>
-  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h18v6H3zM5 17v2M19 17v2"/></svg></div><h3>М'які меблі</h3><p>Дивани, ліжка та інші м'які меблі.</p><span class="tag q">Під запит</span></a>
-  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l2-9h12l2 9M6 11V6M18 11V6M3 6h18"/></svg></div><h3>Меблі для терас</h3><p>Меблі для тераси, саду й відкритих зон.</p><span class="tag q">Під запит</span></a>
-  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 10h16l-2 6H6zM8 16l-2 5M16 16l2 5M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/></svg></div><h3>Мангали та гриль</h3><p>Для тераси та зони барбекю.</p><span class="tag q">Під запит</span></a>
-  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><h3>І багато іншого</h3><p>Інші категорії — підберемо під ваш проєкт.</p><span class="tag q">Напишіть нам</span></a>
+  <a class="dir" href="/catalog/"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 8h18v10H3zM3 13h18M12 8v10M6 18v2M18 18v2"/></svg></div><h3>Меблі й декор</h3><span class="tag">Каталог</span></a>
+  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 3h6l3 7H6zM12 10v8M8 21h8"/></svg></div><h3>Дизайнерське світло</h3><span class="tag q">Під запит</span></a>
+  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h18v6H3zM5 17v2M19 17v2"/></svg></div><h3>М'які меблі</h3><span class="tag q">Під запит</span></a>
+  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l2-9h12l2 9M6 11V6M18 11V6M3 6h18"/></svg></div><h3>Меблі для терас</h3><span class="tag q">Під запит</span></a>
+  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 10h16l-2 6H6zM8 16l-2 5M16 16l2 5M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/></svg></div><h3>Мангали та гриль</h3><span class="tag q">Під запит</span></a>
+  <a class="dir" href="#contacts"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><h3>І багато іншого</h3><span class="tag q">Напишіть нам</span></a>
  </div>
 </div></section>
 
 <!--REAL--><!--/REAL-->
 <section id="inspo" style="padding-top:0"><div class="wrap">
  <h2>Натхнення</h2>
- <p class="sub">Травертин, шпон кореня, тепле дерево й м'які форми — інтер'єри, під які ми підбираємо меблі. Сподобався образ? Натисніть на фото — підберемо схожі моделі під ваш простір.</p>
- <div class="insg"><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/1.jpg" alt="Вітальня з журнальним столом зі шпону кореня" width="736" height="1308"><span>Хочу схоже →</span></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/2.jpg" alt="Вітальня з журнальним столом з травертину" width="666" height="658"><span>Хочу схоже →</span></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/3.jpg" alt="Вітальня в стилі мідсенчурі з буфетом з горіха" width="656" height="840"><span>Хочу схоже →</span></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/4.jpg" alt="Приліжкова тумба зі шпону кореня" width="750" height="1126"><span>Хочу схоже →</span></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/5.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/5.jpg" alt="Круглий обідній стіл з каменю на основі зі шпону кореня" width="900" height="1310"><span>Хочу схоже →</span></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/6.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/6.jpg" alt="Обідній стіл з конусною основою зі шпону кореня" width="900" height="1200"><span>Хочу схоже →</span></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/7.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/7.jpg" alt="Крісло і приставний столик з фактурним шпоном" width="736" height="1104"><span>Хочу схоже →</span></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/8.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/8.jpg" alt="Вітальня з круглим журнальним столом з травертину" width="900" height="1115"><span>Хочу схоже →</span></a></div>
+ <p class="sub">Травертин, шпон кореня, тепле дерево й м'які форми — інтер'єри, під які ми підбираємо меблі. Сподобався образ — напишіть нам, підберемо схожі моделі під ваш простір.</p>
+ <div class="insg"><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/1.jpg" alt="Вітальня з журнальним столом зі шпону кореня" width="736" height="1308"></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/2.jpg" alt="Вітальня з журнальним столом з травертину" width="666" height="658"></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/3.jpg" alt="Вітальня в стилі мідсенчурі з буфетом з горіха" width="656" height="840"></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/4.jpg" alt="Приліжкова тумба зі шпону кореня" width="750" height="1126"></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/5.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/5.jpg" alt="Круглий обідній стіл з каменю на основі зі шпону кореня" width="900" height="1310"></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/6.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/6.jpg" alt="Обідній стіл з конусною основою зі шпону кореня" width="900" height="1200"></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/7.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/7.jpg" alt="Крісло і приставний столик з фактурним шпоном" width="736" height="1104"></a><a class="ins" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96%2C%20%D1%8F%D0%BA%20%D0%BD%D0%B0%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%D1%96%3A%20https%3A//accenter.agency/assets/insp/8.jpg" target="_blank" rel="noopener"><img loading="lazy" src="/assets/insp/8.jpg" alt="Вітальня з круглим журнальним столом з травертину" width="900" height="1115"></a></div>
  <p class="insn">Фото — референси інтер'єрів для натхнення, не наші проєкти.</p>
 </div></section>
 
