@@ -168,7 +168,6 @@ h2{font:400 clamp(30px,3.6vw,42px)/1.1 Lora,serif;margin:0 0 12px;text-wrap:bala
 .cat.photo{background:#1d1a16;border:1px solid rgba(201,160,99,.5)}
 .cat .ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:18px;color:#C9A063}
 .cat .ph b{color:#EEE8DC;font:500 20px Lora,serif}.cat .ph small{color:#d9cfbf;font:400 13px/1.4 Inter,sans-serif}
-@media(max-width:700px){.rooms .cat:last-child{grid-column:auto;aspect-ratio:1}}
 .hlp{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:20px;z-index:40;font-family:Inter,sans-serif}
 .hlpb{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border:0;border-radius:99px;background:#1d1a16;color:#EEE8DC;font:600 14px Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;border:1px solid #C9A063}
 .hlpb svg{color:#C9A063}
@@ -217,6 +216,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
  .cat span{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(min-width:901px){.cats.rooms{grid-template-columns:repeat(5,minmax(0,1fr))}.cats.rooms .cat,.cats.rooms .cat:last-child{grid-column:auto;aspect-ratio:3/4}}
 </style>
 </head>
 <body>
@@ -278,7 +278,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 <section id="rooms" style="padding-top:0"><div class="wrap">
  <h2>Комплектація інтер'єру</h2>
  <p class="sub">Оберіть кімнату — покажемо меблі, які підходять саме для неї. Далі звузьте вибір за стилем, кольором і матеріалом.</p>
- <div class="cats rooms"><a class="cat" href="/catalog/?r=%D0%92%D1%96%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D1%8F"><img loading="lazy" src="/catalog/img/CT-09008.jpg" alt=""><span>Вітальня</span></a><a class="cat" href="/catalog/?r=%D0%87%D0%B4%D0%B0%D0%BB%D1%8C%D0%BD%D1%8F"><img loading="lazy" src="/catalog/img/DT-09006.jpg" alt=""><span>Їдальня</span></a><a class="cat" href="/catalog/?r=%D0%A1%D0%BF%D0%B0%D0%BB%D1%8C%D0%BD%D1%8F"><img loading="lazy" src="/catalog/img/VT-09002.jpg" alt=""><span>Спальня</span></a><a class="cat" href="/catalog/?r=%D0%9F%D0%B5%D1%80%D0%B5%D0%B4%D0%BF%D0%BE%D0%BA%D1%96%D0%B9"><img loading="lazy" src="/catalog/img/CN-02027.jpg" alt=""><span>Передпокій</span></a><a class="cat" href="/catalog/?r=%D0%9A%D0%B0%D0%B1%D1%96%D0%BD%D0%B5%D1%82"><img loading="lazy" src="/catalog/img/DS-01001.jpg" alt=""><span>Кабінет</span></a><a class="cat photo" href="https://wa.me/380735058504?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%9D%D0%B0%D0%B4%D1%81%D0%B8%D0%BB%D0%B0%D1%8E%20%D1%84%D0%BE%D1%82%D0%BE%20%D1%96%D0%BD%D1%82%D0%B5%D1%80%27%D1%94%D1%80%D1%83%20/%20%D1%80%D0%B5%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%81%20%E2%80%94%20%D0%B4%D0%BE%D0%BF%D0%BE%D0%BC%D0%BE%D0%B6%D1%96%D1%82%D1%8C%20%D0%BF%D1%96%D0%B4%D1%96%D0%B1%D1%80%D0%B0%D1%82%D0%B8%20%D0%BC%D0%B5%D0%B1%D0%BB%D1%96." target="_blank" rel="noopener"><div class="ph"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Підбір за фото</b><small>Надішліть фото інтер'єру чи референс — підберемо схожі меблі</small></div></a></div>
+ <div class="cats rooms"><a class="cat" href="/catalog/?r=%D0%92%D1%96%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D1%8F"><img loading="lazy" src="/catalog/img/CT-09008.jpg" alt=""><span>Вітальня</span></a><a class="cat" href="/catalog/?r=%D0%87%D0%B4%D0%B0%D0%BB%D1%8C%D0%BD%D1%8F"><img loading="lazy" src="/catalog/img/DT-09006.jpg" alt=""><span>Їдальня</span></a><a class="cat" href="/catalog/?r=%D0%A1%D0%BF%D0%B0%D0%BB%D1%8C%D0%BD%D1%8F"><img loading="lazy" src="/catalog/img/VT-09002.jpg" alt=""><span>Спальня</span></a><a class="cat" href="/catalog/?r=%D0%9F%D0%B5%D1%80%D0%B5%D0%B4%D0%BF%D0%BE%D0%BA%D1%96%D0%B9"><img loading="lazy" src="/catalog/img/CN-02027.jpg" alt=""><span>Передпокій</span></a><a class="cat" href="/catalog/?r=%D0%9A%D0%B0%D0%B1%D1%96%D0%BD%D0%B5%D1%82"><img loading="lazy" src="/catalog/img/DS-01001.jpg" alt=""><span>Кабінет</span></a></div>
 </div></section>
 
 
