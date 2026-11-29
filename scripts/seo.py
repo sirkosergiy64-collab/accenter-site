@@ -1,6 +1,7 @@
 """Генерує SEO-сторінки категорій (/catalog/<slug>/), sitemap.xml, robots.txt.
 Запуск з кореня репозиторію: python3 scripts/seo.py"""
 import json, os, html, collections, datetime
+from urllib.parse import quote
 
 SITE = 'https://accenter.agency'
 D = json.load(open('catalog/data.json', encoding='utf-8'))
@@ -86,7 +87,7 @@ def page(cat, slug, h1, kw, where):
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-<style>{STYLE}li.dv span{{color:#9a7a3e;font-weight:600;font-size:13px}}
+<style>{STYLE}li.dv span{{color:#9a7a3e;font-weight:600;font-size:13px}}.mgr-cta{{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}}.mgr-cta a{{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;font:600 15px Inter,sans-serif;text-decoration:none}}.mgr-cta .m1{{background:var(--gold);color:#1d1a16}}.mgr-cta .m2{{border:1px solid var(--gold);color:var(--gold)}}
 </style>
 </head>
 <body>
@@ -96,6 +97,7 @@ def page(cat, slug, h1, kw, where):
  <h1>{esc(h1)}</h1>
  <p class="lead">{esc(lead)}</p>
  <p class="note">Ціни в доларах США під ключ — з доставкою до Львова. Оплата в доларах, гривнях, криптовалюті, на рахунок ФОП чи ТОВ або готівкою в офісі у Львові — курс фіксуємо перед оплатою.</p>
+ <div class="mgr-cta"><a class="m1" href="https://wa.me/380735058504?text={quote('Добрий день! Цікавлять '+h1.lower()+' з каталогу Accenter. ')}" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
 </div></header>
 <main class="wrap"><div class="grid">
 {chr(10).join(cards)}
