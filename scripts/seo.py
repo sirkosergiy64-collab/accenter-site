@@ -39,13 +39,22 @@ TILES = ('.grid.g2{grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width
          '.c.t img{height:auto;aspect-ratio:1;object-fit:cover}.c.t .tl{display:flex;flex-direction:column;height:100%;text-decoration:none;color:inherit}.c.t .ti{padding:9px 11px 12px;display:flex;flex-direction:column;gap:3px;flex:1}'
          '.c.t .art{font-size:11.5px}.c.t h2{font:500 15px/1.25 Lora,Georgia,serif;margin:0;color:#1d1a16}.c.t .tp{margin-top:auto;padding-top:4px;font:700 14.5px Inter,sans-serif;color:#1d1a16}'
          '.c.t .hf{width:34px;height:34px;top:8px;right:8px}.c.t .hf svg{width:17px;height:17px}'
+         '.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chips::-webkit-scrollbar{display:none}.chips a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 15px;border-radius:99px;border:1px solid #5a5246;color:#e9e1d3;text-decoration:none;font:500 14px Inter,sans-serif}.chips a i{font-style:normal;color:#a99f8f;font-size:12.5px}.chips a.on{background:var(--gold);border-color:var(--gold);color:#1d1a16}.chips a.on i{color:#3b3328}'
          'p.cnt{margin:6px 0 0;color:#cfc6b8;font-size:14px}.about{margin-top:26px}.about .lead{color:#4a453e}.about .note{color:#6b6258;font-size:14px}')
+LSUB = [('lyustry', 'Люстри та підвіси', 'Дизайнерські люстри та підвісні світильники'), ('torshery', 'Торшери', 'Дизайнерські торшери'),
+        ('bra', 'Бра', 'Дизайнерські бра'), ('nastilni', 'Настільні лампи', 'Дизайнерські настільні лампи'), ('nichnyky', 'Нічники', 'Дизайнерські нічники')]
+def lchips(sub):
+    L = [x for x in json.load(open('catalog/data.json', encoding='utf-8')) if x['c'] == 'Світильники']
+    a = [('svitylnyky', 'Усі', len(L), sub is None)] + [(f'svitylnyky/{k}', n, sum(1 for x in L if x.get('sc') == k), sub == k) for k, n, _ in LSUB]
+    return '<div class="chips">' + ''.join(f'<a href="/catalog/{u}/"{" class=on" if on else ""}>{n} <i>{c}</i></a>' for u, n, c, on in a if c) + '</div>'
 def pl(n):
     return 'модель' if n % 10 == 1 and n % 100 != 11 else ('моделі' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'моделей')
 GTAG = open('scripts/gtag.html', encoding='utf-8').read()
 
-def page(cat, slug, h1, kw, where):
-    items = [d for d in D if d['c'] == cat]
+def page(cat, slug, h1, kw, where, sub=None):
+    items = [d for d in D if d['c'] == cat and (sub is None or d.get('sc') == sub)]
+    if not items: return None
+    chips = lchips(sub) if cat == 'Світильники' else ''
     i = CATS.index(cat)
     mats = [m if m.isupper() or '/' in m else m.lower() for m in top(items, 'mt', 3)]
     stys = [s.lower() for s in top(items, 's', 3)]
@@ -99,9 +108,10 @@ def page(cat, slug, h1, kw, where):
 <body>
 <nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/#cat-{i}">Фільтри й обране</a></div></nav>
 <header><div class="wrap">
- <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {esc(h1)}</p>
+ <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {'<a href="/catalog/svitylnyky/">Світильники</a> / ' if sub else ''}{esc(h1)}</p>
  <h1>{esc(h1)}</h1>
  <p class="cnt">{len(items)} {pl(len(items))} · ціни від ${fmt(lo)} з доставкою · натисніть на фото, щоб відкрити модель</p>
+ {chips}
 </div></header>
 <main class="wrap"><div class="grid g2">
 {chr(10).join(cards)}
@@ -123,6 +133,9 @@ def page(cat, slug, h1, kw, where):
     return slug
 
 slugs = [page(*p) for p in PAGES]
+for _k, _n, _h in LSUB:   # підкатегорії світла
+    _s = page('Світильники', f'svitylnyky/{_k}', _h, f'{_h}: ціни, фото, доставка в Україну', 'у вітальню, спальню й їдальню', _k)
+    if _s: slugs.append(_s)
 urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + '</urlset>\n')
