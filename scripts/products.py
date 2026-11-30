@@ -48,7 +48,7 @@ CSS = STYLE + '''
 .gs img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:1;object-fit:cover;scroll-snap-align:center;border-radius:16px}
 .gn{position:absolute;right:12px;bottom:12px;background:rgba(20,18,15,.7);color:#fff;font:600 12px Inter,sans-serif;padding:4px 9px;border-radius:99px}
 .gt{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.gt img{flex:0 0 62px;width:62px;height:62px;aspect-ratio:1;border-radius:8px;cursor:pointer;opacity:.65;border:2px solid transparent}.gt img.on{opacity:1;border-color:#C9A063}
-.gb{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:20px;cursor:pointer}.gb.l{left:10px}.gb.r{right:10px}@media(max-width:820px){.gb{display:none}}
+.gb{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:20px;cursor:pointer}.gb.l{left:10px}.gb.r{right:10px}@media(max-width:820px){.gb{width:34px;height:34px;font-size:18px}}.gs img,.rg img{cursor:zoom-in}
 .pi .art{font-size:13px}.pi h1{font:400 clamp(30px,4vw,44px)/1.1 Lora,serif;margin:4px 0 6px;color:var(--ink)}
 .pi .ds{color:#6f685e;margin:0 0 16px}
 table.t{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 6px}
@@ -129,6 +129,23 @@ const go=i=>s.scrollTo({left:s.clientWidth*i+8*i,behavior:'smooth'});const cur=(
 s.addEventListener('scroll',()=>{const i=cur();n.textContent=(i+1)+' / '+N;t.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true});
 t.forEach((x,j)=>x.onclick=()=>go(j));document.querySelector('.gb.l').onclick=()=>go(Math.max(0,cur()-1));document.querySelector('.gb.r').onclick=()=>go(Math.min(N-1,cur()+1));})()</script>'''
 
+LBJS = '''<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Перегляд фото"><button class="lbx" aria-label="Закрити">×</button><button class="lbp" aria-label="Попереднє фото">‹</button><div class="lbt"><img alt=""></div><button class="lbn" aria-label="Наступне фото">›</button><span class="lbc"></span></div>
+<style>.lb{position:fixed;inset:0;z-index:100;background:rgba(12,11,10,.96);display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}.lb[hidden]{display:none}.lbt{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}.lbt img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .25s ease;user-select:none;-webkit-user-drag:none}.lb button{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:46px;height:46px;font-size:26px;line-height:1;cursor:pointer;z-index:2}.lbx{top:max(12px,env(safe-area-inset-top));right:12px}.lbp{left:10px;top:50%;transform:translateY(-50%)}.lbn{right:10px;top:50%;transform:translateY(-50%)}.lbc{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#fff;font:600 14px Inter,sans-serif;background:rgba(0,0,0,.45);padding:5px 12px;border-radius:99px}@media(max-width:820px){.lbp,.lbn{width:40px;height:40px;font-size:22px;background:rgba(255,255,255,.1)}}</style>
+<script>(()=>{const lb=document.getElementById('lb');if(!lb)return;const im=lb.querySelector('img'),c=lb.querySelector('.lbc');let L=[],i=0,open=false;
+const set=k=>{i=(k+L.length)%L.length;im.style.transform='';im.src=L[i];c.textContent=(i+1)+' / '+L.length;[1,-1].forEach(d=>{const p=new Image();p.src=L[(i+d+L.length)%L.length]})};
+const show=(list,k)=>{L=list;set(k);lb.hidden=false;document.body.style.overflow='hidden';if(!open){history.pushState({lb:1},'');open=true}};
+const hide=()=>{lb.hidden=true;document.body.style.overflow='';};
+lb.querySelector('.lbx').onclick=()=>{if(open){open=false;history.back()}hide()};
+lb.querySelector('.lbp').onclick=e=>{e.stopPropagation();set(i-1)};lb.querySelector('.lbn').onclick=e=>{e.stopPropagation();set(i+1)};
+lb.querySelector('.lbt').onclick=e=>{if(e.target===e.currentTarget)lb.querySelector('.lbx').click()};
+addEventListener('popstate',()=>{if(!lb.hidden){open=false;hide()}});
+addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='ArrowLeft')set(i-1);else if(e.key==='ArrowRight')set(i+1);else if(e.key==='Escape')lb.querySelector('.lbx').click()});
+let x0=null,y0=0;lb.addEventListener('touchstart',e=>{if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY}else x0=null},{passive:true});
+lb.addEventListener('touchmove',e=>{if(x0===null||e.touches.length!==1)return;const dx=e.touches[0].clientX-x0;if(Math.abs(dx)>Math.abs(e.touches[0].clientY-y0))im.style.transform='translateX('+dx+'px)'},{passive:true});
+lb.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))set(i+(dx<0?1:-1));else if(dy>110&&Math.abs(dy)>Math.abs(dx))lb.querySelector('.lbx').click();else im.style.transform=''});
+const G=[...document.querySelectorAll('.gs img')],GL=G.map(x=>x.src);G.forEach((x,k)=>x.addEventListener('click',()=>show(GL,k)));
+const R=[...document.querySelectorAll('.rg a.lbr')],RL=R.map(x=>x.href);R.forEach((x,k)=>x.addEventListener('click',e=>{e.preventDefault();show(RL,k)}));})()</script>'''
+
 def gallery(d):
     a, n, k = d['a'], d['n'], d.get('g')
     if not k:
@@ -151,7 +168,7 @@ def fab_block(d):
 def real_block(d):
     k = d.get('rp')
     if not k: return ''
-    imgs = ''.join(f'<a href="/assets/real/{d["a"]}/{i}.jpg" target="_blank"><img src="/assets/real/{d["a"]}/{i}.jpg" alt="Реальне фото {esc(d["n"])} від покупця фабрики" loading="lazy"></a>' for i in range(1, k + 1))
+    imgs = ''.join(f'<a class="lbr" href="/assets/real/{d["a"]}/{i}.jpg"><img src="/assets/real/{d["a"]}/{i}.jpg" alt="Реальне фото {esc(d["n"])} від покупця фабрики" loading="lazy"></a>' for i in range(1, k + 1))
     return f'<section class="real" id="real"><h2>Реальні фото від покупців фабрики</h2><p>Фото цієї моделі, які зробили покупці фабрики після доставки. Не рендер і не студійна зйомка.</p><div class="rg">{imgs}</div></section>'
 
 def video_block(d):
@@ -222,6 +239,7 @@ def page(d, rel):
  {fab_block(d)}
  {real_block(d)}
  {video_block(d)}
+ {LBJS}
  {decor_block(d)}
  {f'<section class="more"><h2>Схожі моделі</h2><div class="grid">{relh}</div></section>' if rel else ''}
 </main>

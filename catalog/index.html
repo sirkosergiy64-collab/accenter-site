@@ -433,6 +433,7 @@ Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()
   tabs.innerHTML=CATS.map((c,i)=>`<a href="#cat-${i}">${esc(c)}</a>`).join('');
   saveFav();chips();curUI();
   const sp=new URLSearchParams(location.search);
+  if(sp.get('q'))q.value=sp.get('q');
   for(const v of sp.getAll('s'))F.s.add(v);for(const v of sp.getAll('mt'))F.mt.add(v);for(const v of sp.getAll('r'))if(ROOMS[v])F.r.add(v);for(const v of sp.getAll('cl'))F.cl.add(v);if(F.s.size||F.mt.size||F.r.size||F.cl.size)chips();
   if(sp.has('nw')){const L=DATA.reduce((m,x)=>x.nw&&x.nw>m?x.nw:m,'');VIEW={kind:'nw',set:new Set(DATA.filter(x=>x.nw&&x.nw===L).map(x=>x.a))}}
   if(sp.get('f'))VIEW={kind:'fab',set:new Set(DATA.filter(x=>fab(x)===sp.get('f')).map(x=>x.a))};
