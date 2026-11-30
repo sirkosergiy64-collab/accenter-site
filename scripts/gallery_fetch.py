@@ -54,6 +54,7 @@ def ahash(im):
 
 
 BADCH = set('一二三丨十口')
+WM = re.compile(r'1688|\.com|www\.|taobao|tmall|alibaba|alicdn', re.I)   # водяні знаки магазинів
 
 
 def cjk_count(im):
@@ -78,6 +79,8 @@ def check(blob):
     if min(w, h) < 450: return False, 'small', None, 0
     if max(w, h) / min(w, h) > 1.6: return False, 'banner', None, 0
     if cjk_count(im) >= 6: return False, 'cn-text', None, 0
+    g = ImageOps.autocontrast(im.convert('L')); r = 1200 / max(g.size); g = g.resize((int(g.width * r), int(g.height * r)))
+    if WM.search(pytesseract.image_to_string(g, lang='eng', config='--psm 11').replace(' ', '')): return False, 'watermark', None, 0
     im.thumbnail((1000, 1000), Image.LANCZOS)
     b = io.BytesIO(); im.save(b, 'JPEG', quality=80, optimize=True, progressive=True)
     return True, 'ok', b.getvalue(), ahash(im)
