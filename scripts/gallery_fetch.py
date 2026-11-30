@@ -17,14 +17,33 @@ CJK = re.compile(r'[一-鿿]')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 
 
+STAT = {}
+
+
+def _try(url, timeout):
+    t = time.time()
+    try:
+        rq = urllib.request.Request(url, headers={'User-Agent': UA, 'Referer': 'https://detail.1688.com/'})
+        with urllib.request.urlopen(rq, timeout=timeout) as r:
+            b = r.read()
+        ok = len(b) > 1000
+    except Exception:
+        b, ok = None, False
+    h = url.split('/')[2]
+    st = STAT.setdefault(h, [0, 0, 0.0]); st[0 if ok else 1] += 1; st[2] += time.time() - t
+    return b if ok else None
+
+
 def get(url):
-    for i in range(3):
-        try:
-            rq = urllib.request.Request(url, headers={'User-Agent': UA, 'Referer': 'https://detail.1688.com/'})
-            with urllib.request.urlopen(rq, timeout=40) as r:
-                return r.read()
-        except Exception:
-            time.sleep(2 + 3 * i)
+    """cbu01.alicdn.com з серверів GitHub (США) іноді дуже повільний — спершу пробуємо дзеркало img.alicdn.com."""
+    alts = [url]
+    if '://cbu01.alicdn.com/' in url:
+        alts = [url.replace('://cbu01.alicdn.com/', '://img.alicdn.com/'), url]
+    for i in range(2):
+        for u in alts:
+            b = _try(u, 15)
+            if b: return b
+        time.sleep(2)
     return None
 
 
@@ -70,10 +89,15 @@ def same(a, b): return bin(a ^ b).count('1') <= 12
 def run(kind, jobs, outdir, cap):
     res = {}
     urls = [(a, i, u) for a, us in jobs.items() for i, u in enumerate(us)]
-    with ThreadPoolExecutor(12) as tp:
+    t0 = time.time()
+    with ThreadPoolExecutor(16) as tp:
         blobs = list(tp.map(lambda t: get(t[2]), urls))
+    print(f'{kind}: завантажено {sum(1 for b in blobs if b)}/{len(urls)} за {time.time()-t0:.0f} с;',
+          ' '.join(f'{h}: ok {a} fail {b} avg {c/max(1,a+b):.1f}s' for h, (a, b, c) in STAT.items()), flush=True)
+    t0 = time.time()
     with ProcessPoolExecutor(max(2, os.cpu_count() or 2)) as pp:
         checks = list(pp.map(check, [b or b'' for b in blobs], chunksize=4))
+    print(f'{kind}: перевірка тексту {time.time()-t0:.0f} с', flush=True)
     by = {}
     for (a, i, _), c in zip(urls, checks): by.setdefault(a, []).append((i, c))
     for a, lst in by.items():

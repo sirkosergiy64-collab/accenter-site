@@ -35,6 +35,8 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/imgjobs.enc -out "$RUNNER_TEMP/jobs.json"
       - name: Fetch
         if: steps.chk.outputs.go == '1'
+        env:
+          OMP_THREAD_LIMIT: '1'
         run: python scripts/gallery_fetch.py "$RUNNER_TEMP/jobs.json"
       - name: Commit
         if: steps.chk.outputs.go == '1'
