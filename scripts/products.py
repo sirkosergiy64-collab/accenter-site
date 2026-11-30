@@ -151,8 +151,8 @@ def fab_block(d):
 def real_block(d):
     k = d.get('rp')
     if not k: return ''
-    imgs = ''.join(f'<a href="/assets/real/{d["a"]}/{i}.jpg" target="_blank"><img src="/assets/real/{d["a"]}/{i}.jpg" alt="Реальне фото {esc(d["n"])} від покупця" loading="lazy"></a>' for i in range(1, k + 1))
-    return f'<section class="real" id="real"><h2>Реальні фото</h2><p>Фото цієї моделі, які зробили покупці у себе вдома. Не рендер і не студійна зйомка.</p><div class="rg">{imgs}</div></section>'
+    imgs = ''.join(f'<a href="/assets/real/{d["a"]}/{i}.jpg" target="_blank"><img src="/assets/real/{d["a"]}/{i}.jpg" alt="Реальне фото {esc(d["n"])} від покупця фабрики" loading="lazy"></a>' for i in range(1, k + 1))
+    return f'<section class="real" id="real"><h2>Реальні фото від покупців фабрики</h2><p>Фото цієї моделі, які зробили покупці фабрики після доставки. Не рендер і не студійна зйомка.</p><div class="rg">{imgs}</div></section>'
 
 def page(d, rel):
     a, n, cat = d['a'], d['n'], d['c']
@@ -172,6 +172,7 @@ def page(d, rel):
     if d.get('o'): kv += '<div class="kv"><b>Варіанти</b><ul>' + ''.join(f'<li>{esc(o)}</li>' for o in d['o'][:12]) + '</ul></div>'
     if d.get('m'): kv += f'<div class="kv"><b>Матеріали</b>{esc(", ".join(d["m"]))}</div>'
     if d.get('s'): kv += f'<div class="kv"><b>Стиль</b>{esc(", ".join(d["s"]))}</div>'
+    if d.get('sp'): kv += '<div class="kv"><b>Характеристики</b><table class="spt">' + ''.join(f'<tr><td>{esc(k)}</td><td>{esc(v)}</td></tr>' for k, v in d['sp']) + '</table></div>'
     relh = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
                    f'<div><span class="art">{esc(r["a"])}</span><h2><a href="/catalog/m/{esc(r["a"])}/" style="text-decoration:none">{esc(r["n"])}</a></h2>'
                    f'<p class="ds">{esc(r.get("d", ""))}</p><p><b>{price(None if NOP(r) else MINP(r), None if NOP(r) else MINP(r))}</b></p></div></article>' for r in rel)

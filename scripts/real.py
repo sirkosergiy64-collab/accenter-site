@@ -12,7 +12,7 @@ for d in D:
               f'<div class="rtx"><b>{esc(d["n"])}</b><span>від ${pr} з доставкою до Львова</span><em>Усі фото й ціни →</em></div></a>')
 sec = f'''<!--REAL--><section id="real" style="padding-top:0"><div class="wrap">
  <h2>Реальні фото меблів</h2>
- <p class="sub">Клієнти часто питають живі фото, бо в інтернеті багато рендерів. Тут — фото моделей з нашого каталогу, які зробили покупці у себе вдома.</p>
+ <p class="sub">Клієнти часто питають живі фото, бо в інтернеті багато рендерів. Тут — реальні фото моделей з нашого каталогу від покупців фабрики.</p>
  <style>.rgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}}.rcard{{display:block;background:#fff;border:1px solid var(--line,#e6dfd3);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit}}.rimg{{display:grid;grid-template-columns:1fr 1fr;gap:2px}}.rimg img{{width:100%;aspect-ratio:1;object-fit:cover;display:block}}.rtx{{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}}.rtx b{{font:500 19px Lora,serif}}.rtx span{{color:#6b6357;font-size:14px}}.rtx em{{font-style:normal;color:#94723e;font-weight:600;font-size:14px;margin-top:4px}}</style>
  <div class="rgrid">{cards}</div>
 </div></section><!--/REAL-->'''

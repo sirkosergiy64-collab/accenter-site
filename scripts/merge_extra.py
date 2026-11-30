@@ -29,5 +29,7 @@ for x in D:
 from pricing import apply as _price          # нова формула ціни й приховування збиткових моделей
 D, _hid = _price(D)
 print('сховано (мала маржа або декор):', len(_hid))
+from media import apply as _media          # галереї, фото покупців, характеристики
+_media(D)
 json.dump(D, open(f'{R}/catalog/data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('merged', n, 'total', len(D))

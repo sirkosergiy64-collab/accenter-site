@@ -1,0 +1,48 @@
+name: Галереї фото
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ops/imgjobs.enc
+permissions:
+  contents: write
+concurrency: gallery
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check jobs file
+        id: chk
+        run: |
+          if [ -f ops/imgjobs.enc ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "no jobs"; fi
+      - uses: actions/setup-python@v5
+        if: steps.chk.outputs.go == '1'
+        with:
+          python-version: '3.12'
+      - name: Install
+        if: steps.chk.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-chi-sim > /dev/null
+          pip install -q pillow pytesseract
+      - name: Decrypt
+        if: steps.chk.outputs.go == '1'
+        env:
+          IMGKEY: ${{ secrets.IMGKEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/imgjobs.enc -out "$RUNNER_TEMP/jobs.json"
+      - name: Fetch
+        if: steps.chk.outputs.go == '1'
+        run: python scripts/gallery_fetch.py "$RUNNER_TEMP/jobs.json"
+      - name: Commit
+        if: steps.chk.outputs.go == '1'
+        run: |
+          rm -f "$RUNNER_TEMP/jobs.json"
+          git rm -q ops/imgjobs.enc
+          git config user.name "accenter-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A catalog/img assets/real ops/gallery.json
+          git commit -q -m "Галереї фото: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
