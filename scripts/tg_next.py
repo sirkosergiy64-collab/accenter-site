@@ -2,6 +2,8 @@
 
 python3 scripts/tg_next.py            -> JSON з типом поста й матеріалами
 python3 scripts/tg_next.py --record ID TYPE [KEY] [TOPIC]
+python3 scripts/tg_next.py --bad KEY [KEY…]
+                                     -> фото моделі з ієрогліфами/логотипами: більше не пропонувати
                                      -> дописати опублікований пост у ops/tg-log.json
 
 Правила черги (номер поста N = кількість записів у журналі + 1):
@@ -14,6 +16,14 @@ import json, os, random, sys, datetime, importlib.util
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://accenter.agency'
 LOG = os.path.join(ROOT, 'ops', 'tg-log.json')
+# Фото з китайськими ієрогліфами, логотипами чи вотермарками — не публікуємо (Сергій 30.11)
+BAD = os.path.join(ROOT, 'ops', 'tg-bad-photos.json')
+
+def load_bad():
+    try:
+        return set(json.load(open(BAD, encoding='utf-8')))
+    except FileNotFoundError:
+        return set()
 
 def load_log():
     try:
@@ -57,7 +67,7 @@ def price_txt(rows):
     return f'${lo:,}'.replace(',', ' ') if lo == hi else f'від ${lo:,}'.replace(',', ' ')
 
 def pick_model(D, log, cat=None):
-    used = {e.get('key') for e in log[-300:]}
+    used = {e.get('key') for e in log[-300:]} | load_bad()
     recent_cats = [e.get('cat') for e in log[-3:]]
     pool = [d for d in D if d.get('p') and d['p'][0][1] and d['a'] not in used
             and (cat is None or d['c'] == cat)
@@ -76,6 +86,10 @@ def pick_model(D, log, cat=None):
 
 def main():
     log = load_log()
+    if len(sys.argv) > 2 and sys.argv[1] == '--bad':
+        bad = load_bad() | set(sys.argv[2:])
+        json.dump(sorted(bad), open(BAD, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('bad photos:', len(bad)); return
     if len(sys.argv) > 1 and sys.argv[1] == '--record':
         mid, typ = sys.argv[2], sys.argv[3]
         key = sys.argv[4] if len(sys.argv) > 4 else ''
