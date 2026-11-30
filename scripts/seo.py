@@ -34,6 +34,14 @@ def top(items, key, n):
     return [k for k, _ in collections.Counter(x for d in items for x in d[key]).most_common(n)]
 
 STYLE = open('scripts/seo_style.css', encoding='utf-8').read()
+TILES = ('.grid.g2{grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.grid.g2{grid-template-columns:repeat(3,1fr);gap:14px}}'
+         '@media(min-width:1050px){.grid.g2{grid-template-columns:repeat(4,1fr)}}'
+         '.c.t img{height:auto;aspect-ratio:1;object-fit:cover}.c.t .tl{display:flex;flex-direction:column;height:100%;text-decoration:none;color:inherit}.c.t .ti{padding:9px 11px 12px;display:flex;flex-direction:column;gap:3px;flex:1}'
+         '.c.t .art{font-size:11.5px}.c.t h2{font:500 15px/1.25 Lora,Georgia,serif;margin:0;color:#1d1a16}.c.t .tp{margin-top:auto;padding-top:4px;font:700 14.5px Inter,sans-serif;color:#1d1a16}'
+         '.c.t .hf{width:34px;height:34px;top:8px;right:8px}.c.t .hf svg{width:17px;height:17px}'
+         'p.cnt{margin:6px 0 0;color:#cfc6b8;font-size:14px}.about{margin-top:26px}.about .lead{color:#4a453e}.about .note{color:#6b6258;font-size:14px}')
+def pl(n):
+    return 'модель' if n % 10 == 1 and n % 100 != 11 else ('моделі' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'моделей')
 GTAG = open('scripts/gtag.html', encoding='utf-8').read()
 
 def page(cat, slug, h1, kw, where):
@@ -50,12 +58,10 @@ def page(cat, slug, h1, kw, where):
             f'Доставка з фабрик Китаю в Україну та Європу.')
     cards = []
     for d in items:
-        rows = ''.join(f'<li><span>{esc(r[0])}</span><b>{price(r[1], r[2])}</b></li>' for r in d['p'][:4]) + '<li class="dv"><span>з доставкою залізницею, 30–40 днів</span></li>' if d['p'][0][1] is not None else ''.join(f'<li><span>{esc(r[0])}</span></li>' for r in d['p'][:4]) + '<li><span>Ціна</span><b>за запитом</b></li>'
+        pr = f'від ${fmt(min(r[1] for r in d["p"] if r[1] is not None))}' if d['p'][0][1] is not None else 'ціна за запитом'
         cards.append(
-            f'<article class="c"><img src="/catalog/img/{esc(d["a"])}.jpg" alt="{esc(d["n"])}" loading="lazy" width="400" height="400">'
-            f'<div><span class="art">{esc(d["a"])}</span><h2><a href="/catalog/m/{esc(d["a"])}/" style="text-decoration:none">{esc(d["n"])}</a></h2>{"<p class=ds>"+esc(d.get("d",""))+"</p>" if d.get("d") else ""}<ul>{rows}</ul>'
-            f'{"<p>Матеріали: " + esc(", ".join(d["m"])) + "</p>" if d["m"] else ""}'
-            f'<a class="q" href="/catalog/m/{esc(d["a"])}/">Деталі та запит</a></div></article>')
+            f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg" alt="{esc(d["n"])}" loading="lazy" width="400" height="400">'
+            f'<div class="ti"><span class="art">{esc(d["a"])}</span><h2>{esc(d["n"])}</h2><b class="tp">{pr}</b></div></a></article>')
     ld = {
         '@context': 'https://schema.org', '@type': 'ItemList', 'name': h1,
         'itemListElement': [{'@type': 'ListItem', 'position': n + 1, 'item': {
@@ -87,7 +93,7 @@ def page(cat, slug, h1, kw, where):
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-<style>{STYLE}li.dv span{{color:#9a7a3e;font-weight:600;font-size:13px}}.mgr-cta{{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}}.mgr-cta a{{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;font:600 15px Inter,sans-serif;text-decoration:none}}.mgr-cta .m1{{background:var(--gold);color:#1d1a16}}.mgr-cta .m2{{border:1px solid var(--gold);color:var(--gold)}}
+<style>{STYLE}{TILES}li.dv span{{color:#9a7a3e;font-weight:600;font-size:13px}}.mgr-cta{{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}}.mgr-cta a{{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;font:600 15px Inter,sans-serif;text-decoration:none}}.mgr-cta .m1{{background:var(--gold);color:#1d1a16}}.mgr-cta .m2{{border:1px solid var(--gold);color:var(--gold)}}
 </style>
 </head>
 <body>
@@ -95,13 +101,16 @@ def page(cat, slug, h1, kw, where):
 <header><div class="wrap">
  <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {esc(h1)}</p>
  <h1>{esc(h1)}</h1>
- <p class="lead">{esc(lead)}</p>
- <p class="note">Ціни в доларах США під ключ — з доставкою до Львова. Оплата в доларах, гривнях, криптовалюті, на рахунок ФОП чи ТОВ або готівкою в офісі у Львові — курс фіксуємо перед оплатою.</p>
- <div class="mgr-cta"><a class="m1" href="https://wa.me/380735058504?text={quote('Добрий день! Цікавлять '+h1.lower()+' з каталогу Accenter. ')}" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
+ <p class="cnt">{len(items)} {pl(len(items))} · ціни від ${fmt(lo)} з доставкою · натисніть на фото, щоб відкрити модель</p>
 </div></header>
-<main class="wrap"><div class="grid">
+<main class="wrap"><div class="grid g2">
 {chr(10).join(cards)}
 </div></main>
+<section class="wrap about">
+ <p class="lead">{esc(lead)}</p>
+ <p class="note">Ціни в доларах США під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–3 місяці (дешевше). Оплата в доларах, гривнях, криптовалюті, на рахунок ФОП чи ТОВ або готівкою в офісі у Львові — курс фіксуємо перед оплатою.</p>
+ <div class="mgr-cta"><a class="m1" href="https://wa.me/380735058504?text={quote('Добрий день! Цікавлять '+h1.lower()+' з каталогу Accenter. ')}" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
+</section>
 <section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
 <span><a href="https://wa.me/380735058504">WhatsApp</a> · <a href="https://t.me/+380735058504">Telegram</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
