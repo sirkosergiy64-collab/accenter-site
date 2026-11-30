@@ -49,8 +49,11 @@ def apply(D):
             if k in d: d[k] = _clean(d[k])
         m = G.get(d['a'], {})
         if m.get('g', 0) >= 2: d['g'] = m['g']
+        else: d.pop('g', None)                 # галерею прибрали або в ній лишилось одне фото
         if m.get('rp'): d['rp'] = m['rp']
+        else: d.pop('rp', None)
         if m.get('vd'): d['vd'] = m['vd']
+        else: d.pop('vd', None)
         if S.get(d['a']): d['sp'] = S[d['a']]
         if d.get('sp') and (not d.get('x') or d.get('xa')):
             d['x'], d['xa'] = text(d), 1       # xa — опис згенеровано автоматично (перезаписується)
