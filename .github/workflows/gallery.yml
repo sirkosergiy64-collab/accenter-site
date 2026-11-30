@@ -45,6 +45,6 @@ jobs:
           git rm -q ops/imgjobs.enc
           git config user.name "accenter-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -A catalog/img assets/real ops/gallery.json
+          git add -A catalog/img assets/real ops/gallery.json; [ -d ops/raw ] && git add -A ops/raw || true
           git commit -q -m "Галереї фото: $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done

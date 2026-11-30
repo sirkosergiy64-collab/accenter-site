@@ -123,6 +123,18 @@ def run(kind, jobs, outdir, cap):
     return res
 
 
+# x — сирі фото для ручного розбору (без фільтрів, у порядку списку): ops/raw/<назва>/NN.jpg, gallery.json не чіпаємо
+for nm, us in JOBS.get('x', {}).items():
+    d = f'{R}/ops/raw/{nm}'; os.makedirs(d, exist_ok=True)
+    with ThreadPoolExecutor(16) as tp: bl = list(tp.map(get, us))
+    for i, b in enumerate(bl):
+        if not b: continue
+        try:
+            im = Image.open(io.BytesIO(b)).convert('RGB'); im.thumbnail((700, 700))
+            im.save(f'{d}/{i:02d}.jpg', 'JPEG', quality=80)
+        except Exception: pass
+    print(f'x {nm}: {sum(1 for b in bl if b)} з {len(us)}', flush=True)
+
 man_p = f'{R}/ops/gallery.json'
 man = json.load(open(man_p, encoding='utf-8')) if os.path.exists(man_p) else {}
 for a, (k, mo) in run('g', JOBS.get('g', {}), 'catalog/img/g', MAXG).items():
