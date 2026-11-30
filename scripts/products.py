@@ -55,7 +55,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 6px}
 .t th{text-align:left;font-size:12px;color:#8a8278;font-weight:600;padding:0 0 6px}
 .t td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}.t td+td,.t th+th{text-align:right;white-space:nowrap;padding-left:12px}
 .t small{display:block;color:#8a8278;font-size:12px}
-.tot{font-weight:700}
+.tot{font-weight:700}.tot.sea{font-weight:500;color:#6b6258}.t th small{font-weight:400;color:#8a8175}
 .sn{font-size:12.5px;color:#8a8278;margin:6px 0 18px}
 .real{margin:34px 0 0}.real h2{font:400 26px Lora,serif;margin:0 0 6px}.real p{color:#6b6357;margin:0 0 14px;font-size:14px}.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.rg img{width:100%;height:260px;object-fit:cover;border-radius:12px;display:block}
 .kv{margin:0 0 14px}.kv b{display:block;font-size:12px;color:#94723e;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
@@ -182,8 +182,11 @@ def page(d, rel):
     nop = NOP(d)
     lo = None if nop else min(r[1] for r in d['p'])
     rows = []
-    for lab, p1, p2 in ([] if nop else d['p']):
-        rows.append(f'<tr><td>{esc(lab)}</td><td class="tot">{price(p1, p2)}</td></tr>')
+    ps = d.get('ps') or []
+    sea = bool(ps) and not nop
+    for i, (lab, p1, p2) in enumerate([] if nop else d['p']):
+        sp = ps[i] if i < len(ps) and ps[i] else None
+        rows.append(f'<tr><td>{esc(lab)}</td><td class="tot">{price(p1, p2)}</td>' + (f'<td class="tot sea">{price(sp[0], sp[1]) if sp else "—"}</td>' if sea else '') + '</tr>')
     rows = ''.join(rows)
     if nop:
         rows = ''.join(f'<tr><td>{esc(lab)}</td><td colspan="3" style="text-align:right">за запитом</td></tr>' for lab, _, _ in d['p'])
@@ -229,8 +232,8 @@ def page(d, rel):
    <h1>{esc(n)}</h1>
    {f'<p class="ds">{esc(d["d"])}</p>' if d.get('d') else ''}
    {f'<p style="margin:0 0 16px;line-height:1.6;color:#4a453e">{esc(d["x"])}</p>' if d.get('x') else ''}
-   <table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else '<th>Ціна з доставкою в Україну</th>'}</tr></thead><tbody>{rows}</tbody></table>
-   {'<p class="sn">Вартість і термін виготовлення назве менеджер — напишіть нам, розрахуємо з доставкою.</p>' if nop else '<p class="sn">Ціни в доларах США під ключ — з доставкою до Львова. Доставку по Україні сплачуєте за тарифом перевізника (Нова пошта або інший). Курс фіксуємо перед оплатою.</p>'}
+   <table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else ('<th>Залізницею<br><small>30–40 днів</small></th><th>Морем<br><small>2–3 місяці</small></th>' if sea else '<th>Ціна з доставкою в Україну</th>')}</tr></thead><tbody>{rows}</tbody></table>
+   {'<p class="sn">Вартість і термін виготовлення назве менеджер — напишіть нам, розрахуємо з доставкою.</p>' if nop else '<p class="sn">Ціни в доларах США під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–3 місяці (дешевше, якщо не поспішаєте). Доставку по Україні сплачуєте за тарифом перевізника (Нова пошта або інший). Курс фіксуємо перед оплатою.</p>'}
    {kv}
    <div class="cta"><a class="p" href="{wa}" target="_blank" rel="noopener">Запитати про модель</a><a class="o" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="o" href="/catalog/?m={a}">У каталозі · ₴ / €</a><button class="o mfav" data-a="{a}" type="button">♡ В обране</button></div><p class="mfn" hidden><a href="/catalog/?fav">Переглянути обране →</a></p>{FJS}
    <ul class="trust"><li>Виготовлення під замовлення: розмір, колір, оздоблення</li><li>Фото й відео саме вашого товару зі складу в Гуанчжоу перед відправкою</li><li>Передоплата 50%, решта — на етапі доставки</li><li>Оплата в $, ₴, криптовалюті, на рахунок ФОП / ТОВ або готівкою в офісі у Львові</li></ul>

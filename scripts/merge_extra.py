@@ -31,5 +31,10 @@ D, _hid = _price(D)
 print('сховано (мала маржа або декор):', len(_hid))
 from media import apply as _media          # галереї, фото покупців, характеристики
 _media(D)
+# ціни залізницею/морем для меблів, перераховані 30.11.2026 (catalog/prices.json: лише роздрібні ціни)
+_PR = json.load(open(f'{R}/catalog/prices.json', encoding='utf-8')) if os.path.exists(f'{R}/catalog/prices.json') else {}
+for x in D:
+    q = _PR.get(x['a'])
+    if q and [r[0] for r in q['p']] == [r[0] for r in x['p']]: x['p'] = q['p']; x['ps'] = q['ps']
 json.dump(D, open(f'{R}/catalog/data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('merged', n, 'total', len(D))

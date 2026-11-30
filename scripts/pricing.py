@@ -1,4 +1,8 @@
-"""Ціноутворення Accenter (Сергій, 29.11.2026).
+"""Ціноутворення Accenter (Сергій, 29.11.2026; доставка — 30.11.2026).
+
+Доставка (30.11): тільки тариф карго за кілограм, без митниці, брокерів, податків і доплат.
+Основна ціна на сайті — залізницею $5.5/кг (30–40 днів), друга ціна (поле ps) — морем $3.5/кг (2–3 місяці).
+Вага — брутто з характеристик фабрики, інакше ~100 кг на м³ упаковки (камінь — більше) у реалістичних межах категорії.
 
 Ціна на сайті = собівартість у Львові + заробіток, де заробіток = max(мінімум категорії, 90% собівартості),
 але не нижча за попередню «фабрика × 3». Мінімум: $400 для корпусних меблів і обідніх столів, $350 для консолей і столиків.
@@ -63,6 +67,18 @@ def landed(price_x3, label, cat):
     return f + CHINA + max(CRATE_MIN, CRATE_M3 * v) + CARGO_M3 * v + INSURANCE * f + NP_LVIV
 
 
+RAIL, SEA = 5.5, 3.5   # $ за кг брутто, усе включено
+WCAP = {'Буфети': (35, 110), 'Комоди': (30, 100), 'ТВ-тумби': (30, 90), 'Шафи й вітрини': (40, 140), 'Журнальні столи': (20, 80),
+        'Приставні столики': (8, 35), 'Консолі': (25, 75), 'Туалетні столики': (30, 90), 'Обідні столи': (40, 100), 'Інше': (20, 100)}
+def weight(label, cat, stone=False):
+    lo, hi = WCAP.get(cat, (20, 100))
+    w = ((120 if cat == 'Обідні столи' else 200) if stone else 100) * volume(label, cat)
+    return min(max(w, lo), hi * (1.6 if stone else 1))
+def retail_kg(f, label, cat, tariff, stone=False):
+    c = f + tariff * weight(label, cat, stone)
+    mn, pct = MARGIN.get(cat, DEFAULT_MARGIN)
+    return c + max(pct * c, mn)
+
 def retail(price_x3, label, cat):
     """Нова ціна або None, якщо мінімальний заробіток вимагав би націнки понад MAX_MARKUP."""
     if price_x3 is None: return None
@@ -94,13 +110,15 @@ def apply(items):
         rows = x.get('p') or []
         if all(r[1] is None for r in rows):
             x['v2'] = 1; keep.append(x); continue
-        new = []
+        new, sea = [], []
+        stone = bool(re.search('травертин|мармур|камін|керамограніт|онікс|спечен', ' '.join(x.get('m') or []) + ' ' + (x.get('d') or '')))
         for lab, lo, hi in rows:
-            a, b = retail(lo, lab, x['c']), retail(hi, lab, x['c'])
-            if a is None: continue          # розмір, на якому не заробляємо — ховаємо
-            if b is None: b = a
-            a, b = max(a, lo), max(b, hi or lo)   # не дешевшаємо: якщо «×3» вже вище, лишаємо його
-            new.append([lab, nice(a), nice(max(a, b))])
+            if lo is None: continue
+            hi = hi or lo
+            a, b = retail_kg(lo / 3, lab, x['c'], RAIL, stone), retail_kg(hi / 3, lab, x['c'], RAIL, stone)
+            sa, sb = retail_kg(lo / 3, lab, x['c'], SEA, stone), retail_kg(hi / 3, lab, x['c'], SEA, stone)
+            a, b, sa, sb = max(a, lo), max(b, hi), max(sa, lo), max(sb, hi)   # не дешевшаємо нижче «×3»
+            new.append([lab, nice(a), nice(max(a, b))]); sea.append([nice(sa), nice(max(sa, sb))])
         if not new: hid.append(x['a']); continue
-        x['p'] = new; x['v2'] = 1; keep.append(x)
+        x['p'] = new; x['ps'] = sea; x['v2'] = 1; keep.append(x)
     return keep, hid

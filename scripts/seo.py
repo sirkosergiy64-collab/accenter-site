@@ -50,7 +50,7 @@ def page(cat, slug, h1, kw, where):
             f'Доставка з фабрик Китаю в Україну та Європу.')
     cards = []
     for d in items:
-        rows = ''.join(f'<li><span>{esc(r[0])}</span><b>{price(r[1], r[2])}</b></li>' for r in d['p'][:4]) + '<li class="dv"><span>з доставкою в Україну</span></li>' if d['p'][0][1] is not None else ''.join(f'<li><span>{esc(r[0])}</span></li>' for r in d['p'][:4]) + '<li><span>Ціна</span><b>за запитом</b></li>'
+        rows = ''.join(f'<li><span>{esc(r[0])}</span><b>{price(r[1], r[2])}</b></li>' for r in d['p'][:4]) + '<li class="dv"><span>з доставкою залізницею, 30–40 днів</span></li>' if d['p'][0][1] is not None else ''.join(f'<li><span>{esc(r[0])}</span></li>' for r in d['p'][:4]) + '<li><span>Ціна</span><b>за запитом</b></li>'
         cards.append(
             f'<article class="c"><img src="/catalog/img/{esc(d["a"])}.jpg" alt="{esc(d["n"])}" loading="lazy" width="400" height="400">'
             f'<div><span class="art">{esc(d["a"])}</span><h2><a href="/catalog/m/{esc(d["a"])}/" style="text-decoration:none">{esc(d["n"])}</a></h2>{"<p class=ds>"+esc(d.get("d",""))+"</p>" if d.get("d") else ""}<ul>{rows}</ul>'
