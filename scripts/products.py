@@ -260,6 +260,19 @@ for d in D:
     os.makedirs(f'catalog/m/{d["a"]}', exist_ok=True)
     open(f'catalog/m/{d["a"]}/index.html', 'w', encoding='utf-8').write(page(d, common))
 
+# знятим моделям — сторінка-перехід замість 404 (catalog/removed.json: {артикул: slug категорії})
+_RM = json.load(open('catalog/removed.json', encoding='utf-8')) if os.path.exists('catalog/removed.json') else {}
+_have = {d['a'] for d in D}
+for _a, _slug in _RM.items():
+    if _a in _have: continue
+    os.makedirs(f'catalog/m/{_a}', exist_ok=True)
+    _u = f'/catalog/{_slug}/' if _slug else '/catalog/'
+    open(f'catalog/m/{_a}/index.html', 'w', encoding='utf-8').write(
+        f'<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
+        f'<meta http-equiv="refresh" content="2;url={_u}"><link rel="canonical" href="{SITE}{_u}"><title>Модель знято з каталогу — Accenter</title>'
+        '<style>body{font:16px/1.6 Inter,system-ui,sans-serif;background:#f6f3ee;color:#1d1a16;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center;padding:24px}a{color:#9a7a3e;font-weight:600}</style></head>'
+        f'<body><div><p style="font-size:13px;color:#8a8175">{_a}</p><h1 style="font:400 26px Georgia,serif">Цю модель знято з каталогу</h1><p>Переходимо до актуальних моделей…</p><p><a href="{_u}">Дивитися каталог →</a></p></div></body></html>')
+
 # sitemap: доповнюємо сторінками моделей
 sm = open('sitemap.xml', encoding='utf-8').read()
 sm = re.sub(r'\s*<url><loc>[^<]*/catalog/m/[^<]*</loc>.*?</url>', '', sm)
