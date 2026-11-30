@@ -154,6 +154,12 @@ def real_block(d):
     imgs = ''.join(f'<a href="/assets/real/{d["a"]}/{i}.jpg" target="_blank"><img src="/assets/real/{d["a"]}/{i}.jpg" alt="Реальне фото {esc(d["n"])} від покупця фабрики" loading="lazy"></a>' for i in range(1, k + 1))
     return f'<section class="real" id="real"><h2>Реальні фото від покупців фабрики</h2><p>Фото цієї моделі, які зробили покупці фабрики після доставки. Не рендер і не студійна зйомка.</p><div class="rg">{imgs}</div></section>'
 
+def video_block(d):
+    k = d.get('vd')
+    if not k: return ''
+    vids = ''.join(f'<video controls playsinline preload="none" poster="/assets/video/{d["a"]}/{i}.jpg"><source src="/assets/video/{d["a"]}/{i}.mp4" type="video/mp4"></video>' for i in range(1, k + 1))
+    return f'<section class="vid" id="video"><h2>Відео</h2><p>Реальне відео моделі: з фабрики або від покупців. Не рендер.</p><div class="vg">{vids}</div></section>'
+
 def page(d, rel):
     a, n, cat = d['a'], d['n'], d['c']
     nop = NOP(d)
@@ -215,6 +221,7 @@ def page(d, rel):
  </div>
  {fab_block(d)}
  {real_block(d)}
+ {video_block(d)}
  {decor_block(d)}
  {f'<section class="more"><h2>Схожі моделі</h2><div class="grid">{relh}</div></section>' if rel else ''}
 </main>

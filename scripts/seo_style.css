@@ -33,3 +33,5 @@ footer{background:#14120f;color:var(--mute);font-size:13px;padding:22px 0}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
 
 .spt{border-collapse:collapse;width:100%;margin-top:6px;font-size:14px}.spt td{padding:7px 0;border-bottom:1px solid var(--line,#e6dfd3);vertical-align:top}.spt td:first-child{color:#6b6357;width:44%;padding-right:12px}
+
+.vid{margin:40px 0 0}.vid h2{font:500 26px Lora,serif;margin:0 0 6px}.vid p{color:#6b645a;margin:0 0 16px}.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.vg video{width:100%;max-height:640px;border-radius:14px;background:#000;display:block}

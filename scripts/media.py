@@ -1,5 +1,5 @@
 """Додає до моделей галереї, фото покупців і характеристики:
-ops/gallery.json ({АРТ: {g, rp, main}}) і catalog/specs.json ({АРТ: [[назва, значення], ...]}) → поля g, rp, sp.
+ops/gallery.json ({АРТ: {g, rp, vd, main}}; vd — кількість відео в assets/video/АРТ/N.mp4) і catalog/specs.json ({АРТ: [[назва, значення], ...]}) → поля g, rp, sp.
 Викликається з merge_extra.py та cats/build_site.py, тож поля не губляться при перебудові каталогу."""
 import json, os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,6 +50,7 @@ def apply(D):
         m = G.get(d['a'], {})
         if m.get('g', 0) >= 2: d['g'] = m['g']
         if m.get('rp'): d['rp'] = m['rp']
+        if m.get('vd'): d['vd'] = m['vd']
         if S.get(d['a']): d['sp'] = S[d['a']]
         if d.get('sp') and (not d.get('x') or d.get('xa')):
             d['x'], d['xa'] = text(d), 1       # xa — опис згенеровано автоматично (перезаписується)
