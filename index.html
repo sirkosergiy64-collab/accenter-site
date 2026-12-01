@@ -148,14 +148,14 @@ h2{font:400 clamp(30px,3.6vw,42px)/1.1 Lora,serif;margin:0 0 12px;text-wrap:bala
 .tiercta{margin:-16px 0 36px}.tiercta .reg{width:auto;padding:0 32px;margin:0}
 .or{font-size:13px;color:var(--mute)!important;margin:16px 0 8px!important}
 @media(max-width:600px){.tiercta .reg{width:100%}}
-.excl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-bottom:36px}
+.excl{display:grid;grid-template-columns:minmax(0,1fr);max-width:560px;gap:16px;margin-bottom:36px}
 .excl>div{border-radius:16px;padding:22px 24px}
-.excl>div:first-child{background:var(--band);color:var(--cream)}
+.excl>div:first-child:not(.mgr){background:var(--band);color:var(--cream)}
 .excl>div.mgr{background:#fff;border:1px solid var(--line)}
-.excl .tl{font-size:13px;font-weight:600;color:#94723e}.excl>div:first-child .tl{color:var(--gold)}
+.excl .tl{font-size:13px;font-weight:600;color:#94723e}.excl>div:first-child:not(.mgr) .tl{color:var(--gold)}
 .excl b{display:block;font:400 clamp(30px,4vw,44px)/1.1 Lora,serif;margin:6px 0 8px}
-.excl>div:first-child b{color:var(--gold)}
-.excl p{margin:0;color:#5d574e}.excl>div:first-child p{color:#d9cfbf}
+.excl>div:first-child:not(.mgr) b{color:var(--gold)}
+.excl p{margin:0;color:#5d574e}.excl>div:first-child:not(.mgr) p{color:#d9cfbf}
 .mgr a{color:#94723e;font-weight:600}
 @media(max-width:700px){.excl{grid-template-columns:minmax(0,1fr);gap:10px}}
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -180,6 +180,7 @@ h2{font:400 clamp(30px,3.6vw,42px)/1.1 Lora,serif;margin:0 0 12px;text-wrap:bala
 .all{margin-top:24px}
 .dark{background:var(--band);color:var(--cream)}
 .dark .sub{color:var(--mute)}
+.ddg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}.dd{border:1px solid #e6ddd0;border-radius:12px;padding:16px 16px 14px;background:#fff}.dd h3{font:600 15.5px/1.3 Inter,sans-serif;margin:0 0 6px;padding-left:26px;position:relative}.dd h3::before{content:'';position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;background:#C9A063 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}.dd p{margin:0;font-size:14px;color:#6b6258;line-height:1.5}.ddn{margin:22px 0 0;padding:16px 18px;border-left:3px solid #C9A063;background:#faf6ef;border-radius:0 10px 10px 0;font-size:15px;line-height:1.55}@media(max-width:900px){.ddg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.ddg{grid-template-columns:1fr}}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;counter-reset:s}
 .steps li{counter-increment:s;border-top:1px solid rgba(201,160,99,.5);padding-top:16px}
 .steps li::before{content:counter(s);font:400 34px Lora,serif;color:var(--gold);display:block;margin-bottom:6px}
@@ -291,7 +292,6 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('#hs'))r.hidden=tru
  <h2>Дизайн-агенціям і дизайнерам</h2>
  <p class="sub">Для партнерів діють ексклюзивні умови співпраці. Зареєструйтеся — і ми надішлемо умови, партнерський прайс і каталог без цін для ваших клієнтів.</p>
  <div class="excl">
-  <div><span class="tl">Партнерська програма</span><b>Ексклюзивні умови</b><p>Фіксована винагорода з кожного замовлення — однакова для всіх партнерів, з першого замовлення й без мінімальної суми. Умови надсилаємо після реєстрації.</p></div>
   <div class="mgr"><span class="tl">Ваш менеджер</span><b>Сергій</b><p><a href="tel:+380735058504">073 505 85 04</a> · <a href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a> · <a href="https://wa.me/380735058504" target="_blank" rel="noopener">WhatsApp</a> · <a href="viber://chat?number=%2B380735058504">Viber</a></p></div>
  </div>
  <div class="tiercta"><a class="btn g reg" href="https://forms.gle/casBmVxLs48Vn79K8" target="_blank" rel="noopener">Зареєструватися як агенція</a></div>
