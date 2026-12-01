@@ -34,7 +34,7 @@ def one(item):
             a, b2, c = (cm(x, m.group(4) or '') for x in m.groups()[:3])
             if 50 <= a <= 600 and 40 <= b2 <= 300 and 20 <= c <= 200: t.append([round(a), round(b2), round(c)])
         for m in re.finditer(r'(?<!坐)深[:：]?(\d{2,4})', s): v = cm(m.group(1)); 40 <= v <= 300 and dd.append(round(v))
-        for m in re.finditer(r'(?<!坐|扶手|脚|床头)高[:：]?(\d{2,4})', s): v = cm(m.group(1)); 20 <= v <= 200 and hh.append(round(v))
+        for m in re.finditer(r'(?<!坐)(?<!扶手)(?<!脚)(?<!床头)高[:：]?(\d{2,4})', s): v = cm(m.group(1)); 20 <= v <= 200 and hh.append(round(v))
     print(k, len(t), len(dd), len(hh), flush=True)
     return k, {'t': t, 'd': dd, 'h': hh}
 with ThreadPoolExecutor(6) as ex: R = dict(ex.map(one, J.items()))
