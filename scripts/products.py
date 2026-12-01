@@ -118,7 +118,7 @@ def decor_block(d):
     if not DECOR: return ''
     pool = decor_pick(d, DECOR)
     if len(pool) < 2: return ''
-    cards = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
+    cards = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg?v={r.get("iv","")}" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
                     f'<div><h2><a href="/catalog/m/{esc(r["a"])}/" style="text-decoration:none">{esc(r["n"])}</a></h2>'
                     f'<p class="ds">{esc(r.get("d", ""))}</p><p><b>{price(None if NOP(r) else MINP(r), None if NOP(r) else MINP(r))}</b></p></div></article>' for r in pool)
     return f'<section class="more"><h2>Декор у тон до цієї моделі</h2><p style="color:#6b6357;margin:-4px 0 14px">Підібрали за стилем, кольором і матеріалами. Декор їде в тому ж контейнері, що й меблі. <a href="/catalog/dekor/">Увесь декор →</a></p><div class="grid">{cards}</div></section>'
@@ -149,8 +149,8 @@ const R=[...document.querySelectorAll('.rg a.lbr')],RL=R.map(x=>x.href);R.forEac
 def gallery(d):
     a, n, k = d['a'], d['n'], d.get('g')
     if not k:
-        return f'<img src="/catalog/img/{a}.jpg" alt="{esc(n)}" width="400" height="400">'
-    srcs = [f'/catalog/img/g/{a}/{i}.jpg' for i in range(1, k + 1)]
+        return f'<img src="/catalog/img/{a}.jpg?v={d.get("iv","")}" alt="{esc(n)}" width="400" height="400">'
+    srcs = [f'/catalog/img/g/{a}/{i}.jpg?v={d.get("iv","")}' for i in range(1, k + 1)]
     big = ''.join(f'<img src="{s}" alt="{esc(n)} — фото {i}" width="800" height="800"{"" if i == 1 else " loading=\"lazy\""}>' for i, s in enumerate(srcs, 1))
     th = ''.join(f'<img src="{s}" alt="" loading="lazy"{" class=\"on\"" if i == 1 else ""}>' for i, s in enumerate(srcs, 1))
     return f'<div class="gal"><div class="gs">{big}</div><span class="gn">1 / {k}</span><button class="gb l" aria-label="Попереднє фото">‹</button><button class="gb r" aria-label="Наступне фото">›</button></div><div class="gt">{th}</div>{GJS}'
@@ -199,7 +199,7 @@ def page(d, rel):
     if d.get('m'): kv += f'<div class="kv"><b>Матеріали</b>{esc(", ".join(d["m"]))}</div>'
     if d.get('s'): kv += f'<div class="kv"><b>Стиль</b>{esc(", ".join(d["s"]))}</div>'
     if d.get('sp'): kv += '<div class="kv"><b>Характеристики</b><table class="spt">' + ''.join(f'<tr><td>{esc(k)}</td><td>{esc(v)}</td></tr>' for k, v in d['sp']) + '</table></div>'
-    relh = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
+    relh = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg?v={r.get("iv","")}" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
                    f'<div><span class="art">{esc(r["a"])}</span><h2><a href="/catalog/m/{esc(r["a"])}/" style="text-decoration:none">{esc(r["n"])}</a></h2>'
                    f'<p class="ds">{esc(r.get("d", ""))}</p><p><b>{price(None if NOP(r) else MINP(r), None if NOP(r) else MINP(r))}</b></p></div></article>' for r in rel)
     desc = f'{n} ({a}) — {d.get("x") or d.get("d", "")}'[:240].rstrip('.') + f'. {'Ціна за запитом.' if nop else f'Ціна від ${fmt(lo)} з доставкою до Львова.'} Виготовлення під замовлення, доставка в Україну та Європу.'

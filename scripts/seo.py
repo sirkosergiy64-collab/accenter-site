@@ -74,7 +74,7 @@ def page(cat, slug, h1, kw, where, sub=None):
     for d in items:
         pr = f'від ${fmt(min(r[1] for r in d["p"] if r[1] is not None))}' if d['p'][0][1] is not None else 'ціна за запитом'
         cards.append(
-            f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg" alt="{esc(d["n"])}" loading="lazy" width="400" height="400">'
+            f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="lazy" width="400" height="400">'
             f'<div class="ti"><span class="art">{esc(d["a"])}</span><h2>{esc(d["n"])}</h2><b class="tp">{pr}</b></div></a></article>')
     ld = {
         '@context': 'https://schema.org', '@type': 'ItemList', 'name': h1,

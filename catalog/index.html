@@ -252,7 +252,7 @@ function card(d){
   const moreO=(d.o.length>2||d.o.some(o=>o.length>34))?`<button class="more" data-k="o">Більше варіантів${d.o.length>2?' ('+d.o.length+')':''}</button>`:'';
   const det=(d.o.length?`<div class="lb">Варіанти</div><ul class="op">${ops}</ul>${moreO}`:'')+(d.m.length?`<div class="lb">Матеріали</div><p class="mt">${esc(d.m.join(', '))}</p>`:'');
   const f=FAV.has(d.a);
-  return `<article class="c" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg" loading="lazy" decoding="async" alt="${esc(d.n)}" width="132" height="132">
+  return `<article class="c" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" loading="lazy" decoding="async" alt="${esc(d.n)}" width="132" height="132">
   <div class="art">${esc(d.a)}${isNew(d)?'<span class="nwb">Нова колекція</span>':''}${d.nw?'<span class="nwb">Новинка</span>':''}${d.g?'<span class="nwb rpb">📷 '+d.g+' фото</span>':''}${d.rp?'<a class="nwb rpb" href="/catalog/m/'+esc(d.a)+'/#real">📷 Реальні фото</a>':''}</div><a class="nm" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.d?`<div class="ds">${esc(d.d)}</div>`:''}${d.x?`<p class="tx">${esc(d.x)}</p>`:''}
   <div class="pr">${rows}</div>${noP(d)?'':'<div class="dv"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>Ціна з доставкою залізницею, 30–40 днів</div>'}${seaLine(d)}${moreP}${(FABN[fab(d)]||0)>1&&!(VIEW&&VIEW.kind==='fab')?'<a class="fabl" href="?f='+fab(d)+'">Усі моделі цієї фабрики ('+FABN[fab(d)]+') →</a>':''}${noP(d)?'<div class="rq">Ціна за запитом</div>':''}${!noP(d)&&d.p.some(r=>r[1]!==r[2])?'<div class="pn">«від» — ціна залежить від кольору й оздоблення</div>':''}
   ${det}<div class="act"><button class="askb">Запитати про модель</button><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з обраного':'Додати в обране'}">${heart}</button></div></article>`;
@@ -308,7 +308,7 @@ function favPanel(){
   let tot=0,req=0,from=false,qn=0;
   const rows=it.map(d=>{const L=favLine(d);qn+=L.q;if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
     const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
-    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fav on fvh" aria-pressed="true" aria-label="Прибрати з обраного">${heart}</button></div>`}).join('');
+    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fav on fvh" aria-pressed="true" aria-label="Прибрати з обраного">${heart}</button></div>`}).join('');
   return `<div class="fvl">${rows}</div>
   <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати менеджеру</button></div>
   <p class="fnote">Обране зберігається в цьому браузері. Щоб переглянути з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
@@ -356,7 +356,7 @@ main.addEventListener('click',e=>{
   if(e.target.closest('.askb')){const link=SITE+'?m='+encodeURIComponent(d.a);const txt=`Добрий день! Цікавить модель ${d.a} — ${d.n}. ${link}`;
     openSheet('Запитати про модель',`${d.a} · ${d.n}`,[['WhatsApp','#2BB741','https://wa.me/'+PHONE+'?text='+encodeURIComponent(txt)],['Telegram','#2AABEE','https://t.me/+'+PHONE],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Текст запиту скопійовано — вставте його в чат. Телефон: 073 505 85 04');return}
   const im=e.target.closest('.c img');
-  if(im){const l=$('lbx');if(d.g){l.innerHTML='<div class="lg">'+Array.from({length:d.g},(_,i)=>'<img src="img/g/'+encodeURIComponent(d.a)+'/'+(i+1)+'.jpg" alt="" loading="lazy">').join('')+'</div><span class="lgn">'+d.g+' фото · гортайте →</span>'}else{l.innerHTML='<img alt="" src="'+im.src+'">'}l.classList.add('show')}
+  if(im){const l=$('lbx');if(d.g){l.innerHTML='<div class="lg">'+Array.from({length:d.g},(_,i)=>'<img src="img/g/'+encodeURIComponent(d.a)+'/'+(i+1)+'.jpg?v='+(d.iv||'')+'" alt="" loading="lazy">').join('')+'</div><span class="lgn">'+d.g+' фото · гортайте →</span>'}else{l.innerHTML='<img alt="" src="'+im.src+'">'}l.classList.add('show')}
 });
 
 const SHIP={lo:300,hi:450,pad:10};
