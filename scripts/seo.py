@@ -21,6 +21,7 @@ PAGES = [  # категорія, slug, H1, ключова фраза для titl
     ('Туалетні столики', 'tualetni-stolyky', 'Туалетні столики', 'Дизайнерські туалетні столики', 'для спальні та гардеробної'),
     ('Шафи й вітрини', 'shafy-vitryny', 'Шафи й вітрини', 'Дизайнерські шафи та вітрини', 'для вітальні та їдальні'),
     ('ТВ-тумби', 'tv-tumby', 'Дизайнерські ТВ-тумби', 'Дизайнерські ТВ-тумби', 'у вітальню'),
+    ('Крісла', 'krisla', 'Дизайнерські крісла', 'Дизайнерські крісла: офісні та для відпочинку', 'у кабінет, вітальню чи спальню'),
     ('Світильники', 'svitylnyky', 'Дизайнерські світильники', 'Дизайнерські світильники: люстри, бра, настільні лампи', 'у вітальню, спальню й їдальню'),
 ]
 esc = lambda s: html.escape(str(s), quote=True)
@@ -43,9 +44,13 @@ TILES = ('.grid.g2{grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width
          'p.cnt{margin:6px 0 0;color:#cfc6b8;font-size:14px}.about{margin-top:26px}.about .lead{color:#4a453e}.about .note{color:#6b6258;font-size:14px}')
 LSUB = [('lyustry', 'Люстри та підвіси', 'Дизайнерські люстри та підвісні світильники'), ('torshery', 'Торшери', 'Дизайнерські торшери'),
         ('bra', 'Бра', 'Дизайнерські бра'), ('nastilni', 'Настільні лампи', 'Дизайнерські настільні лампи'), ('nichnyky', 'Нічники', 'Дизайнерські нічники')]
-def lchips(sub):
-    L = [x for x in json.load(open('catalog/data.json', encoding='utf-8')) if x['c'] == 'Світильники']
-    a = [('svitylnyky', 'Усі', len(L), sub is None)] + [(f'svitylnyky/{k}', n, sum(1 for x in L if x.get('sc') == k), sub == k) for k, n, _ in LSUB]
+KSUB = [('ofisni', 'Офісні крісла', 'Дизайнерські офісні крісла'), ('dlia-vidpochynku', 'Крісла для відпочинку', 'Лаунж-крісла для відпочинку'),
+        ('obidni', 'Обідні крісла', 'Обідні крісла та стільці')]
+SUBS = {'Світильники': ('svitylnyky', LSUB), 'Крісла': ('krisla', KSUB)}   # категорія → (slug, підкатегорії)
+def lchips(sub, cat='Світильники'):
+    base, SUB = SUBS[cat]
+    L = [x for x in json.load(open('catalog/data.json', encoding='utf-8')) if x['c'] == cat]
+    a = [(base, 'Усі', len(L), sub is None)] + [(f'{base}/{k}', n, sum(1 for x in L if x.get('sc') == k), sub == k) for k, n, _ in SUB]
     return '<div class="chips">' + ''.join(f'<a href="/catalog/{u}/"{" class=on" if on else ""}>{n} <i>{c}</i></a>' for u, n, c, on in a if c) + '</div>'
 def pl(n):
     return 'модель' if n % 10 == 1 and n % 100 != 11 else ('моделі' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'моделей')
@@ -54,7 +59,7 @@ GTAG = open('scripts/gtag.html', encoding='utf-8').read()
 def page(cat, slug, h1, kw, where, sub=None):
     items = [d for d in D if d['c'] == cat and (sub is None or d.get('sc') == sub)]
     if not items: return None
-    chips = lchips(sub) if cat == 'Світильники' else ''
+    chips = lchips(sub, cat) if cat in SUBS else ''
     i = CATS.index(cat)
     mats = [m if m.isupper() or '/' in m else m.lower() for m in top(items, 'mt', 3)]
     stys = [s.lower() for s in top(items, 's', 3)]
@@ -108,7 +113,7 @@ def page(cat, slug, h1, kw, where, sub=None):
 <body>
 <nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/#cat-{i}">Фільтри й обране</a></div></nav>
 <header><div class="wrap">
- <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {'<a href="/catalog/svitylnyky/">Світильники</a> / ' if sub else ''}{esc(h1)}</p>
+ <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {f'<a href="/catalog/{SUBS[cat][0]}/">{cat}</a> / ' if sub else ''}{esc(h1)}</p>
  <h1>{esc(h1)}</h1>
  <p class="cnt">{len(items)} {pl(len(items))} · ціни від ${fmt(lo)} з доставкою · натисніть на фото, щоб відкрити модель</p>
  {chips}
@@ -133,9 +138,10 @@ def page(cat, slug, h1, kw, where, sub=None):
     return slug
 
 slugs = [page(*p) for p in PAGES]
-for _k, _n, _h in LSUB:   # підкатегорії світла
-    _s = page('Світильники', f'svitylnyky/{_k}', _h, f'{_h}: ціни, фото, доставка в Україну', 'у вітальню, спальню й їдальню', _k)
-    if _s: slugs.append(_s)
+for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
+    for _k, _n, _h in _SUB:
+        _s = page(_c, f'{_b}/{_k}', _h, f'{_h}: ціни, фото, доставка в Україну', 'у вітальню, спальню й кабінет', _k)
+        if _s: slugs.append(_s)
 urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + '</urlset>\n')
