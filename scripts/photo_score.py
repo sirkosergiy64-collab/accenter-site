@@ -5,8 +5,8 @@ import torch, open_clip
 from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 job = json.load(open(f'{R}/ops/photoscore.req'))
-OBJ = {'lamp': 'a designer lamp', 'chair': 'a chair', 'bath': 'a bathtub or washbasin', 'garden': 'outdoor patio furniture'}[job.get('kind', 'lamp')]
-ROOM = {'garden': 'on a beautiful terrace or garden', 'bath': 'in a beautiful modern bathroom'}.get(job.get('kind'), 'in a beautifully furnished room interior')
+OBJ = {'lamp': 'a designer lamp', 'chair': 'a chair', 'bath': 'a bathtub or washbasin', 'garden': 'outdoor patio furniture', 'sofa': 'a sofa', 'bed': 'a double bed'}[job.get('kind', 'lamp')]
+ROOM = {'garden': 'on a beautiful terrace or garden', 'bath': 'in a beautiful modern bathroom', 'bed': 'in a beautiful modern bedroom', 'sofa': 'in a beautiful modern living room'}.get(job.get('kind'), 'in a beautifully furnished room interior')
 P = [f'a photo of {OBJ} {ROOM}', f'a person relaxing near {OBJ} in a cozy scene', f'a product photo of {OBJ} on a plain white or grey background',
      'a close-up detail of material, texture or hardware', f'a cropped photo showing only part of {OBJ}', 'an infographic with chinese text, labels, arrows and icons',
      'a collage of several small photos', 'a factory, certificates, office building or warehouse']
