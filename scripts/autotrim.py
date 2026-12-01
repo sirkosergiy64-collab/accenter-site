@@ -10,11 +10,11 @@ def box(im, tol=30):
     def edge(get, n):
         e = get(0); bc = np.median(e, 0)
         if np.abs(e - bc).max(1).mean() > 20 or bc.mean() < 190: return 0
-        lim = n // 4
+        lim = int(n * 0.13)
         fr = np.array([(np.abs(get(i) - bc).max(1) > tol).mean() for i in range(lim + 6)])
         for i in range(1, lim):
             if (fr[i:i + 6] > 0.6).all():
-                return i if fr[:i].mean() < 0.35 else 0
+                return i if fr[:i].mean() < 0.35 and i <= n * 0.12 else 0
         return 0
     t = edge(lambda i: a[i], H); b = edge(lambda i: a[H - 1 - i], H)
     l = edge(lambda i: a[:, i], W); r = edge(lambda i: a[:, W - 1 - i], W)
