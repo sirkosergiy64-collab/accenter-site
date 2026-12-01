@@ -9,6 +9,12 @@ import glob as _g
 for _f in sorted(_g.glob('catalog/pending*.json')):
     D += json.load(open(_f, encoding='utf-8'))
 NOP = lambda d: d['p'][0][1] is None
+def duo(d):
+    if NOP(d): return '<b>ціна за запитом</b>'
+    rl = min(r[1] for r in d['p'] if r[1] is not None)
+    v = [x[0] for x in (d.get('ps') or []) if x and x[0] is not None]
+    if not v or min(v) >= rl: return f'<b>від ${fmt(rl)}</b>'
+    return f'<b>морем від ${fmt(min(v))}</b><br><small style="color:#6b6258">залізницею від ${fmt(rl)}</small>'
 MINP = lambda d: 10**9 if NOP(d) else min(r[1] for r in d['p'])
 STYLE = open('scripts/seo_style.css', encoding='utf-8').read()
 GTAG = open('scripts/gtag.html', encoding='utf-8').read()
@@ -125,7 +131,7 @@ def decor_block(d):
     if len(pool) < 2: return ''
     cards = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg?v={r.get("iv","")}" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
                     f'<div><h2><a href="/catalog/m/{esc(r["a"])}/" style="text-decoration:none">{esc(r["n"])}</a></h2>'
-                    f'<p class="ds">{esc(r.get("d", ""))}</p><p><b>{price(None if NOP(r) else MINP(r), None if NOP(r) else MINP(r))}</b></p></div></article>' for r in pool)
+                    f'<p class="ds">{esc(r.get("d", ""))}</p><p>{duo(r)}</p></div></article>' for r in pool)
     return f'<section class="more"><h2>Декор у тон до цієї моделі</h2><p style="color:#6b6357;margin:-4px 0 14px">Підібрали за стилем, кольором і матеріалами. Декор їде в тому ж контейнері, що й меблі. <a href="/catalog/dekor/">Увесь декор →</a></p><div class="grid">{cards}</div></section>'
 
 FJS = '<script src="/assets/fav.js" defer></script>'
@@ -206,7 +212,7 @@ def page(d, rel):
     if d.get('sp'): kv += '<div class="kv"><b>Характеристики</b><table class="spt">' + ''.join(f'<tr><td>{esc(k)}</td><td>{esc(v)}</td></tr>' for k, v in d['sp']) + '</table></div>'
     relh = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg?v={r.get("iv","")}" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
                    f'<div><span class="art">{esc(r["a"])}</span><h2><a href="/catalog/m/{esc(r["a"])}/" style="text-decoration:none">{esc(r["n"])}</a></h2>'
-                   f'<p class="ds">{esc(r.get("d", ""))}</p><p><b>{price(None if NOP(r) else MINP(r), None if NOP(r) else MINP(r))}</b></p></div></article>' for r in rel)
+                   f'<p class="ds">{esc(r.get("d", ""))}</p><p>{duo(r)}</p></div></article>' for r in rel)
     desc = f'{n} ({a}) — {d.get("x") or d.get("d", "")}'[:240].rstrip('.') + f'. {'Ціна за запитом.' if nop else f'Ціна від ${fmt(lo)} з доставкою до Львова.'} Виготовлення під замовлення, доставка в Україну та Європу.'
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': n, 'sku': a, 'description': desc,
           'image': f'{SITE}/catalog/img/{a}.jpg', 'brand': {'@type': 'Brand', 'name': 'Accenter'}, 'category': cat,

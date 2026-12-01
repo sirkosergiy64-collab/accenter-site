@@ -38,6 +38,14 @@ def price(a, b): return 'за запитом' if a is None else f'${fmt(a)}' if 
 def pl(n,a,b,c):
     m,h=n%10,n%100
     return f'{n} '+(a if m==1 and h!=11 else b if 2<=m<=4 and not 12<=h<=14 else c)
+def seamin(d):
+    v = [x[0] for x in (d.get('ps') or []) if x and x[0] is not None]
+    return min(v) if v else None
+def duo(d):
+    if d['p'][0][1] is None: return 'ціна за запитом'
+    rl = min(r[1] for r in d['p'] if r[1] is not None); sm = seamin(d)
+    if sm is None or sm >= rl: return f'від ${fmt(rl)}'
+    return f'морем від ${fmt(sm)}<small class="tr">залізницею від ${fmt(rl)}</small>'
 def low(items): return min(r[1] for d in items for r in d['p'] if r[1] is not None)
 def top(items, key, n):
     return [k for k, _ in collections.Counter(x for d in items for x in d[key]).most_common(n)]
@@ -46,7 +54,7 @@ STYLE = open('scripts/seo_style.css', encoding='utf-8').read()
 TILES = ('.grid.g2{grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.grid.g2{grid-template-columns:repeat(3,1fr);gap:14px}}'
          '@media(min-width:1050px){.grid.g2{grid-template-columns:repeat(4,1fr)}}'
          '.c.t img{height:auto;aspect-ratio:1;object-fit:cover}.c.t .tl{display:flex;flex-direction:column;height:100%;text-decoration:none;color:inherit}.c.t .ti{padding:9px 11px 12px;display:flex;flex-direction:column;gap:3px;flex:1}'
-         '.c.t .art{font-size:11.5px}.c.t h2{font:500 15px/1.25 Lora,Georgia,serif;margin:0;color:#1d1a16}.c.t .tp{margin-top:auto;padding-top:4px;font:700 14.5px Inter,sans-serif;color:#1d1a16}'
+         '.c.t .art{font-size:11.5px}.c.t h2{font:500 15px/1.25 Lora,Georgia,serif;margin:0;color:#1d1a16}.c.t .tp{margin-top:auto;padding-top:4px;font:700 14.5px Inter,sans-serif;color:#1d1a16}.c.t .tp .tr{display:block;font-weight:500;font-size:12.5px;color:#6b6258;margin-top:2px}'
          '.c.t .hf{width:34px;height:34px;top:8px;right:8px}.c.t .hf svg{width:17px;height:17px}'
          '.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chips::-webkit-scrollbar{display:none}.chips a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 15px;border-radius:99px;border:1px solid #5a5246;color:#e9e1d3;text-decoration:none;font:500 14px Inter,sans-serif}.chips a i{font-style:normal;color:#a99f8f;font-size:12.5px}.chips a.on{background:var(--gold);border-color:var(--gold);color:#1d1a16}.chips a.on i{color:#3b3328}'
          'p.cnt{margin:6px 0 0;color:#cfc6b8;font-size:14px}.about{margin-top:26px}.about .lead{color:#4a453e}.about .note{color:#6b6258;font-size:14px}')
@@ -86,7 +94,7 @@ def page(cat, slug, h1, kw, where, sub=None):
             f'Доставка з фабрик Китаю в Україну та Європу.')
     cards = []
     for d in items:
-        pr = f'від ${fmt(min(r[1] for r in d["p"] if r[1] is not None))}' if d['p'][0][1] is not None else 'ціна за запитом'
+        pr = duo(d)
         cards.append(
             f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="lazy" width="400" height="400">'
             f'<div class="ti"><span class="art">{esc(d["a"])}</span><h2>{esc(d["n"])}</h2><b class="tp">{pr}</b></div></a></article>')
