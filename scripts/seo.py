@@ -28,6 +28,7 @@ PAGES = [  # категорія, slug, H1, ключова фраза для titl
 ]
 esc = lambda s: html.escape(str(s), quote=True)
 fmt = lambda n: f'{n:,}'.replace(',', ' ')
+RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
 SHIP = {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': 0, 'currency': 'USD'},
         'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'UA', 'addressRegion': 'Львівська область'},
         'deliveryTime': {'@type': 'ShippingDeliveryTime', 'handlingTime': {'@type': 'QuantitativeValue', 'minValue': 0, 'maxValue': 30, 'unitCode': 'DAY'},
@@ -93,7 +94,7 @@ def page(cat, slug, h1, kw, where, sub=None):
             '@type': 'Product', 'name': d['n'], 'description': (d.get('x') or d.get('d') or d['n'])[:300], 'sku': d['a'], 'image': f'{SITE}/catalog/img/{d["a"]}.jpg',
             'brand': {'@type': 'Brand', 'name': 'Accenter'},
             **({'offers': {'@type': 'Offer', 'priceCurrency': 'USD', 'price': min(r[1] for r in d['p']),
-                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'shippingDetails': SHIP}} if d['p'][0][1] is not None else {})}}
+                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'shippingDetails': SHIP, 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
             for n, d in enumerate(items)]}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Accenter', 'item': SITE + '/'},

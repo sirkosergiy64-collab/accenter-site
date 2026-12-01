@@ -23,6 +23,7 @@ DEF = {'Консолі': [120, 35, 80], 'Журнальні столи': [100, 6
 esc = lambda s: html.escape(str(s), quote=True)
 fmt = lambda n: f'{round(n):,}'.replace(',', ' ')
 
+RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
 SHIP = {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': 0, 'currency': 'USD'},
         'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'UA', 'addressRegion': 'Львівська область'},
         'deliveryTime': {'@type': 'ShippingDeliveryTime', 'handlingTime': {'@type': 'QuantitativeValue', 'minValue': 0, 'maxValue': 30, 'unitCode': 'DAY'},
@@ -210,7 +211,7 @@ def page(d, rel):
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': n, 'sku': a, 'description': desc,
           'image': f'{SITE}/catalog/img/{a}.jpg', 'brand': {'@type': 'Brand', 'name': 'Accenter'}, 'category': cat,
           **({} if nop else {'offers': {'@type': 'AggregateOffer', 'priceCurrency': 'USD', 'lowPrice': lo, 'highPrice': max(r[2] for r in d['p']),
-                     'offerCount': len(d['p']), 'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{a}/', 'shippingDetails': SHIP}})}
+                     'offerCount': len(d['p']), 'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{a}/', 'shippingDetails': SHIP, 'hasMerchantReturnPolicy': RET}})}
     return f'''<!DOCTYPE html>
 <html lang="uk">
 <head>
