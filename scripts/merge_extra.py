@@ -24,6 +24,9 @@ for f in sorted(glob.glob(f'{R}/catalog/extra/*.json')):
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from apply_fix import apply as _fix
 _fix(D)
+# дублікати однієї моделі від різних фабрик — показуємо одну картку (catalog/hidden.json)
+_HD = set(json.load(open(f'{R}/catalog/hidden.json'))) if os.path.exists(f'{R}/catalog/hidden.json') else set()
+D = [x for x in D if x['a'] not in _HD]
 for x in D:
     x['p'] = [[r[0], nice(r[1]), nice(r[2])] for r in x['p']]
 from pricing import apply as _price          # нова формула ціни й приховування збиткових моделей
