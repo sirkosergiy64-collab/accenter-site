@@ -1,4 +1,4 @@
-name: Розміри: відбір фото
+name: "Розміри — відбір фото"
 on:
   workflow_dispatch:
   push:
