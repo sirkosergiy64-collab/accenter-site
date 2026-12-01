@@ -122,3 +122,10 @@ def apply(items):
         if not new: hid.append(x['a']); continue
         x['p'] = new; x['ps'] = sea; x['v2'] = 1; keep.append(x)
     return keep, hid
+
+
+def soft_margin(c):
+    """М'які меблі (01.12, Сергій): до ~$1 110 собівартості — 90% (мін. $400), $1 110–2 000 — +$1 000, дорожче — 50%."""
+    if c <= 1000 / 0.9: return max(0.9 * c, 400)
+    if c <= 2000: return 1000
+    return 0.5 * c
