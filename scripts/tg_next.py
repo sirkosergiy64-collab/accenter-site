@@ -66,6 +66,28 @@ def price_txt(rows):
     lo = min(r[1] for r in rows); hi = max(r[2] or r[1] for r in rows)
     return f'${lo:,}'.replace(',', ' ') if lo == hi else f'від ${lo:,}'.replace(',', ' ')
 
+def is_plain(path):
+    """Фото на білому / однотонному фоні (Сергій 01.12: такі в канал не ставимо)."""
+    try:
+        from PIL import Image
+        import statistics
+        im = Image.open(path).convert('L'); w, h = im.size
+        px = [im.getpixel((x, y)) for x in range(0, w, max(1, w // 30)) for y in (2, h - 3)] + \
+             [im.getpixel((x, y)) for y in range(0, h, max(1, h // 30)) for x in (2, w - 3)]
+        return sum(p > 225 for p in px) / len(px) >= 0.3 or statistics.pstdev(px) < 6
+    except Exception:
+        return True
+
+def scene_photo(a):
+    """Перше фото моделі в інтер'єрі (головне або з галереї), або None."""
+    import glob
+    files = [os.path.join(ROOT, 'catalog', 'img', a + '.jpg')] + \
+            sorted(glob.glob(os.path.join(ROOT, 'catalog', 'img', 'g', a, '*.jpg')))
+    for f in files:
+        if os.path.exists(f) and not is_plain(f):
+            return f'{SITE}/' + os.path.relpath(f, ROOT).replace(os.sep, '/')
+    return None
+
 def pick_model(D, log, cat=None):
     used = {e.get('key') for e in log[-300:]} | load_bad()
     recent_cats = [e.get('cat') for e in log[-3:]]
@@ -74,13 +96,23 @@ def pick_model(D, log, cat=None):
             and os.path.exists(os.path.join(ROOT, 'catalog', 'img', d['a'] + '.jpg'))]
     pool = [d for d in pool if any('см' in r[0] for r in d['p'])] or pool
     fresh = [d for d in pool if d['c'] not in recent_cats] or pool
-    d = random.choice(fresh)
+    # Актуальні моделі (Сергій 01.12): спершу новинки за останні 30 днів
+    cutoff = (datetime.date.today() - datetime.timedelta(days=30)).isoformat()
+    new = [d for d in fresh if (d.get('nw') or '') >= cutoff]
+    random.shuffle(new); rest = fresh[:]; random.shuffle(rest)
+    d, photo = None, None
+    for cand in new + rest:
+        photo = scene_photo(cand['a'])
+        if photo:
+            d = cand; break
+    if d is None:
+        d = random.choice(fresh); photo = f"{SITE}/catalog/img/{d['a']}.jpg"
     return {
         'key': d['a'], 'cat': d['c'], 'name': d['n'], 'category': d['c'],
         'price': price_txt(d['p']),
         'sizes': [r[0] for r in d['p']][:4],
         'materials': d.get('mt') or d.get('m'), 'styles': d.get('s'), 'about': d.get('d'),
-        'photo': f"{SITE}/catalog/img/{d['a']}.jpg",
+        'photo': photo,
         'link': f"{SITE}/catalog/m/{d['a']}/",
     }
 
