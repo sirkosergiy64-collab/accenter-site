@@ -1,0 +1,40 @@
+name: Розміри з фото (OCR)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ops/dimjobs.enc
+permissions:
+  contents: write
+concurrency: dims
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          sudo apt-get update -qq || true
+          for i in 1 2 3; do sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-chi-sim > /dev/null && break; sleep 20; done
+          pip install -q pillow pytesseract
+      - name: Decrypt
+        env:
+          IMGKEY: ${{ secrets.IMGKEY }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/dimjobs.enc -out "$RUNNER_TEMP/jobs.json"
+      - name: OCR
+        env:
+          OMP_THREAD_LIMIT: '1'
+        run: python scripts/dims_ocr.py "$RUNNER_TEMP/jobs.json"
+      - name: Commit
+        run: |
+          rm -f "$RUNNER_TEMP/jobs.json"
+          git rm -q ops/dimjobs.enc
+          git config user.name "accenter-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add ops/dims.json
+          git commit -q -m "Розміри з фото: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
