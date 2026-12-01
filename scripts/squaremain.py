@@ -12,7 +12,7 @@ def square(im, S=800):
     bg = im.copy(); k = S / min(w, h); bg = bg.resize((round(w * k) + 1, round(h * k) + 1))
     bw, bh = bg.size; bg = bg.crop(((bw - S) // 2, (bh - S) // 2, (bw - S) // 2 + S, (bh - S) // 2 + S))
     bg = bg.filter(ImageFilter.GaussianBlur(28)); bg = ImageEnhance.Brightness(bg).enhance(0.92)
-    fg = im.copy(); fg.thumbnail((S, S), Image.LANCZOS)
+    k2 = S / max(w, h); fg = im.resize((round(w * k2), round(h * k2)), Image.LANCZOS)
     bg.paste(fg, ((S - fg.size[0]) // 2, (S - fg.size[1]) // 2)); return bg
 
 arts = sys.argv[1:] or [d['a'] for d in json.load(open('catalog/data.json'))]
