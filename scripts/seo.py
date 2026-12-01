@@ -46,6 +46,7 @@ LSUB = [('lyustry', 'Люстри та підвіси', 'Дизайнерськ�
         ('bra', 'Бра', 'Дизайнерські бра'), ('nastilni', 'Настільні лампи', 'Дизайнерські настільні лампи'), ('nichnyky', 'Нічники', 'Дизайнерські нічники')]
 KSUB = [('ofisni', 'Офісні крісла', 'Дизайнерські офісні крісла'), ('dlia-vidpochynku', 'Крісла для відпочинку', 'Лаунж-крісла для відпочинку'),
         ('obidni', 'Обідні крісла', 'Обідні крісла та стільці')]
+PIN = {'Крісла': ('CS-15061',)}  # перша модель у категорії (і фото для соцмереж)
 SUBS = {'Світильники': ('svitylnyky', LSUB), 'Крісла': ('krisla', KSUB)}   # категорія → (slug, підкатегорії)
 def lchips(sub, cat='Світильники'):
     base, SUB = SUBS[cat]
@@ -58,6 +59,7 @@ GTAG = open('scripts/gtag.html', encoding='utf-8').read()
 
 def page(cat, slug, h1, kw, where, sub=None):
     items = [d for d in D if d['c'] == cat and (sub is None or d.get('sc') == sub)]
+    items.sort(key=lambda d: d['a'] not in PIN.get(cat, ()))  # закріплені моделі — першими
     if not items: return None
     chips = lchips(sub, cat) if cat in SUBS else ''
     i = CATS.index(cat)
