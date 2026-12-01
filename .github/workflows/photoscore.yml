@@ -1,0 +1,30 @@
+name: Оцінка фото (CLIP)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ops/photoscore.req
+permissions:
+  contents: write
+concurrency: photoscore
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install -q open_clip_torch pillow
+      - name: Audit
+        run: python scripts/photo_score.py
+      - name: Commit
+        run: |
+          git config user.name "accenter-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git rm -q --ignore-unmatch ops/photoscore.req
+          git add ops/photoscore.json
+          git commit -q -m "Оцінка фото: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
