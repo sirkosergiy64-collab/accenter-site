@@ -92,4 +92,5 @@ $('copy').onclick=async()=>{const u=location.origin+location.pathname+'?sel='+[.
  try{await navigator.clipboard.writeText(u);toast('Посилання на добірку скопійовано')}catch(e){prompt('Скопіюйте посилання:',u)}};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
 tabs();draw();
-</script></body></html>
+</script><script src="/assets/chat.js" async></script>
+</body></html>
