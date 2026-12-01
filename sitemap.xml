@@ -14,6 +14,8 @@
   <url><loc>https://accenter.agency/catalog/shafy-vitryny/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/catalog/tv-tumby/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/catalog/krisla/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/catalog/santekhnika/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/catalog/None/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/catalog/svitylnyky/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/catalog/svitylnyky/lyustry/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/catalog/svitylnyky/torshery/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
@@ -23,6 +25,10 @@
   <url><loc>https://accenter.agency/catalog/krisla/ofisni/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/catalog/krisla/dlia-vidpochynku/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/catalog/krisla/obidni/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/catalog/santekhnika/vanny/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/catalog/santekhnika/smola/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/catalog/santekhnika/umyvalnyky/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/catalog/santekhnika/pidlohovi/</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/catalog/m/SB-01001/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://accenter.agency/catalog/m/SB-01002/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://accenter.agency/catalog/m/SB-02001/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
@@ -1030,6 +1036,84 @@
   <url><loc>https://accenter.agency/catalog/m/LT-B3002/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://accenter.agency/catalog/m/LT-I5005/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://accenter.agency/catalog/m/LT-E6018/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01001/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01002/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01003/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01004/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01005/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01006/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01007/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01008/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01009/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01010/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01011/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01012/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01013/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01014/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01015/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01016/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01017/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01018/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01019/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01020/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01021/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01022/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01023/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01024/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01025/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01026/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01027/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01028/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01029/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01030/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01031/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01032/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01033/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01034/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01035/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01036/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01037/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01038/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01039/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01040/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01041/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01042/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01043/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01044/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01045/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01046/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01047/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01048/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/VN-01049/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01001/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01002/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01003/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01004/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01005/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01006/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01007/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01008/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01009/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01010/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01011/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01012/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01013/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01014/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01015/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01016/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01017/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01018/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01019/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01020/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01021/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01022/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01023/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01024/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01025/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01026/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01027/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01028/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://accenter.agency/catalog/m/UM-01029/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://accenter.agency/catalog/m/CT-12001/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://accenter.agency/catalog/m/CT-12002/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://accenter.agency/catalog/m/ST-12001/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
