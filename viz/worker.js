@@ -1,0 +1,108 @@
+/* Accenter — візуалізація кошика в інтер'єрі (Cloudflare Worker → Google Gemini, Nano Banana Pro).
+   Сайт надсилає лише артикули й стиль; фото моделей Worker бере з accenter.agency сам.
+   Секрети (в налаштуваннях Worker, не в коді): OPENROUTER_API_KEY (основний) або GEMINI_API_KEY.
+   Змінні: MODEL, PER_USER (3), DAILY_CAP (40). KV: VIZ (лічильники). */
+
+const ORIGINS = ['https://accenter.agency', 'https://www.accenter.agency'];
+const SITE = 'https://accenter.agency';
+const ART = /^[A-Z]{2}-[A-Z0-9]{4,6}$/;
+const MAX_ITEMS = 6; // Nano Banana Pro: до 6 об'єктів із високою точністю
+
+const STYLES = {
+  living: 'a bright modern living room, light warm-white walls, light oak herringbone floor, large window with soft daylight',
+  bedroom: 'a calm modern bedroom, warm neutral walls, soft textured rug, daylight through linen curtains',
+  dark: 'a moody contemporary living room, deep graphite walls, dark wood floor, warm evening lamp light',
+  scandi: 'a Scandinavian-style living room, white walls, pale wood floor, plants, soft diffused daylight',
+  classic: 'an elegant neoclassical apartment interior, wall mouldings, parquet floor, tall windows, soft daylight',
+};
+
+const cors = (o) => ({
+  'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Vary': 'Origin',
+});
+const json = (o, body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...cors(o) } });
+
+function b64(buf) {
+  const u = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function buildPrompt(items, style) {
+  const list = items.map((x) => `Image ${x.i}: ${x.c} — "${x.n}"${x.s ? ', size ' + x.s : ''}. Use ONLY the main ${x.c.toLowerCase()} from this photo, ignore everything else around it.`);
+  return `Create one photorealistic interior photograph of ${STYLES[style]}.
+Place ALL of these exact furniture pieces together in the room, arranged naturally like a professional interior designer would:
+${list.join('\n')}
+Rules: keep each piece EXACTLY as in its reference photo — same shape, proportions, legs, colour, fabric, materials and details; do not redesign, recolour or add/remove parts. Respect realistic relative sizes. Do not add other large furniture. Small neutral decor (books, a plant, a rug) is allowed. No people, no text, no logos, no watermarks. Wide eye-level shot, magazine-quality, natural light and soft shadows.`;
+}
+
+export default {
+  async fetch(req, env) {
+    const o = req.headers.get('Origin') || '';
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
+    if (req.method !== 'POST') return json(o, { error: 'method' }, 405);
+    if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);
+
+    let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
+    const items = (Array.isArray(body.items) ? body.items : [])
+      .filter((x) => x && ART.test(String(x.a || '')))
+      .slice(0, MAX_ITEMS)
+      .map((x) => ({ a: String(x.a), n: String(x.n || '').slice(0, 80), c: String(x.c || '').slice(0, 40), s: String(x.s || '').slice(0, 80) }));
+    if (items.length < 1) return json(o, { error: 'empty' }, 400);
+    const style = STYLES[body.style] ? body.style : 'living';
+
+    // ліміти: на людину (IP, 30 днів) і загальний на день — щоб не перевищити бюджет
+    const ip = req.headers.get('CF-Connecting-IP') || 'x';
+    const day = new Date().toISOString().slice(0, 10);
+    const perUser = +(env.PER_USER || 3), cap = +(env.DAILY_CAP || 40);
+    const uKey = 'u:' + ip, gKey = 'g:' + day;
+    const used = +(await env.VIZ.get(uKey) || 0), today = +(await env.VIZ.get(gKey) || 0);
+    if (used >= perUser) return json(o, { error: 'limit', left: 0 }, 429);
+    if (today >= cap) return json(o, { error: 'busy' }, 503);
+
+    // OpenRouter (за наявності ключа): фото передаємо посиланнями — Worker нічого не завантажує
+    if (env.OPENROUTER_API_KEY) {
+      const refs = items.map((it, i) => { it.i = i + 1; return { type: 'image_url', image_url: { url: `${SITE}/catalog/img/${encodeURIComponent(it.a)}.jpg` } }; });
+      const r = await fetch('https://openrouter.ai/api/v1/images', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY, 'HTTP-Referer': SITE, 'X-Title': 'Accenter' },
+        body: JSON.stringify({ model: env.OR_MODEL || 'google/gemini-3-pro-image', prompt: buildPrompt(items, style), input_references: refs, aspect_ratio: '4:3', resolution: '1K' }),
+      });
+      if (!r.ok) return json(o, { error: 'ai', status: r.status, detail: (await r.text()).slice(0, 300) }, 502);
+      await env.VIZ.put(uKey, String(used + 1), { expirationTtl: 30 * 86400 });
+      await env.VIZ.put(gKey, String(today + 1), { expirationTtl: 3 * 86400 });
+      return new Response(r.body, { headers: { 'Content-Type': 'application/json', 'X-Viz-Left': String(perUser - used - 1), 'Access-Control-Expose-Headers': 'X-Viz-Left', ...cors(o) } });
+    }
+
+    // фото моделей з сайту (прямий Gemini API)
+    const parts = [];
+    for (const [i, it] of items.entries()) {
+      const r = await fetch(`${SITE}/catalog/img/${encodeURIComponent(it.a)}.jpg`, { cf: { cacheTtl: 86400 } });
+      if (!r.ok) continue;
+      parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64(await r.arrayBuffer()) } });
+      it.i = parts.length;
+    }
+    if (!items.some((x) => x.i)) return json(o, { error: 'img' }, 502);
+    const prompt = buildPrompt(items.filter((x) => x.i), style);
+    parts.push({ text: prompt });
+
+    const model = env.MODEL || 'gemini-3-pro-image';
+    const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '4:3', imageSize: '1K' } },
+      }),
+    });
+    if (!g.ok) return json(o, { error: 'ai', status: g.status, detail: (await g.text()).slice(0, 300) }, 502);
+
+    await env.VIZ.put(uKey, String(used + 1), { expirationTtl: 30 * 86400 });
+    await env.VIZ.put(gKey, String(today + 1), { expirationTtl: 3 * 86400 });
+    // відповідь Google віддаємо потоком без розбору (економія CPU на безкоштовному тарифі); зображення дістає сайт
+    return new Response(g.body, { headers: { 'Content-Type': 'application/json', 'X-Viz-Left': String(perUser - used - 1), 'Access-Control-Expose-Headers': 'X-Viz-Left', ...cors(o) } });
+  },
+};

@@ -1,0 +1,13 @@
+name = "accenter-viz"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+MODEL = "gemini-3-pro-image"
+PER_USER = "3"
+DAILY_CAP = "40"
+
+[[kv_namespaces]]
+binding = "VIZ"
+id = "__KV_ID__"

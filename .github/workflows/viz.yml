@@ -1,0 +1,46 @@
+name: "Візуалізація — розгортання Worker"
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Перевірка секретів
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "Немає секрету CLOUDFLARE_API_TOKEN"; exit 1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "Немає секрету CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+      - name: KV-сховище лічильників
+        working-directory: viz
+        run: |
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          if [ -z "$ID" ]; then
+            npx -y wrangler@4 kv namespace create VIZ > /tmp/kvc.txt; cat /tmp/kvc.txt
+            npx -y wrangler@4 kv namespace list > /tmp/kv.json
+            ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          fi
+          [ -n "$ID" ] || { echo "KV не створено"; exit 1; }
+          sed -i "s/__KV_ID__/$ID/" wrangler.toml
+      - name: Розгортання
+        working-directory: viz
+        run: npx -y wrangler@4 deploy 2>&1 | tee /tmp/dep.txt
+      - name: Ключі ШІ
+        working-directory: viz
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          [ -n "$OPENROUTER_API_KEY$GEMINI_API_KEY" ] || { echo "Немає ні OPENROUTER_API_KEY, ні GEMINI_API_KEY"; exit 1; }
+          if [ -n "$OPENROUTER_API_KEY" ]; then printf '%s' "$OPENROUTER_API_KEY" | npx -y wrangler@4 secret put OPENROUTER_API_KEY; fi
+          if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx -y wrangler@4 secret put GEMINI_API_KEY; fi
+      - name: Адреса Worker
+        run: |
+          mkdir -p ops && grep -o 'https://accenter-viz[^ ]*workers.dev' /tmp/dep.txt | head -1 > ops/viz_url.txt; cat ops/viz_url.txt
+          git config user.name github-actions; git config user.email actions@github.com
+          git add ops/viz_url.txt; git commit -m "viz: адреса Worker" || true; git push || true
