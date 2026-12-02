@@ -17,7 +17,8 @@ def get(u):
             rq = urllib.request.Request(alt, headers={'User-Agent': UA, 'Referer': 'https://detail.1688.com/'})
             with urllib.request.urlopen(rq, timeout=20) as r:
                 b = r.read()
-            if len(b) > 1000: return Image.open(io.BytesIO(b)).convert('RGB')
+            if len(b) > 1000:
+                im = Image.open(io.BytesIO(b)).convert('RGB'); im.thumbnail((320, 320)); return im  # менше пам'яті на тисячах фото
         except Exception:
             time.sleep(1)
     return None
