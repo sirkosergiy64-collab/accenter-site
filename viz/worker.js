@@ -102,7 +102,7 @@ export default {
 
     let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
     const path = new URL(req.url).pathname;
-    if (path === '/locate') return locate(body, req, env, o);
+    if (path === '/locate') { try { return await locate(body, req, env, o); } catch (e) { return json(o, { error: 'locate', detail: String(e && e.message || e).slice(0, 300) }, 500); } }
     if (path === '/mgr') return mgr(body, req, env, o);
     const items = (Array.isArray(body.items) ? body.items : [])
       .filter((x) => x && ART.test(String(x.a || '')))
