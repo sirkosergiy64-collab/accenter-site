@@ -111,6 +111,7 @@ footer{background:var(--band);color:#a69e92;font-size:13px;text-align:center;pad
 .fvpr{font-weight:600;color:var(--ink);margin-top:6px}.fvpr small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .fvx{border:0;background:transparent;color:var(--mute);font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}
 .dmt{display:inline-flex;margin:8px 0 6px;border:1px solid rgba(201,160,99,.6);border-radius:99px;overflow:hidden}.dmt button{border:0;background:transparent;color:var(--cream);font:500 13px Inter,sans-serif;padding:8px 12px;cursor:pointer}.dmt button.on{background:var(--gold);color:#1d1a16;font-weight:600}.fvx{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#6b6258;cursor:pointer;align-self:start;display:grid;place-items:center;padding:0}
+.viz{margin:14px 0 6px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}.vzh{display:block;font:500 20px Lora,serif;margin-bottom:4px}.vzp{margin:0 0 10px;color:#6b6258;font-size:14px}.vzs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.vzs button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 12px;font:500 13px Inter,sans-serif;color:var(--ink);cursor:pointer}.vzs button.on{background:var(--band);color:var(--cream);border-color:var(--band)}.vzn{display:inline-block;margin-left:10px;font-size:12.5px;color:#6b6258}.vzl{display:flex;align-items:center;gap:10px;font-size:14px;color:#6b6258}.vzspin{width:20px;height:20px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:vzsp 1s linear infinite}@keyframes vzsp{to{transform:rotate(360deg)}}.vze{margin:10px 0 0;color:#a33;font-size:14px}.vzr{margin:14px 0 0}.vzr img{width:100%;border-radius:12px;display:block}.vzr figcaption{font-size:12.5px;color:#6b6258;margin:6px 0 8px}.vzb{display:flex;gap:8px;flex-wrap:wrap}.vzb a{text-decoration:none}
 .ftot{position:sticky;bottom:0;z-index:3;background:var(--band);color:var(--cream);border-radius:16px;padding:14px 16px;margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
 .ftot b{font:500 22px Lora,serif}.ftot small{display:block;color:#a69e92;font-size:12.5px;max-width:42ch}
 .ftot .tb{border-color:var(--gold);margin-left:auto}
@@ -313,6 +314,7 @@ function favPanel(){
     return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fvh fvx" aria-label="Прибрати з кошика"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('');
   return `<div class="fvl">${rows}</div>
   <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small><div class="dmt" role="group" aria-label="Спосіб доставки"><button data-dm="r" class="${DM==='r'?'on':''}">Залізницею · 30–40 дн.</button><button data-dm="s" class="${DM==='s'?'on':''}">Морем · 2–3 міс.</button></div>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
+  ${vizBlock(it)}
   <p class="fnote">Кошик зберігається в цьому браузері. Це не оплата: ви надсилаєте заявку менеджеру, він підтверджує ціни, строки й наявність. Щоб відкрити кошик з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
 }
 function favText(){
@@ -331,6 +333,49 @@ main.addEventListener('click',e=>{
 main.addEventListener('click',e=>{if(!e.target.closest('#fsend'))return;$('toast').classList.remove('show');const txt=favText();
   openSheet('Надіслати кошик менеджеру','Натисніть месенджер — список уже скопійовано, вставте його в чат.',[['Telegram · @accentrua','#2AABEE','https://t.me/accentrua'],['WhatsApp','#2BB741','https://wa.me/'+PHONE+'?text='+encodeURIComponent(txt)],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Список скопійовано — вставте його в чат.');
   try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(_){}
+});
+
+/* ---- Візуалізація кошика в інтер'єрі (ШІ) ---- */
+let VIZ_URL='',VIZ_ST='living',VIZ_RES=null,VIZ_BUSY=false,VIZ_ERR='';
+fetch('/ops/viz_url.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^https:\/\/[\w.-]+\.workers\.dev$/.test(t)){VIZ_URL=t;if(VIEW&&VIEW.kind==='fav')render()}}).catch(()=>{});
+const VIZ_MAX=3,VIZ_STY=[['living','Вітальня'],['bedroom','Спальня'],['scandi','Скандинавський'],['dark','Темний інтер\'єр'],['classic','Класика']];
+const vizLeft=()=>Math.max(0,VIZ_MAX-(+ls.get('accViz',0)));
+function vizBlock(it){
+  if(!VIZ_URL||!it.length)return '';
+  const left=vizLeft(),n=Math.min(it.length,6);
+  let b=`<div class="viz"><b class="vzh">Побачити ці меблі в інтер'єрі</b><p class="vzp">Штучний інтелект розставить ${n>1?n+' моделі з кошика':'модель'} в одній кімнаті${it.length>6?' (перші 6)':''}. Оберіть стиль:</p>
+  <div class="vzs">${VIZ_STY.map(([k,t])=>`<button data-vs="${k}" class="${VIZ_ST===k?'on':''}">${t}</button>`).join('')}</div>`;
+  if(VIZ_BUSY)b+=`<div class="vzl"><span class="vzspin"></span>Створюємо інтер'єр… це займає 20–60 секунд</div>`;
+  else if(left>0)b+=`<button class="tb g" id="vizgo">Створити візуалізацію</button><span class="vzn">Безкоштовно · залишилось ${left} з ${VIZ_MAX}</span>`;
+  else b+=`<p class="vzp">Ви використали всі ${VIZ_MAX} безкоштовні візуалізації. Менеджер підготує інтер'єр під ваш кошик — натисніть «Надіслати заявку менеджеру».</p>`;
+  if(VIZ_ERR)b+=`<p class="vze">${VIZ_ERR}</p>`;
+  if(VIZ_RES)b+=`<figure class="vzr"><img src="${VIZ_RES}" alt="Візуалізація моделей з кошика в інтер'єрі"><figcaption>Візуалізація орієнтовна, створена ШІ. Точний вигляд, розміри й кольори моделей — на фото в картках.</figcaption><div class="vzb"><a class="tb" href="${VIZ_RES}" download="accenter-interior.png">Завантажити</a><button class="tb" id="vizsh">Поділитися</button></div></figure>`;
+  return b+'</div>';
+}
+async function vizRun(){
+  const it=favItems().slice(0,6);if(!it.length||VIZ_BUSY)return;
+  VIZ_BUSY=true;VIZ_ERR='';render();
+  try{
+    const items=it.map(d=>{const L=favLine(d);return{a:d.a,n:d.n,c:d.c,s:L.r&&L.r[0]||''}});
+    const r=await fetch(VIZ_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items,style:VIZ_ST})});
+    if(r.status===429){ls.set('accViz',VIZ_MAX);throw new Error('Ліміт візуалізацій вичерпано.')}
+    if(r.status===503)throw new Error('Сервіс сьогодні перевантажений — спробуйте завтра або напишіть менеджеру.');
+    if(!r.ok)throw new Error('Не вдалося створити зображення. Спробуйте ще раз або змініть набір моделей.');
+    const j=await r.json(),ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[],p=ps.find(x=>x.inlineData||x.inline_data);
+    if(!p)throw new Error('ШІ не повернув зображення. Спробуйте ще раз — спроба не списана.');
+    const d=p.inlineData||p.inline_data;
+    const bin=atob(d.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    if(VIZ_RES)URL.revokeObjectURL(VIZ_RES);
+    VIZ_RES=URL.createObjectURL(new Blob([u],{type:d.mimeType||d.mime_type||'image/png'}));
+    const lh=r.headers.get('X-Viz-Left');ls.set('accViz',lh!=null?VIZ_MAX-(+lh):(+ls.get('accViz',0))+1);
+  }catch(e){VIZ_ERR=e.message||'Помилка мережі.'}
+  VIZ_BUSY=false;render();
+  setTimeout(()=>{const f=document.querySelector('.vzr,.vze');f&&f.scrollIntoView({behavior:'smooth',block:'center'})},60);
+}
+main.addEventListener('click',async e=>{
+  const st=e.target.closest('.vzs button');if(st){VIZ_ST=st.dataset.vs;render();return}
+  if(e.target.closest('#vizgo')){vizRun();return}
+  if(e.target.closest('#vizsh')&&VIZ_RES){try{const b=await (await fetch(VIZ_RES)).blob(),f=new File([b],'accenter-interior.png',{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Мій інтер\'єр — Accenter',text:favText()});else{const a=document.createElement('a');a.href=VIZ_RES;a.download='accenter-interior.png';a.click()}}catch(_){}}
 });
 let toastT;
 function toast(n){$('toastt').textContent='Додано в кошик · '+n;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3500)}
