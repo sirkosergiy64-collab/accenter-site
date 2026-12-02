@@ -4,7 +4,7 @@
   const K = 'accFav';
   const get = () => { try { return JSON.parse(localStorage.getItem(K) || '[]') } catch (_) { return [] } };
   const set = f => { try { localStorage.setItem(K, JSON.stringify(f)) } catch (_) {} };
-  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg>';
 
   const css = document.createElement('style');
   css.textContent = `
@@ -35,10 +35,10 @@
 
   const ui = () => {
     const f = get();
-    hearts.forEach(b => { const on = f.includes(b.dataset.a); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Прибрати з обраного' : 'Додати в обране') });
-    if (mf) { const on = f.includes(mf.dataset.a); mf.classList.toggle('on', on); mf.textContent = on ? '♥ В обраному' : '♡ В обране' }
+    hearts.forEach(b => { const on = f.includes(b.dataset.a); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Прибрати з кошика' : 'Додати в кошик') });
+    if (mf) { const on = f.includes(mf.dataset.a); mf.classList.toggle('on', on); mf.textContent = on ? '✓ У кошику' : '+ У кошик' }
     if (mn) mn.hidden = !f.length;
-    pill.innerHTML = HEART + 'Обране · ' + f.length;
+    pill.innerHTML = HEART + 'Кошик · ' + f.length;
     pill.classList.toggle('show', f.length > 0);
   };
   const toggle = a => {

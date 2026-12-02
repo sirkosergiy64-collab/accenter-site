@@ -133,7 +133,7 @@ def page(cat, slug, h1, kw, where, sub=None):
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/#cat-{i}">Фільтри й обране</a></div></nav>
+<nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/#cat-{i}">Фільтри й кошик</a></div></nav>
 <header><div class="wrap">
  <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {f'<a href="/catalog/{SUBS[cat][0]}/">{cat}</a> / ' if sub else ''}{esc(h1)}</p>
  <h1>{esc(h1)}</h1>

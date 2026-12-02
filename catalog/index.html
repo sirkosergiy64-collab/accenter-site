@@ -195,7 +195,7 @@ body.favv .hlp,body.favv .up{display:none!important}
    <input class="q" id="q" type="search" placeholder="Пошук: артикул, назва" aria-label="Пошук">
    <button class="tb" id="fbtn" aria-expanded="false" aria-controls="fp">Фільтри <span id="fcnt"></span></button>
    <div class="cur" role="group" aria-label="Валюта"><button data-c="USD" class="on" aria-pressed="true">$</button><button data-c="UAH" aria-pressed="false">₴</button><button data-c="EUR" aria-pressed="false">€</button></div>
-   <button class="tb fv" id="favbtn" aria-label="Обране"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span id="favn">0</span></button>
+   <button class="tb fv" id="favbtn" aria-label="Кошик"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg><span id="favn">0</span></button>
   </div>
   <div class="fp" id="fp" hidden>
    <div class="fg"><div class="fl">Кімната</div><div class="chips" id="fr"></div></div>
@@ -212,7 +212,7 @@ body.favv .hlp,body.favv .up{display:none!important}
 <footer>Accenter · авторські меблі · 073 505 85 04 · t.me/accentr_home</footer>
 <button class="up" id="up" aria-label="Нагору">↑</button>
 <div class="lbx" id="lbx"><img alt=""></div>
-<button class="ffab" id="ffab" aria-label="Переглянути обране"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span id="ffabn">Обране · 0</span></button>
+<button class="ffab" id="ffab" aria-label="Відкрити кошик"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg><span id="ffabn">Кошик · 0</span></button>
 <div class="toast" id="toast"><span id="toastt"></span><button id="toastb">Переглянути →</button></div>
 <div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
  <button class="x" id="shx" aria-label="Закрити">×</button>
@@ -242,7 +242,7 @@ const ROOMS={'Вітальня':["М'які меблі",'Журнальні ст
 const COLORS=[['Білий',/біл|молочн|снігов/],['Кремовий / бежевий',/крем|беж|слонов|пісочн|вершк/],['Сірий',/сір|графіт/],['Чорний',/чорн/],['Дерево / горіх',/горіх|коричн|тик|кавов|шоколад|вишн|дуб|натурал|ясен/],['Золото / латунь',/золот|латун|шампан|бронз/],['Зелений',/зелен|смараг|олив/],['Синій',/син|блак/]];
 const colorsOf=d=>d._cl||(d._cl=(t=>COLORS.filter(([,re])=>re.test(t)).map(([n])=>n))([...(d.o||[]),d.n,d.d||'',...(d.m||[])].join(' ').toLowerCase()));
 const PR=[['до $500',0,500],['$500–1 000',500,1000],['$1 000–2 000',1000,2000],['від $2 000',2000,1e9]];
-const heart='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const heart='<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg>';
 const fab=d=>d.a.slice(3,5);let FABN={};
 const isNew=d=>/-12\d{3}$/.test(d.a);
 function card(d){
@@ -255,7 +255,7 @@ function card(d){
   return `<article class="c" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" loading="lazy" decoding="async" alt="${esc(d.n)}" width="132" height="132">
   <div class="art">${esc(d.a)}${isNew(d)?'<span class="nwb">Нова колекція</span>':''}${d.nw?'<span class="nwb">Новинка</span>':''}${d.g?'<span class="nwb rpb">📷 '+d.g+' фото</span>':''}${d.rp?'<a class="nwb rpb" href="/catalog/m/'+esc(d.a)+'/#real">📷 Реальні фото</a>':''}</div><a class="nm" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.d?`<div class="ds">${esc(d.d)}</div>`:''}${d.x?`<p class="tx">${esc(d.x)}</p>`:''}
   <div class="pr">${rows}</div>${noP(d)?'':'<div class="dv"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>Ціна з доставкою залізницею, 30–40 днів</div>'}${seaLine(d)}${moreP}${(FABN[fab(d)]||0)>1&&!(VIEW&&VIEW.kind==='fab')?'<a class="fabl" href="?f='+fab(d)+'">Усі моделі цієї фабрики ('+FABN[fab(d)]+') →</a>':''}${noP(d)?'<div class="rq">Ціна за запитом</div>':''}${!noP(d)&&d.p.some(r=>r[1]!==r[2])?'<div class="pn">«від» — ціна залежить від кольору й оздоблення</div>':''}
-  ${det}<div class="act"><button class="askb">Запитати про модель</button><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з обраного':'Додати в обране'}">${heart}</button></div></article>`;
+  ${det}<div class="act"><button class="askb">Запитати про модель</button><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з кошика':'Додати в кошик'}">${heart}</button></div></article>`;
 }
 const seaLine=d=>{if(!d.ps||noP(d))return '';const v=d.ps.filter(Boolean).map(s=>s[0]);if(!v.length)return '';const m=Math.min(...v);return `<div class="sea"><b>Морем від ${one(m)}</b> · 2–3 місяці, дешевше</div>`};
 const minp=d=>noP(d)?Infinity:Math.min(...d.p.filter(r=>r[1]!=null).map(r=>r[1]));
@@ -293,25 +293,25 @@ function banner(){
   b.hidden=false;
   const n=[...VIEW.set].filter(a=>DATA.some(d=>d.a===a)).length;
   b.innerHTML=VIEW.kind==='fav'
-   ?`<div class="bn"><b>Обране · ${pl(n,'модель','моделі','моделей')}</b><span>${n?'<button class="tb" id="share">Поділитися добіркою</button>':''}<button class="tb" id="all">← До каталогу</button></span></div>`
-   :`<div class="bn"><b>${VIEW.kind==='one'?'Модель за посиланням':VIEW.kind==='new'?'Нова колекція · травертин, камінь, скло':VIEW.kind==='nw'?'Новинки тижня · '+pl(n,'модель','моделі','моделей'):VIEW.kind==='fab'?'Усі моделі однієї фабрики · '+pl(n,'модель','моделі','моделей'):'Добірка · '+pl(n,'модель','моделі','моделей')}</b><span>${VIEW.kind==='sel'?'<button class="tb" id="addall">Додати в обране</button>':''}<button class="tb g" id="all">Весь каталог</button></span></div>`;
+   ?`<div class="bn"><b>Кошик · ${pl(n,'модель','моделі','моделей')}</b><span>${n?'<button class="tb" id="share">Поділитися добіркою</button>':''}<button class="tb" id="all">← До каталогу</button></span></div>`
+   :`<div class="bn"><b>${VIEW.kind==='one'?'Модель за посиланням':VIEW.kind==='new'?'Нова колекція · травертин, камінь, скло':VIEW.kind==='nw'?'Новинки тижня · '+pl(n,'модель','моделі','моделей'):VIEW.kind==='fab'?'Усі моделі однієї фабрики · '+pl(n,'модель','моделі','моделей'):'Добірка · '+pl(n,'модель','моделі','моделей')}</b><span>${VIEW.kind==='sel'?'<button class="tb" id="addall">Додати в кошик</button>':''}<button class="tb g" id="all">Весь каталог</button></span></div>`;
 }
 if($('nwl'))$('nwl').onclick=()=>setView({kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))});
-function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').textContent='Обране · '+FAV.size;fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
+function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').textContent='Кошик · '+FAV.size;fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
 let FQ=ls.get('accFavQ',{});
 const fq=a=>FQ[a]||(FQ[a]={i:0,q:1});
 function favItems(){return [...FAV].map(a=>DATA.find(d=>d.a===a)).filter(Boolean)}
 function favLine(d){const s=fq(d.a),r=d.p[Math.min(s.i,d.p.length-1)]||[null,null,null];return{r,q:1,lo:r[1]==null?null:r[1],from:r[1]!=null&&r[1]!==r[2]}}
 function favPanel(){
   const it=favItems();
-  if(!it.length)return '<p class="empty">Тут поки порожньо. Натискайте ♡ на картках моделей — вони збережуться тут, навіть якщо закрити сторінку.</p>';
+  if(!it.length)return '<p class="empty">Кошик порожній. Додавайте моделі кнопкою з сумкою на картках — оберіть розміри, побачите загальну суму й надішлете заявку менеджеру одним натисканням.</p>';
   let tot=0,req=0,from=false,qn=0;
   const rows=it.map(d=>{const L=favLine(d);qn+=L.q;if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
     const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
-    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fav on fvh" aria-pressed="true" aria-label="Прибрати з обраного">${heart}</button></div>`}).join('');
+    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fav on fvh" aria-pressed="true" aria-label="Прибрати з кошика">${heart}</button></div>`}).join('');
   return `<div class="fvl">${rows}</div>
-  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати менеджеру</button></div>
-  <p class="fnote">Обране зберігається в цьому браузері. Щоб переглянути з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
+  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
+  <p class="fnote">Кошик зберігається в цьому браузері. Це не оплата: ви надсилаєте заявку менеджеру, він підтверджує ціни, строки й наявність. Щоб відкрити кошик з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
 }
 function favText(){
   const it=favItems();let tot=0,from=false,req=0;
@@ -326,11 +326,11 @@ main.addEventListener('click',e=>{
   if(e.target.closest('.fvh')){FAV.delete(a);delete FQ[a];saveQ();saveFav();VIEW.set=new Set(FAV);render()}
 });
 main.addEventListener('click',e=>{if(!e.target.closest('#fsend'))return;$('toast').classList.remove('show');const txt=favText();
-  openSheet('Надіслати обране менеджеру','Натисніть месенджер — список уже скопійовано, вставте його в чат.',[['Telegram · @accentrua','#2AABEE','https://t.me/accentrua'],['WhatsApp','#2BB741','https://wa.me/'+PHONE+'?text='+encodeURIComponent(txt)],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Список скопійовано — вставте його в чат.');
+  openSheet('Надіслати кошик менеджеру','Натисніть месенджер — список уже скопійовано, вставте його в чат.',[['Telegram · @accentrua','#2AABEE','https://t.me/accentrua'],['WhatsApp','#2BB741','https://wa.me/'+PHONE+'?text='+encodeURIComponent(txt)],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Список скопійовано — вставте його в чат.');
   try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(_){}
 });
 let toastT;
-function toast(n){$('toastt').textContent='Додано в обране · '+n;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function toast(n){$('toastt').textContent='Додано в кошик · '+n;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3500)}
 const openFav=()=>{$('toast').classList.remove('show');setView({kind:'fav',set:new Set(FAV)})};
 $('toastb').onclick=()=>{$('toast').classList.remove('show');openFav()};
 $('ffab').onclick=openFav;
@@ -352,7 +352,7 @@ main.addEventListener('click',e=>{
     else{const ul=b.previousElementSibling,open=b.dataset.open==='1';ul.innerHTML=(open?d.o.slice(0,2).map(o=>`<li class="one">${esc(o)}</li>`):d.o.map(o=>`<li>${esc(o)}</li>`)).join('');b.dataset.open=open?'0':'1';b.textContent=open?'Більше варіантів'+(d.o.length>2?' ('+d.o.length+')':''):'Згорнути'}
     return}
   const fv=e.target.closest('.fav');
-  if(fv){FAV.has(d.a)?FAV.delete(d.a):FAV.add(d.a);const on=FAV.has(d.a);fv.classList.toggle('on',on);fv.setAttribute('aria-pressed',on);fv.setAttribute('aria-label',on?'Прибрати з обраного':'Додати в обране');saveFav();if(on)toast(FAV.size);if(VIEW&&VIEW.kind==='fav'&&!on){VIEW.set=new Set(FAV);render()}return}
+  if(fv){FAV.has(d.a)?FAV.delete(d.a):FAV.add(d.a);const on=FAV.has(d.a);fv.classList.toggle('on',on);fv.setAttribute('aria-pressed',on);fv.setAttribute('aria-label',on?'Прибрати з кошика':'Додати в кошик');saveFav();if(on)toast(FAV.size);if(VIEW&&VIEW.kind==='fav'&&!on){VIEW.set=new Set(FAV);render()}return}
   if(e.target.closest('.askb')){const link=SITE+'?m='+encodeURIComponent(d.a);const txt=`Добрий день! Цікавить модель ${d.a} — ${d.n}. ${link}`;
     openSheet('Запитати про модель',`${d.a} · ${d.n}`,[['WhatsApp','#2BB741','https://wa.me/'+PHONE+'?text='+encodeURIComponent(txt)],['Telegram','#2AABEE','https://t.me/+'+PHONE],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Текст запиту скопійовано — вставте його в чат. Телефон: 073 505 85 04');return}
   const im=e.target.closest('.c img');
