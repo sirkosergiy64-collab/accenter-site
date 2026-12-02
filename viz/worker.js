@@ -48,7 +48,7 @@ async function locate(body, req, env, o) {
   const ip = req.headers.get('CF-Connecting-IP') || 'x', k = 'l:' + ip + ':' + new Date().toISOString().slice(0, 10);
   const n = +(await env.VIZ.get(k) || 0);
   if (n >= 15) return json(o, { error: 'limit' }, 429);
-  await env.VIZ.put(k, String(n + 1), { expirationTtl: 2 * 86400 });
+  await kvPut(env, k, String(n + 1), { expirationTtl: 2 * 86400 });
   const prompt = `This interior photo contains these furniture pieces:\n${names.join('\n')}\nFor each piece, find it in the photo and return its bounding box as [ymin, xmin, ymax, xmax] normalized to 0-1000. Reply ONLY with JSON: [{"i":1,"box":[ymin,xmin,ymax,xmax]}, ...]. Omit pieces you cannot see.`;
   const models = (env.LOC_MODEL ? [env.LOC_MODEL] : []).concat(['google/gemini-omni-1.2-flash', 'google/gemini-3-flash-preview', 'google/gemini-2.5-flash', 'google/gemini-4-neon']);
   let r;
@@ -73,6 +73,8 @@ async function locate(body, req, env, o) {
 
 /* Панель менеджера й агента (02.12.2026). Дані в KV: m:<артикул>, коди — лише sha256-хеш у c:<хеш>.
    Ролі: owner і agent бачать постачальника (посилання 1688, фабрика), mgr — тільки ціни й собівартість. */
+function shard(a) { let n = 0; for (const ch of a) n += ch.charCodeAt(0); return n % 16; }
+async function kvPut(env, k, v, o) { try { await env.VIZ.put(k, v, o); } catch (_) { /* ліміт записів KV — не ламаємо сервіс */ } }
 async function sha(t) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -83,11 +85,13 @@ async function mgr(body, req, env, o) {
   if (fails >= 20) return json(o, { error: 'limit' }, 429);
   const code = String(body.code || '').trim().toUpperCase().slice(0, 40);
   const role = code ? await env.VIZ.get('c:' + await sha(code), 'json') : null;
-  if (!role) { await env.VIZ.put(fk, String(fails + 1), { expirationTtl: 7200 }); return json(o, { error: 'code' }, 403); }
+  if (!role) { await kvPut(env, fk, String(fails + 1), { expirationTtl: 7200 }); return json(o, { error: 'code' }, 403); }
   const a = String(body.a || '');
   if (!a) return json(o, { role: role.role, n: role.n });
   if (!ART.test(a)) return json(o, { error: 'bad' }, 400);
-  const m = await env.VIZ.get('m:' + a, 'json');
+  let m = null;
+  const sh = await env.VIZ.get('ms:' + shard(a), 'json');   // 16 шматків замість 1500 ключів (ліміт записів KV)
+  if (sh) m = sh[a] || null; else m = await env.VIZ.get('m:' + a, 'json');
   if (!m) return json(o, { role: role.role, n: role.n, none: 1 });
   if (role.role === 'mgr') delete m.s;
   return json(o, { role: role.role, n: role.n, ...m });
@@ -129,8 +133,8 @@ export default {
         body: JSON.stringify({ model: env.OR_MODEL || 'google/gemini-3-pro-image', prompt: buildPrompt(items, style), input_references: refs, aspect_ratio: '4:3', resolution: '1K' }),
       });
       if (!r.ok) return json(o, { error: 'ai', status: r.status, detail: (await r.text()).slice(0, 300) }, 502);
-      await env.VIZ.put(uKey, String(used + 1), { expirationTtl: 30 * 86400 });
-      await env.VIZ.put(gKey, String(today + 1), { expirationTtl: 3 * 86400 });
+      await kvPut(env, uKey, String(used + 1), { expirationTtl: 30 * 86400 });
+      await kvPut(env, gKey, String(today + 1), { expirationTtl: 3 * 86400 });
       return new Response(r.body, { headers: { 'Content-Type': 'application/json', 'X-Viz-Left': String(perUser - used - 1), 'Access-Control-Expose-Headers': 'X-Viz-Left', ...cors(o) } });
     }
 
@@ -157,8 +161,8 @@ export default {
     });
     if (!g.ok) return json(o, { error: 'ai', status: g.status, detail: (await g.text()).slice(0, 300) }, 502);
 
-    await env.VIZ.put(uKey, String(used + 1), { expirationTtl: 30 * 86400 });
-    await env.VIZ.put(gKey, String(today + 1), { expirationTtl: 3 * 86400 });
+    await kvPut(env, uKey, String(used + 1), { expirationTtl: 30 * 86400 });
+    await kvPut(env, gKey, String(today + 1), { expirationTtl: 3 * 86400 });
     // відповідь Google віддаємо потоком без розбору (економія CPU на безкоштовному тарифі); зображення дістає сайт
     return new Response(g.body, { headers: { 'Content-Type': 'application/json', 'X-Viz-Left': String(perUser - used - 1), 'Access-Control-Expose-Headers': 'X-Viz-Left', ...cors(o) } });
   },
