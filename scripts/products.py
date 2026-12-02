@@ -201,7 +201,7 @@ def page(d, rel):
     rows = ''.join(rows)
     if nop:
         rows = ''.join(f'<tr><td>{esc(lab)}</td><td colspan="3" style="text-align:right">за запитом</td></tr>' for lab, _, _ in d['p'])
-    wa = 'https://wa.me/380735058504?text=' + quote(f'Добрий день! Цікавить модель {a} — {n}. {SITE}/catalog/m/{a}/')
+    wa = 'https://t.me/+380735058504'   # WhatsApp прибрано (02.12): номер не зареєстрований у WhatsApp
     slug = SLUG.get(cat)
     crumbs = (f'<a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / '
               + (f'<a href="/catalog/{slug}/">{esc(cat)}</a> / ' if slug else f'{esc(cat)} / ') + esc(a))
@@ -258,7 +258,7 @@ def page(d, rel):
  {f'<section class="more"><h2>Схожі моделі</h2><div class="grid">{relh}</div></section>' if rel else ''}
 </main>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
-<span><a href="https://wa.me/380735058504">WhatsApp</a> · <a href="https://t.me/+380735058504">Telegram</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
+<span><a href="https://t.me/+380735058504">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
 </body>
 </html>
 '''

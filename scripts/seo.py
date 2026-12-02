@@ -147,11 +147,11 @@ def page(cat, slug, h1, kw, where, sub=None):
  <p class="lead">{esc(lead)}</p>
  {f'<p class="lead">{esc(INTRO[slug])}</p>' if slug in INTRO else ''}
  <p class="note">Ціни в доларах США під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–3 місяці (дешевше). Оплата в доларах, гривнях, криптовалюті, на рахунок ФОП чи ТОВ або готівкою в офісі у Львові — курс фіксуємо перед оплатою.</p>
- <div class="mgr-cta"><a class="m1" href="https://wa.me/380735058504?text={quote('Добрий день! Цікавлять '+h1.lower()+' з каталогу Accenter. ')}" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
+ <div class="mgr-cta"><a class="m1" href="https://t.me/+380735058504" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
 </section>
 <section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
-<span><a href="https://wa.me/380735058504">WhatsApp</a> · <a href="https://t.me/+380735058504">Telegram</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
+<span><a href="https://t.me/+380735058504">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
 <script src="/assets/fav.js?v=2" defer></script>
 </body>
 </html>
