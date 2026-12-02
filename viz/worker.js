@@ -50,12 +50,17 @@ async function locate(body, req, env, o) {
   if (n >= 15) return json(o, { error: 'limit' }, 429);
   await env.VIZ.put(k, String(n + 1), { expirationTtl: 2 * 86400 });
   const prompt = `This interior photo contains these furniture pieces:\n${names.join('\n')}\nFor each piece, find it in the photo and return its bounding box as [ymin, xmin, ymax, xmax] normalized to 0-1000. Reply ONLY with JSON: [{"i":1,"box":[ymin,xmin,ymax,xmax]}, ...]. Omit pieces you cannot see.`;
-  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY, 'HTTP-Referer': SITE, 'X-Title': 'Accenter' },
-    body: JSON.stringify({ model: env.LOC_MODEL || 'google/gemini-2.5-flash', temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }] }),
-  });
-  if (!r.ok) return json(o, { error: 'ai', status: r.status }, 502);
+  const models = (env.LOC_MODEL ? [env.LOC_MODEL] : []).concat(['google/gemini-omni-1.2-flash', 'google/gemini-3-flash-preview', 'google/gemini-2.5-flash', 'google/gemini-4-neon']);
+  let r;
+  for (const model of models) {
+    r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY, 'HTTP-Referer': SITE, 'X-Title': 'Accenter' },
+      body: JSON.stringify({ model, temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }] }),
+    });
+    if (r.status !== 404 && r.status !== 400) break;
+  }
+  if (!r.ok) return json(o, { error: 'ai', status: r.status, detail: (await r.text()).slice(0, 200) }, 502);
   const j = await r.json();
   const t = String(j.choices?.[0]?.message?.content || '');
   const m = t.match(/\[[\s\S]*\]/);
