@@ -1,4 +1,4 @@
-name: "Панель менеджера — тест"
+name: "Візуалізація — тест міток"
 on:
   workflow_dispatch:
 jobs:
@@ -6,15 +6,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Тест
-        env:
-          IMGKEY: ${{ secrets.IMGKEY }}
+      - name: Тест /locate
         run: |
           U=$(cat ops/viz_url.txt)
-          H='-H Content-Type:application/json -H Origin:https://accenter.agency'
-          echo "wrong code:"; curl -s $H -d '{"code":"AAAA-BBBB-CCCC","a":"LT-G3004"}' $U/mgr; echo
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/mgrtest.enc -out /tmp/t.json
-          for R in owner mgr; do C=$(python3 -c "import json;print(json.load(open('/tmp/t.json'))['$R'])")
-            curl -s $H -d "{\"code\":\"$C\",\"a\":\"SB-01001\"}" $U/mgr | python3 -c "import json,sys;j=json.load(sys.stdin);print('$R', j.get('role'), 'rows', len(j.get('r',[])), 'has_sup', 's' in j, 'keys', sorted(j['r'][0].keys()) if j.get('r') else j)"
-          done
-          rm /tmp/t.json
+          python3 - <<'P'
+          import base64,json
+          from PIL import Image
+          im=Image.open('catalog/img/SF-01003.jpg').convert('RGB'); im.thumbnail((640,640)); im.save('/tmp/s.jpg',quality=80)
+          b='data:image/jpeg;base64,'+base64.b64encode(open('/tmp/s.jpg','rb').read()).decode()
+          json.dump({'img':b,'items':[{'c':'Диван','n':'Диван Севезо'}]},open('/tmp/b.json','w'))
+          P
+          curl -s -H 'Content-Type: application/json' -H 'Origin: https://accenter.agency' --data @/tmp/b.json $U/locate; echo
