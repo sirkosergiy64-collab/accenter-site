@@ -55,7 +55,7 @@
     function calc() {
       var r = j.r[vi], sea = mode === 's';
       var cargo = sea ? r.ks : r.kr, cost = sea ? r.cs : r.cr, price = sea ? (r.psea || r.pr) : r.pr;
-      var fin = disc ? Math.round(price * (1 - disc / 100) / 10) * 10 : price, prof = fin - cost, adv = cost / fin, maxd = Math.max(0, Math.floor((1 - 2 * cost / price) * 100));
+      var AV = (j.adv || 50) / 100; var fin = disc ? Math.round(price * (1 - disc / 100) / 10) * 10 : price, prof = fin - cost, adv = cost / fin, maxd = Math.max(0, Math.floor((1 - cost / AV / price) * 100));
       document.getElementById('mgt').innerHTML = '<table>' +
         '<tr><td>Фабрика: ¥' + r.cny.toLocaleString('uk-UA') + '</td><td>' + usd(r.f) + '</td></tr>' +
         '<tr><td>Агент у Китаї, 10%</td><td>' + usd(r.ag) + '</td></tr><tr><td>Інспекція, 10%</td><td>' + usd(r.in) + '</td></tr>' +
@@ -63,12 +63,12 @@
         '<tr><td>Карго ' + (sea ? 'морем $3.5' : 'залізницею $5.5') + '/кг × ' + r.w + ' кг</td><td>' + usd(cargo) + '</td></tr>' +
         '<tr class="t"><td>Собівартість у Львові</td><td>' + usd(cost) + '</td></tr>' +
         '<tr><td>Ціна на сайті</td><td>' + usd(price) + '</td></tr></table>';
-      var cover = adv <= 0.5;
+      var cover = adv <= AV;
       document.getElementById('mgk').innerHTML = '<table>' +
         (disc ? '<tr><td>Ціна зі знижкою ' + disc + '%</td><td>' + usd(fin) + '</td></tr>' : '') +
         '<tr><td>Заробіток</td><td class="' + (prof > 0 ? 'ok' : 'bad') + '">' + usd(prof) + ' (' + Math.round(prof / cost * 100) + '% до собівартості)</td></tr>' +
-        '<tr><td>Аванс 50% = ' + usd(fin / 2) + '</td><td class="' + (cover ? 'ok' : 'bad') + '">' + (cover ? 'покриває всі витрати' : 'не покриває: потрібно ' + Math.ceil(adv * 100) + '%') + '</td></tr>' +
-        '<tr><td>Максимальна знижка, щоб аванс 50% покривав усе</td><td class="' + (maxd > 0 ? 'ok' : 'bad') + '">' + (maxd > 0 ? maxd + '%' : 'без знижки') + '</td></tr></table>';
+        '<tr><td>Аванс ' + Math.round(AV * 100) + '% = ' + usd(fin * AV) + '</td><td class="' + (cover ? 'ok' : 'bad') + '">' + (cover ? 'покриває всі витрати' : 'не покриває: потрібно ' + Math.ceil(adv * 100) + '%') + '</td></tr>' +
+        '<tr><td>Максимальна знижка, щоб аванс ' + Math.round(AV * 100) + '% покривав усе</td><td class="' + (maxd > 0 ? 'ok' : 'bad') + '">' + (maxd > 0 ? maxd + '%' : 'без знижки') + '</td></tr></table>';
       document.getElementById('mgp').href = '/panel/kp/?a=' + encodeURIComponent(A) + '&v=' + vi + '&m=' + mode + '&d=' + disc;
     }
   }

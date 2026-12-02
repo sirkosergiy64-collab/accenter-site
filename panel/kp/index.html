@@ -27,14 +27,14 @@ var dt=new Date(),till=new Date(Date.now()+7*864e5),f=function(d){return d.toLoc
 fetch('/catalog/data.json').then(function(r){return r.json()}).then(function(D){
  var d=D.find(function(x){return x.a===A});if(!d){document.getElementById('pg').textContent='Модель не знайдено';return}
  var r=d.p[V]||d.p[0],s=(d.ps||[])[V],base=M==='s'&&s?s[0]:r[1],fin=DS?Math.round(base*(1-DS/100)/10)*10:base;
- var many=d.p.length>1;
+ var many=d.p.length>1,AV=d.adv||50;
  document.getElementById('pg').innerHTML='<div class="hd"><div class="br"><img src="/assets/logo.jpg" alt="">ACCENTER</div><small>Комерційна пропозиція № '+$(A)+'-'+dt.toISOString().slice(2,10).replace(/-/g,'')+'<br>від '+f(dt)+' · дійсна до '+f(till)+'</small></div>'+
  '<span class="art">'+$(d.a)+'</span><h1>'+$(d.n)+'</h1><img class="ph" src="/catalog/img/'+encodeURIComponent(d.a)+'.jpg" alt="">'+
  (d.x?'<p>'+$(d.x.split(/(?<=\.)\s+/).filter(function(t){return !/таблиц/.test(t)}).join(' '))+'</p>':'')+
  '<table>'+(many?'<tr><td>Варіант</td><td>'+$(r[0])+'</td></tr>':'')+(d.m&&d.m.length?'<tr><td>Матеріали</td><td>'+$(d.m.join(', '))+'</td></tr>':'')+
  '<tr><td>Доставка до Львова</td><td>'+(M==='s'?'морем, 2–3 місяці':'залізницею, 30–40 днів')+'</td></tr>'+
  '<tr class="tot"><td>Вартість під ключ</td><td>'+(DS?'<span class="old">'+usd(base)+'</span>':'')+usd(fin)+'</td></tr></table>'+
- '<ul><li>Ціна в доларах США з доставкою до Львова; курс фіксуємо в день оплати.</li><li>Передоплата 50% — '+usd(fin/2)+', решта 50% — на етапі доставки.</li>'+
+ '<ul><li>Ціна в доларах США з доставкою до Львова; курс фіксуємо в день оплати.</li><li>Передоплата '+AV+'% — '+usd(fin*AV/100)+', решта '+(100-AV)+'% — на етапі доставки.</li>'+
  '<li>Виготовлення під замовлення: розмір, колір і оздоблення погоджуємо до запуску.</li><li>Перед відправкою надсилаємо фото й відео саме вашого виробу.</li>'+
  '<li>Фабрика перевірена за державними реєстрами Китаю.</li><li>Доставка по Україні — за тарифом перевізника.</li></ul>'+
  '<div class="ft"><span>Accenter · дизайнерські та авторські меблі · Львів</span><span>073 505 85 04 · t.me/+380735058504 · accenter.agency</span></div>';
