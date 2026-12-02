@@ -1,0 +1,44 @@
+name: Зіставлення за фото
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ops/matchjobs.enc
+permissions:
+  contents: write
+concurrency: match
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check jobs file
+        id: chk
+        run: |
+          if [ -f ops/matchjobs.enc ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "no jobs"; fi
+      - uses: actions/setup-python@v5
+        if: steps.chk.outputs.go == '1'
+        with:
+          python-version: '3.12'
+      - name: Install
+        if: steps.chk.outputs.go == '1'
+        run: pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install -q open_clip_torch pillow
+      - name: Decrypt
+        if: steps.chk.outputs.go == '1'
+        env:
+          IMGKEY: ${{ secrets.IMGKEY }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/matchjobs.enc -out "$RUNNER_TEMP/jobs.json"
+      - name: Match
+        if: steps.chk.outputs.go == '1'
+        run: python scripts/match_fetch.py "$RUNNER_TEMP/jobs.json"
+      - name: Commit
+        if: steps.chk.outputs.go == '1'
+        run: |
+          rm -f "$RUNNER_TEMP/jobs.json"
+          git rm -q ops/matchjobs.enc
+          git config user.name "accenter-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add ops/match.json
+          git commit -q -m "Зіставлення за фото: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done

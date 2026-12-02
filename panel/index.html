@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Accenter — вхід для команди</title>
+<link rel="icon" href="/assets/logo.jpg">
+<style>
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;background:#f7f5f1;color:#1b1a18;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.c{background:#fff;border:1px solid #e8e2d8;border-radius:16px;padding:28px;max-width:380px;width:90%}
+h1{font:400 26px Lora,Georgia,serif;margin:0 0 6px}p{color:#6f685e;margin:0 0 16px}
+input{width:100%;box-sizing:border-box;font:600 18px ui-monospace,monospace;letter-spacing:.08em;padding:12px;border:1px solid #d9cfbf;border-radius:10px;text-transform:uppercase}
+button,a.b{display:block;width:100%;margin-top:12px;background:#1b1a18;color:#fff;border:0;border-radius:10px;padding:12px;font:600 15px Inter,sans-serif;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+.e{color:#b3261e;margin-top:10px;min-height:1em}.ok{color:#1d7a3a}
+</style></head><body><div class="c">
+<h1>Вхід для команди</h1>
+<div id="in"><p>Введіть код доступу. Після входу в кожній картці товару з'явиться панель із собівартістю й розрахунком.</p>
+<input id="k" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="go">Увійти</button><div class="e" id="e"></div></div>
+<div id="out" hidden><p class="ok" id="who"></p><p>Відкривайте будь-яку модель у каталозі — панель буде під ціною.</p><a class="b" href="/catalog/">До каталогу</a><button id="lo" style="background:#fff;color:#1b1a18;border:1px solid #d9cfbf">Вийти на цьому пристрої</button></div>
+</div>
+<script>
+var R={owner:'власник',mgr:'менеджер (Україна)',agent:'агент (Китай)'};
+function show(s){document.getElementById('in').hidden=!!s;document.getElementById('out').hidden=!s;if(s)document.getElementById('who').textContent='Ви увійшли: '+(s.n||'')+' — '+(R[s.role]||s.role)}
+var S=null;try{S=JSON.parse(localStorage.getItem('accMgr')||'null')}catch(e){}show(S);
+document.getElementById('lo').onclick=function(){localStorage.removeItem('accMgr');show(null)};
+document.getElementById('go').onclick=function(){var c=document.getElementById('k').value.trim().toUpperCase(),e=document.getElementById('e');e.textContent='Перевіряю…';
+fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(u){return fetch(u.trim()+'/mgr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})})})
+.then(function(r){return r.json()}).then(function(j){if(j.role){var s={code:c,role:j.role,n:j.n};localStorage.setItem('accMgr',JSON.stringify(s));e.textContent='';show(s)}else e.textContent=j.error==='limit'?'Забагато спроб, спробуйте за годину':'Невірний код'})
+.catch(function(){e.textContent='Немає зв’язку з сервером'})};
+document.getElementById('k').addEventListener('keydown',function(ev){if(ev.key==='Enter')document.getElementById('go').click()});
+</script><script src="/assets/chat.js" async></script>
+</body></html>

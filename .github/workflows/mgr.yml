@@ -1,0 +1,32 @@
+name: "Панель менеджера — дані"
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ops/mgr.enc']
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: KV і розгортання Worker
+        working-directory: viz
+        run: |
+          set -o pipefail
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          [ -n "$ID" ] || { echo "KV не знайдено"; exit 1; }
+          echo "$ID" > /tmp/kvid
+          sed -i "s/__KV_ID__/$ID/" wrangler.toml
+          npx -y wrangler@4 deploy 2>&1 | tail -3
+      - name: Дані в KV
+        env:
+          IMGKEY: ${{ secrets.IMGKEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/mgr.enc -out "$RUNNER_TEMP/b.json"
+          cd viz && npx -y wrangler@4 kv bulk put "$RUNNER_TEMP/b.json" --namespace-id "$(cat /tmp/kvid)" --remote 2>&1 | tail -2
+          rm -f "$RUNNER_TEMP/b.json"

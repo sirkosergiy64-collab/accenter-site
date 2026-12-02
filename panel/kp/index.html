@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Комерційна пропозиція — Accenter</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:14mm}
+body{margin:0;font:14px/1.55 Inter,system-ui,sans-serif;color:#1b1a18;background:#f7f5f1}
+.pg{max-width:780px;margin:24px auto;background:#fff;padding:36px 40px;box-shadow:0 2px 16px rgba(0,0,0,.06)}
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8e2d8;padding-bottom:14px}
+.br{display:flex;align-items:center;gap:10px;font:600 18px Inter;letter-spacing:.16em}.br img{width:40px;height:40px;border-radius:50%}
+.hd small{color:#6f685e;text-align:right;font-size:12px}
+h1{font:400 30px/1.15 Lora,Georgia,serif;margin:22px 0 4px}.art{color:#94723e;font-size:13px;letter-spacing:.05em}
+.ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:16px 0;background:#f2eee7}
+table{width:100%;border-collapse:collapse;margin:8px 0 16px}td{padding:8px 0;border-bottom:1px solid #eee6da;vertical-align:top}td:last-child{text-align:right}
+.tot td{font:600 18px Inter;border-bottom:2px solid #1b1a18}.old{color:#6f685e;text-decoration:line-through;font-weight:400;font-size:14px;margin-right:8px}
+ul{padding-left:18px;margin:0 0 14px}li{margin:3px 0}.ft{margin-top:20px;padding-top:14px;border-top:1px solid #e8e2d8;font-size:12px;color:#6f685e;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pr{position:fixed;right:20px;bottom:20px;background:#1b1a18;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:600 14px Inter;cursor:pointer}
+@media print{body{background:#fff}.pg{box-shadow:none;margin:0;padding:0;max-width:none}.pr{display:none}}
+</style></head><body>
+<div class="pg" id="pg">Завантаження…</div>
+<button class="pr" onclick="print()">Зберегти PDF / друк</button>
+<script>
+var q=new URLSearchParams(location.search),A=q.get('a'),V=+q.get('v')||0,M=q.get('m')==='s'?'s':'r',DS=Math.max(0,Math.min(50,+q.get('d')||0));
+function $(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function usd(v){return '$'+Math.round(v).toLocaleString('uk-UA').replace(/ /g,' ')}
+var dt=new Date(),till=new Date(Date.now()+7*864e5),f=function(d){return d.toLocaleDateString('uk-UA')};
+fetch('/catalog/data.json').then(function(r){return r.json()}).then(function(D){
+ var d=D.find(function(x){return x.a===A});if(!d){document.getElementById('pg').textContent='Модель не знайдено';return}
+ var r=d.p[V]||d.p[0],s=(d.ps||[])[V],base=M==='s'&&s?s[0]:r[1],fin=Math.round(base*(1-DS/100)/10)*10;
+ var many=d.p.length>1;
+ document.getElementById('pg').innerHTML='<div class="hd"><div class="br"><img src="/assets/logo.jpg" alt="">ACCENTER</div><small>Комерційна пропозиція № '+$(A)+'-'+dt.toISOString().slice(2,10).replace(/-/g,'')+'<br>від '+f(dt)+' · дійсна до '+f(till)+'</small></div>'+
+ '<span class="art">'+$(d.a)+'</span><h1>'+$(d.n)+'</h1><img class="ph" src="/catalog/img/'+encodeURIComponent(d.a)+'.jpg" alt="">'+
+ (d.x?'<p>'+$(d.x)+'</p>':'')+
+ '<table>'+(many?'<tr><td>Варіант</td><td>'+$(r[0])+'</td></tr>':'')+(d.m&&d.m.length?'<tr><td>Матеріали</td><td>'+$(d.m.join(', '))+'</td></tr>':'')+
+ '<tr><td>Доставка до Львова</td><td>'+(M==='s'?'морем, 2–3 місяці':'залізницею, 30–40 днів')+'</td></tr>'+
+ '<tr class="tot"><td>Вартість під ключ</td><td>'+(DS?'<span class="old">'+usd(base)+'</span>':'')+usd(fin)+'</td></tr></table>'+
+ '<ul><li>Ціна в доларах США з доставкою до Львова; курс фіксуємо в день оплати.</li><li>Передоплата 50% — '+usd(fin/2)+', решта 50% — на етапі доставки.</li>'+
+ '<li>Виготовлення під замовлення: розмір, колір і оздоблення погоджуємо до запуску.</li><li>Перед відправкою надсилаємо фото й відео саме вашого виробу.</li>'+
+ '<li>Фабрика перевірена за державними реєстрами Китаю.</li><li>Доставка по Україні — за тарифом перевізника.</li></ul>'+
+ '<div class="ft"><span>Accenter · дизайнерські та авторські меблі · Львів</span><span>073 505 85 04 · t.me/+380735058504 · accenter.agency</span></div>';
+ document.title='КП '+d.a+' '+d.n;
+});
+</script><script src="/assets/chat.js" async></script>
+</body></html>

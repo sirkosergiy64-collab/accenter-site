@@ -70,6 +70,29 @@ async function locate(body, req, env, o) {
   return json(o, { boxes });
 }
 
+
+/* Панель менеджера й агента (02.12.2026). Дані в KV: m:<артикул>, коди — лише sha256-хеш у c:<хеш>.
+   Ролі: owner і agent бачать постачальника (посилання 1688, фабрика), mgr — тільки ціни й собівартість. */
+async function sha(t) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function mgr(body, req, env, o) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', fk = 'f:' + ip + ':' + new Date().toISOString().slice(0, 13);
+  const fails = +(await env.VIZ.get(fk) || 0);
+  if (fails >= 20) return json(o, { error: 'limit' }, 429);
+  const code = String(body.code || '').trim().toUpperCase().slice(0, 40);
+  const role = code ? await env.VIZ.get('c:' + await sha(code), 'json') : null;
+  if (!role) { await env.VIZ.put(fk, String(fails + 1), { expirationTtl: 7200 }); return json(o, { error: 'code' }, 403); }
+  const a = String(body.a || '');
+  if (!a) return json(o, { role: role.role, n: role.n });
+  if (!ART.test(a)) return json(o, { error: 'bad' }, 400);
+  const m = await env.VIZ.get('m:' + a, 'json');
+  if (!m) return json(o, { role: role.role, n: role.n, none: 1 });
+  if (role.role === 'mgr') delete m.s;
+  return json(o, { role: role.role, n: role.n, ...m });
+}
+
 export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
@@ -78,7 +101,9 @@ export default {
     if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);
 
     let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
-    if (new URL(req.url).pathname === '/locate') return locate(body, req, env, o);
+    const path = new URL(req.url).pathname;
+    if (path === '/locate') return locate(body, req, env, o);
+    if (path === '/mgr') return mgr(body, req, env, o);
     const items = (Array.isArray(body.items) ? body.items : [])
       .filter((x) => x && ART.test(String(x.a || '')))
       .slice(0, MAX_ITEMS)
