@@ -36,6 +36,23 @@ def emb(ims):
     return torch.cat(out)
 
 
+if 'P' in J:  # режим «кожна модель — лише зі своїми кандидатами»: {"P": {АРТ: {ключ: url}}} → топ-5
+    flat = [(a, k, u) for a, d in J['P'].items() for k, u in d.items()]
+    with ThreadPoolExecutor(16) as tp:
+        ims = list(tp.map(lambda t: get(t[2]), flat))
+    ok = [(a, k, im) for (a, k, _), im in zip(flat, ims) if im is not None]
+    print('candidate images', len(ok), 'of', len(flat), flush=True)
+    E_ = emb([im for _, _, im in ok])
+    arts = sorted({a for a, _, _ in ok if os.path.exists(f'{R}/catalog/img/{a}.jpg')})
+    CE = emb([Image.open(f'{R}/catalog/img/{a}.jpg').convert('RGB') for a in arts]); ci = {a: i for i, a in enumerate(arts)}
+    res = {}
+    for j, (a, k, _) in enumerate(ok):
+        if a in ci: res.setdefault(a, []).append([k, round(float(CE[ci[a]] @ E_[j]), 4)])
+    res = {a: sorted(v, key=lambda x: -x[1])[:5] for a, v in res.items()}
+    os.makedirs(f'{R}/ops', exist_ok=True)
+    json.dump(res, open(f'{R}/ops/match.json', 'w'), indent=0, sort_keys=True)
+    print('matched', len(res)); sys.exit(0)
+
 pairs = [(k, u) for k, us in J['L'].items() for u in us]
 with ThreadPoolExecutor(16) as tp:
     ims = list(tp.map(lambda t: get(t[1]), pairs))
