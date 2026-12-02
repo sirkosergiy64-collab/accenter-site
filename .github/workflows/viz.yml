@@ -29,7 +29,9 @@ jobs:
           sed -i "s/__KV_ID__/$ID/" wrangler.toml
       - name: Розгортання
         working-directory: viz
-        run: npx -y wrangler@4 deploy 2>&1 | tee /tmp/dep.txt
+        run: |
+          set -o pipefail
+          npx -y wrangler@4 deploy 2>&1 | tee /tmp/dep.txt
       - name: Ключі ШІ
         working-directory: viz
         env:
