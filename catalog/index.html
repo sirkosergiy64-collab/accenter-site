@@ -110,6 +110,7 @@ footer{background:var(--band);color:#a69e92;font-size:13px;text-align:center;pad
 .fvq{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;margin-top:8px}.fvq button{width:34px;height:32px;border:0;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}.fvq span{min-width:22px;text-align:center;font-weight:600}
 .fvpr{font-weight:600;color:var(--ink);margin-top:6px}.fvpr small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .fvx{border:0;background:transparent;color:var(--mute);font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}
+.dmt{display:inline-flex;margin:8px 0 6px;border:1px solid rgba(201,160,99,.6);border-radius:99px;overflow:hidden}.dmt button{border:0;background:transparent;color:var(--cream);font:500 13px Inter,sans-serif;padding:8px 12px;cursor:pointer}.dmt button.on{background:var(--gold);color:#1d1a16;font-weight:600}.fvx{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#6b6258;cursor:pointer;align-self:start;display:grid;place-items:center;padding:0}
 .ftot{position:sticky;bottom:0;z-index:3;background:var(--band);color:var(--cream);border-radius:16px;padding:14px 16px;margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
 .ftot b{font:500 22px Lora,serif}.ftot small{display:block;color:#a69e92;font-size:12.5px;max-width:42ch}
 .ftot .tb{border-color:var(--gold);margin-left:auto}
@@ -299,27 +300,29 @@ function banner(){
 if($('nwl'))$('nwl').onclick=()=>setView({kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))});
 function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').textContent='Кошик · '+FAV.size;fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
 let FQ=ls.get('accFavQ',{});
+let DM=ls.get('accDM','r');
 const fq=a=>FQ[a]||(FQ[a]={i:0,q:1});
 function favItems(){return [...FAV].map(a=>DATA.find(d=>d.a===a)).filter(Boolean)}
-function favLine(d){const s=fq(d.a),r=d.p[Math.min(s.i,d.p.length-1)]||[null,null,null];return{r,q:1,lo:r[1]==null?null:r[1],from:r[1]!=null&&r[1]!==r[2]}}
+function favLine(d){const s=fq(d.a),i=Math.min(s.i,d.p.length-1),r=d.p[i]||[null,null,null];let lo=r[1]==null?null:r[1],hi=r[2],sea=false;if(DM==='s'&&lo!=null&&d.ps&&d.ps[i]&&d.ps[i][0]!=null&&d.ps[i][0]<lo){lo=d.ps[i][0];hi=d.ps[i][1];sea=true}return{r,q:1,lo,from:lo!=null&&hi!=null&&lo!==hi,sea}}
 function favPanel(){
   const it=favItems();
   if(!it.length)return '<p class="empty">Кошик порожній. Додавайте моделі кнопкою з сумкою на картках — оберіть розміри, побачите загальну суму й надішлете заявку менеджеру одним натисканням.</p>';
   let tot=0,req=0,from=false,qn=0;
   const rows=it.map(d=>{const L=favLine(d);qn+=L.q;if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
     const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
-    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fav on fvh" aria-pressed="true" aria-label="Прибрати з кошика">${heart}</button></div>`}).join('');
+    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fvh fvx" aria-label="Прибрати з кошика"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('');
   return `<div class="fvl">${rows}</div>
-  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
+  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small><div class="dmt" role="group" aria-label="Спосіб доставки"><button data-dm="r" class="${DM==='r'?'on':''}">Залізницею · 30–40 дн.</button><button data-dm="s" class="${DM==='s'?'on':''}">Морем · 2–3 міс.</button></div>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
   <p class="fnote">Кошик зберігається в цьому браузері. Це не оплата: ви надсилаєте заявку менеджеру, він підтверджує ціни, строки й наявність. Щоб відкрити кошик з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
 }
 function favText(){
   const it=favItems();let tot=0,from=false,req=0;
   const lines=it.map((d,i)=>{const L=favLine(d);if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
     return `${i+1}. ${d.a} — ${d.n}${d.p.length>1||d.p[0]?', '+L.r[0]:''} — ${L.lo==null?'ціна за запитом':(L.from?'від ':'')+one(L.lo)}`});
-  return `Добрий день! Мене цікавлять моделі з каталогу Accenter:\n${lines.join('\n')}\nРазом: ${tot?(from?'від ':'')+one(tot):'за запитом'}${req?' (+ '+req+' з ціною за запитом)':''}\nДобірка: ${SITE}?sel=${[...FAV].map(encodeURIComponent).join(',')}`;
+  return `Добрий день! Мене цікавлять моделі з каталогу Accenter:\n${lines.join('\n')}\nДоставка: ${DM==='s'?'морем (2–3 місяці)':'залізницею (30–40 днів)'}\nРазом: ${tot?(from?'від ':'')+one(tot):'за запитом'}${req?' (+ '+req+' з ціною за запитом)':''}\nДобірка: ${SITE}?sel=${[...FAV].map(encodeURIComponent).join(',')}`;
 }
 function saveQ(){ls.set('accFavQ',FQ)}
+main.addEventListener('click',e=>{const b=e.target.closest('.dmt button');if(!b)return;DM=b.dataset.dm;ls.set('accDM',DM);render()});
 main.addEventListener('change',e=>{const s=e.target.closest('.fvs');if(!s)return;fq(s.closest('.fvi').dataset.a).i=+s.value;saveQ();render()});
 main.addEventListener('click',e=>{
   const fi=e.target.closest('.fvi');if(!fi)return;const a=fi.dataset.a,s=fq(a);
