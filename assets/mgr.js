@@ -55,7 +55,7 @@
     function calc() {
       var r = j.r[vi], sea = mode === 's';
       var cargo = sea ? r.ks : r.kr, cost = sea ? r.cs : r.cr, price = sea ? (r.psea || r.pr) : r.pr;
-      var fin = Math.round(price * (1 - disc / 100)), prof = fin - cost, adv = cost / fin, maxd = Math.max(0, Math.floor((1 - 2 * cost / price) * 100));
+      var fin = disc ? Math.round(price * (1 - disc / 100) / 10) * 10 : price, prof = fin - cost, adv = cost / fin, maxd = Math.max(0, Math.floor((1 - 2 * cost / price) * 100));
       document.getElementById('mgt').innerHTML = '<table>' +
         '<tr><td>Фабрика: ¥' + r.cny.toLocaleString('uk-UA') + '</td><td>' + usd(r.f) + '</td></tr>' +
         '<tr><td>Агент у Китаї, 10%</td><td>' + usd(r.ag) + '</td></tr><tr><td>Інспекція, 10%</td><td>' + usd(r.in) + '</td></tr>' +
