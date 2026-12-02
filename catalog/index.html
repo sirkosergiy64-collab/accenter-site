@@ -112,6 +112,7 @@ footer{background:var(--band);color:#a69e92;font-size:13px;text-align:center;pad
 .fvx{border:0;background:transparent;color:var(--mute);font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}
 .dmt{display:inline-flex;margin:8px 0 6px;border:1px solid rgba(201,160,99,.6);border-radius:99px;overflow:hidden}.dmt button{border:0;background:transparent;color:var(--cream);font:500 13px Inter,sans-serif;padding:8px 12px;cursor:pointer}.dmt button.on{background:var(--gold);color:#1d1a16;font-weight:600}.fvx{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#6b6258;cursor:pointer;align-self:start;display:grid;place-items:center;padding:0}
 .viz{margin:14px 0 6px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}.vzh{display:block;font:500 20px Lora,serif;margin-bottom:4px}.vzp{margin:0 0 10px;color:#6b6258;font-size:14px}.vzs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.vzs button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 12px;font:500 13px Inter,sans-serif;color:var(--ink);cursor:pointer}.vzs button.on{background:var(--band);color:var(--cream);border-color:var(--band)}.vzn{display:inline-block;margin-left:10px;font-size:12.5px;color:#6b6258}.vzl{display:flex;align-items:center;gap:10px;font-size:14px;color:#6b6258}.vzspin{width:20px;height:20px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:vzsp 1s linear infinite}@keyframes vzsp{to{transform:rotate(360deg)}}.vze{margin:10px 0 0;color:#a33;font-size:14px}.vzr{margin:14px 0 0}.vzr img{width:100%;border-radius:12px;display:block}.vzr figcaption{font-size:12.5px;color:#6b6258;margin:6px 0 8px}.vzb{display:flex;gap:8px;flex-wrap:wrap}.vzb a{text-decoration:none}
+.vzw{position:relative;line-height:0}.vzp2{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;background:rgba(201,160,99,.95);box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer;padding:0;animation:vzpl 2s ease-out infinite}.vzp2::after{content:'';position:absolute;inset:7px;border-radius:50%;background:#fff}@keyframes vzpl{0%{box-shadow:0 0 0 0 rgba(201,160,99,.6),0 2px 10px rgba(0,0,0,.35)}70%{box-shadow:0 0 0 12px rgba(201,160,99,0),0 2px 10px rgba(0,0,0,.35)}}.vzt{display:none;position:absolute;left:50%;bottom:34px;transform:translateX(-50%);min-width:190px;max-width:240px;background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.25);text-align:left;line-height:1.35;z-index:3;cursor:default}.vzp2.l .vzt{left:auto;right:-10px;transform:none}.vzt b{display:block;font:600 14px Inter,sans-serif}.vzt small{display:block;color:#6b6258;font-size:12px;margin-top:2px}.vzt em{display:block;font:600 15px Inter,sans-serif;font-style:normal;margin:6px 0 4px;color:#1d1a16}.vzt a{font-size:13px;color:#94723e;font-weight:600;text-decoration:none}@media(hover:hover){.vzp2:hover .vzt{display:block}}.vzp2.on .vzt,.vzp2:focus-visible .vzt{display:block}
 .ftot{position:sticky;bottom:0;z-index:3;background:var(--band);color:var(--cream);border-radius:16px;padding:14px 16px;margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
 .ftot b{font:500 22px Lora,serif}.ftot small{display:block;color:#a69e92;font-size:12.5px;max-width:42ch}
 .ftot .tb{border-color:var(--gold);margin-left:auto}
@@ -336,7 +337,7 @@ main.addEventListener('click',e=>{if(!e.target.closest('#fsend'))return;$('toast
 });
 
 /* ---- Візуалізація кошика в інтер'єрі (ШІ) ---- */
-let VIZ_URL='',VIZ_ST='living',VIZ_RES=null,VIZ_BUSY=false,VIZ_ERR='';
+let VIZ_URL='',VIZ_ST='living',VIZ_RES=null,VIZ_BUSY=false,VIZ_ERR='',VIZ_IT=[],VIZ_BOX=[];
 fetch('/ops/viz_url.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(/^https:\/\/[\w.-]+\.workers\.dev$/.test(t)){VIZ_URL=t;if(VIEW&&VIEW.kind==='fav')render()}}).catch(()=>{});
 const VIZ_MAX=3,VIZ_STY=[['living','Вітальня'],['bedroom','Спальня'],['scandi','Скандинавський'],['dark','Темний інтер\'єр'],['classic','Класика']];
 const vizLeft=()=>Math.max(0,VIZ_MAX-(+ls.get('accViz',0)));
@@ -349,11 +350,26 @@ function vizBlock(it){
   else if(left>0)b+=`<button class="tb g" id="vizgo">Створити візуалізацію</button><span class="vzn">Безкоштовно · залишилось ${left} з ${VIZ_MAX}</span>`;
   else b+=`<p class="vzp">Ви використали всі ${VIZ_MAX} безкоштовні візуалізації. Менеджер підготує інтер'єр під ваш кошик — натисніть «Надіслати заявку менеджеру».</p>`;
   if(VIZ_ERR)b+=`<p class="vze">${VIZ_ERR}</p>`;
-  if(VIZ_RES)b+=`<figure class="vzr"><img src="${VIZ_RES}" alt="Візуалізація моделей з кошика в інтер'єрі"><figcaption>Візуалізація орієнтовна, створена ШІ. Точний вигляд, розміри й кольори моделей — на фото в картках.</figcaption><div class="vzb"><a class="tb" href="${VIZ_RES}" download="accenter-interior.png">Завантажити</a><button class="tb" id="vizsh">Поділитися</button></div></figure>`;
+  if(VIZ_RES)b+=`<figure class="vzr"><div class="vzw"><img src="${VIZ_RES}" alt="Візуалізація моделей з кошика в інтер'єрі">${vizPins()}</div><figcaption>Візуалізація орієнтовна, створена ШІ. Точний вигляд, розміри й кольори моделей — на фото в картках.</figcaption><div class="vzb"><a class="tb" href="${VIZ_RES}" download="accenter-interior.png">Завантажити</a><button class="tb" id="vizsh">Поділитися</button></div></figure>`;
   return b+'</div>';
+}
+function vizPins(){
+  return VIZ_BOX.map(b=>{const d=VIZ_IT[b.i-1];if(!d)return'';const L=favLine(d),x=(b.box[1]+b.box[3])/20,y=b.box[0]/10+(b.box[2]-b.box[0])/25;
+    const pr=L.lo==null?'ціна за запитом':(L.from?'від ':'')+one(L.lo)+(L.sea?' · морем':' · залізницею');
+    return `<button class="vzp2${x>60?' l':''}" style="left:${x.toFixed(1)}%;top:${Math.min(92,y).toFixed(1)}%" aria-label="${esc(d.n)}"><span class="vzt"><b>${esc(d.n)}</b>${L.r&&L.r[0]?`<small>${esc(L.r[0])}</small>`:''}<em>${pr}</em><a href="/catalog/m/${esc(d.a)}/">Відкрити модель →</a></span></button>`}).join('');
+}
+async function vizLocate(src){
+  try{
+    const im=new Image();im.src=src;await im.decode();
+    const k=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const r=await fetch(VIZ_URL+'/locate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({img:c.toDataURL('image/jpeg',.8),items:VIZ_IT.map(d=>({n:d.n,c:d.c}))})});
+    if(!r.ok)return;const j=await r.json();VIZ_BOX=j.boxes||[];if(VIZ_BOX.length)render();
+  }catch(_){}
 }
 async function vizRun(){
   const it=favItems().slice(0,6);if(!it.length||VIZ_BUSY)return;
+  const itSnap=it;
   VIZ_BUSY=true;VIZ_ERR='';render();
   try{
     const items=it.map(d=>{const L=favLine(d);return{a:d.a,n:d.n,c:d.c,s:L.r&&L.r[0]||''}});
@@ -367,12 +383,14 @@ async function vizRun(){
     const bin=atob(d.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     if(VIZ_RES)URL.revokeObjectURL(VIZ_RES);
     VIZ_RES=URL.createObjectURL(new Blob([u],{type:d.mimeType||d.mime_type||'image/png'}));
+    VIZ_IT=itSnap;VIZ_BOX=[];setTimeout(()=>vizLocate(VIZ_RES),50);
     const lh=r.headers.get('X-Viz-Left');ls.set('accViz',lh!=null?VIZ_MAX-(+lh):(+ls.get('accViz',0))+1);
   }catch(e){VIZ_ERR=e.message||'Помилка мережі.'}
   VIZ_BUSY=false;render();
   setTimeout(()=>{const f=document.querySelector('.vzr,.vze');f&&f.scrollIntoView({behavior:'smooth',block:'center'})},60);
 }
 main.addEventListener('click',async e=>{
+  const pn=e.target.closest('.vzp2');if(pn&&!e.target.closest('.vzt a')){document.querySelectorAll('.vzp2.on').forEach(x=>x!==pn&&x.classList.remove('on'));pn.classList.toggle('on');return}
   const st=e.target.closest('.vzs button');if(st){VIZ_ST=st.dataset.vs;render();return}
   if(e.target.closest('#vizgo')){vizRun();return}
   if(e.target.closest('#vizsh')&&VIZ_RES){try{const b=await (await fetch(VIZ_RES)).blob(),f=new File([b],'accenter-interior.png',{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Мій інтер\'єр — Accenter',text:favText()});else{const a=document.createElement('a');a.href=VIZ_RES;a.download='accenter-interior.png';a.click()}}catch(_){}}

@@ -39,6 +39,32 @@ ${list.join('\n')}
 Rules: keep each piece EXACTLY as in its reference photo — same shape, proportions, legs, colour, fabric, materials and details; do not redesign, recolour or add/remove parts. Respect realistic relative sizes. Do not add other large furniture. Small neutral decor (books, a plant, a rug) is allowed. No people, no text, no logos, no watermarks. Wide eye-level shot, magazine-quality, natural light and soft shadows.`;
 }
 
+/* Пошук моделей на готовій картинці (для міток із цінами). Сайт надсилає зменшену копію (≤ 640 px). */
+async function locate(body, req, env, o) {
+  const img = String(body.img || '');
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 400000) return json(o, { error: 'img' }, 400);
+  const names = (Array.isArray(body.items) ? body.items : []).slice(0, 6).map((x, i) => `${i + 1}. ${String(x.c || '').slice(0, 40)} — ${String(x.n || '').slice(0, 80)}`);
+  if (!names.length || !env.OPENROUTER_API_KEY) return json(o, { error: 'bad' }, 400);
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', k = 'l:' + ip + ':' + new Date().toISOString().slice(0, 10);
+  const n = +(await env.VIZ.get(k) || 0);
+  if (n >= 15) return json(o, { error: 'limit' }, 429);
+  await env.VIZ.put(k, String(n + 1), { expirationTtl: 2 * 86400 });
+  const prompt = `This interior photo contains these furniture pieces:\n${names.join('\n')}\nFor each piece, find it in the photo and return its bounding box as [ymin, xmin, ymax, xmax] normalized to 0-1000. Reply ONLY with JSON: [{"i":1,"box":[ymin,xmin,ymax,xmax]}, ...]. Omit pieces you cannot see.`;
+  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY, 'HTTP-Referer': SITE, 'X-Title': 'Accenter' },
+    body: JSON.stringify({ model: env.LOC_MODEL || 'google/gemini-2.5-flash', temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }] }),
+  });
+  if (!r.ok) return json(o, { error: 'ai', status: r.status }, 502);
+  const j = await r.json();
+  const t = String(j.choices?.[0]?.message?.content || '');
+  const m = t.match(/\[[\s\S]*\]/);
+  let arr = []; try { arr = JSON.parse(m ? m[0] : '[]'); } catch (_) {}
+  const boxes = arr.filter((x) => x && Number.isInteger(x.i) && Array.isArray(x.box) && x.box.length === 4 && x.box.every((v) => typeof v === 'number'))
+    .map((x) => ({ i: x.i, box: x.box.map((v) => Math.max(0, Math.min(1000, v))) }));
+  return json(o, { boxes });
+}
+
 export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
@@ -47,6 +73,7 @@ export default {
     if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);
 
     let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
+    if (new URL(req.url).pathname === '/locate') return locate(body, req, env, o);
     const items = (Array.isArray(body.items) ? body.items : [])
       .filter((x) => x && ART.test(String(x.a || '')))
       .slice(0, MAX_ITEMS)
