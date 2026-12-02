@@ -25,5 +25,5 @@ fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).
 .then(function(r){return r.json()}).then(function(j){if(j.role){var s={code:c,role:j.role,n:j.n};localStorage.setItem('accMgr',JSON.stringify(s));e.textContent='';show(s)}else e.textContent=j.error==='limit'?'Забагато спроб, спробуйте за годину':'Невірний код'})
 .catch(function(){e.textContent='Немає зв’язку з сервером'})};
 document.getElementById('k').addEventListener('keydown',function(ev){if(ev.key==='Enter')document.getElementById('go').click()});
-</script><script src="/assets/chat.js" async></script>
+</script><script src="/assets/chat.js?v=2" async></script>
 </body></html>
