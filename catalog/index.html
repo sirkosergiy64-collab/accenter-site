@@ -247,7 +247,7 @@ const COLORS=[['Білий',/біл|молочн|снігов/],['Кремови
 const colorsOf=d=>d._cl||(d._cl=(t=>COLORS.filter(([,re])=>re.test(t)).map(([n])=>n))([...(d.o||[]),d.n,d.d||'',...(d.m||[])].join(' ').toLowerCase()));
 const PR=[['до $500',0,500],['$500–1 000',500,1000],['$1 000–2 000',1000,2000],['від $2 000',2000,1e9]];
 const heart='<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg>';
-const fab=d=>d.a.slice(3,5);let FABN={};
+const fab=d=>(d.a.startsWith('LT-')?'L':'')+d.a.slice(3,5);let FABN={};
 const isNew=d=>/-12\d{3}$/.test(d.a);
 function card(d){
   const row=r=>`<div class="r"><span>${esc(r[0])}</span>${r[1]==null?'':`<b>${price(r[1],r[2])}</b>`}</div>`;const rows=d.p.slice(0,6).map(row).join('');
@@ -257,7 +257,7 @@ function card(d){
   const det=(d.o.length?`<div class="lb">Варіанти</div><ul class="op">${ops}</ul>${moreO}`:'')+(d.m.length?`<div class="lb">Матеріали</div><p class="mt">${esc(d.m.join(', '))}</p>`:'');
   const f=FAV.has(d.a);
   return `<article class="c" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" loading="lazy" decoding="async" alt="${esc(d.n)}" width="132" height="132">
-  <div class="art">${esc(d.a)}${isNew(d)?'<span class="nwb">Нова колекція</span>':''}${d.nw?'<span class="nwb">Новинка</span>':''}${d.g?'<span class="nwb rpb">📷 '+d.g+' фото</span>':''}${d.rp?'<a class="nwb rpb" href="/catalog/m/'+esc(d.a)+'/#real">📷 Реальні фото</a>':''}</div><a class="nm" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.d?`<div class="ds">${esc(d.d)}</div>`:''}${d.x?`<p class="tx">${esc(d.x)}</p>`:''}
+  <div class="art">${esc(d.a)}${isNew(d)?'<span class="nwb">Нова колекція</span>':''}${d.nw?'<span class="nwb">Новинка</span>':''}${d.rp?'<a class="nwb rpb" href="/catalog/m/'+esc(d.a)+'/#real">📷 Реальні фото</a>':''}</div><a class="nm" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.d?`<div class="ds">${esc(d.d)}</div>`:''}${d.x?`<p class="tx">${esc(d.x)}</p>`:''}
   <div class="pr">${rows}</div>${noP(d)?'':'<div class="dv"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>Ціна з доставкою залізницею, 30–40 днів</div>'}${seaLine(d)}${moreP}${(FABN[fab(d)]||0)>1&&!(VIEW&&VIEW.kind==='fab')?'<a class="fabl" href="?f='+fab(d)+'">Усі моделі цієї фабрики ('+FABN[fab(d)]+') →</a>':''}${noP(d)?'<div class="rq">Ціна за запитом</div>':''}${!noP(d)&&d.p.some(r=>r[1]!==r[2])?'<div class="pn">«від» — ціна залежить від кольору й оздоблення</div>':''}
   ${det}<div class="act"><button class="askb">Запитати про модель</button><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з кошика':'Додати в кошик'}">${f?'✓ У кошику':'+ У кошик'}</button></div></article>`;
 }
