@@ -17,4 +17,4 @@ jobs:
           b='data:image/jpeg;base64,'+base64.b64encode(open('/tmp/s.jpg','rb').read()).decode()
           json.dump({'img':b,'items':[{'c':'Диван','n':'Диван Севезо'}]},open('/tmp/b.json','w'))
           P
-          curl -s -H 'Content-Type: application/json' -H 'Origin: https://accenter.agency' --data @/tmp/b.json $U/locate; echo
+          curl -s -H 'Content-Type: application/json' -H 'Origin: https://accenter.agency' --data @/tmp/b.json -w " HTTP:%{http_code}" "$U/locate"; echo; echo "U=$U"
