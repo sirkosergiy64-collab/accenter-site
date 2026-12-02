@@ -152,7 +152,7 @@ def page(cat, slug, h1, kw, where, sub=None):
 <section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
 <span><a href="https://wa.me/380735058504">WhatsApp</a> · <a href="https://t.me/+380735058504">Telegram</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
-<script src="/assets/fav.js" defer></script>
+<script src="/assets/fav.js?v=2" defer></script>
 </body>
 </html>
 '''

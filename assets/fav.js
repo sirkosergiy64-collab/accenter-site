@@ -12,7 +12,7 @@
 .hf{position:absolute;top:10px;right:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;padding:0}
 .hf svg{width:21px;height:21px;fill:none;stroke:#6b6357;stroke-width:1.8}
 .hf.on svg{fill:#C9A063;stroke:#C9A063}
-.ffp{position:fixed;right:14px;bottom:18px;z-index:50;display:none;align-items:center;gap:8px;padding:12px 16px;border-radius:99px;background:#C9A063;color:#1d1a16;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ffp{position:fixed;left:14px;right:auto;bottom:18px;z-index:50;display:none;align-items:center;gap:8px;padding:12px 16px;border-radius:99px;background:#C9A063;color:#1d1a16;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .ffp.show{display:inline-flex}.ffp svg{width:18px;height:18px;fill:#1d1a16}
 @keyframes ffpb{50%{transform:scale(1.08)}}.ffp.b{animation:ffpb .35s}`;
   document.head.appendChild(css);
@@ -38,7 +38,7 @@
     hearts.forEach(b => { const on = f.includes(b.dataset.a); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Прибрати з кошика' : 'Додати в кошик') });
     if (mf) { const on = f.includes(mf.dataset.a); mf.classList.toggle('on', on); mf.textContent = on ? '✓ У кошику' : '+ У кошик' }
     if (mn) mn.hidden = !f.length;
-    pill.innerHTML = HEART + 'Кошик · ' + f.length;
+    pill.innerHTML = HEART + 'Кошик · ' + f.length + '<small style="font:500 12px Inter,sans-serif;opacity:.8;border-left:1px solid rgba(29,26,22,.3);padding-left:8px">✨ інтер\'єр</small>';
     pill.classList.toggle('show', f.length > 0);
   };
   const toggle = a => {
