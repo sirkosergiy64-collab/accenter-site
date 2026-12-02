@@ -180,6 +180,7 @@ h2{font:400 clamp(30px,3.6vw,42px)/1.1 Lora,serif;margin:0 0 12px;text-wrap:bala
 .all{margin-top:24px}
 .dark{background:var(--band);color:var(--cream)}
 .dark .sub{color:var(--mute)}
+.qg{margin-top:26px;padding:20px 22px;border:1px solid rgba(201,160,99,.55);border-radius:14px;background:rgba(201,160,99,.07)}.qg h3{font:500 clamp(20px,2.4vw,24px)/1.25 Lora,serif;color:var(--gold);margin:0 0 8px}.qg p{margin:0 0 10px;color:#d9cfbf;font-size:15px;line-height:1.55}.qg ul{margin:0 0 12px;padding-left:20px;color:var(--cream);font-size:15px}.qg li{margin:3px 0}.qg a{color:var(--gold);font-weight:600}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;counter-reset:s}
 .steps li{counter-increment:s;border-top:1px solid rgba(201,160,99,.5);padding-top:16px}
 .steps li::before{content:counter(s);font:400 34px Lora,serif;color:var(--gold);display:block;margin-bottom:6px}
@@ -284,6 +285,12 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('#hs'))r.hidden=tru
   <li><b>Виготовлення</b><span>Фабрика виготовляє меблі під ваше замовлення.</span></li>
   <li><b>Доставка</b><span>Доставляємо від фабрики до вашої адреси в Україні чи Європі, ви доплачуєте решту.</span></li>
  </ol>
+ <div class="qg">
+  <h3>Гарантія якості: це не замовлення з маркетплейсу</h3>
+  <p>Ви не купуєте наосліп у невідомого продавця. Кожна фабрика до появи в каталозі проходить юридичну перевірку (due diligence) за державними реєстрами КНР: правовий статус, реєстр недобросовісних боржників, виконавчі провадження, податкова дисципліна, банкрутство. Компанії з критичними ризиками до каталогу не потрапляють.</p>
+  <ul><li>Перевірка фабрики за офіційними реєстрами Китаю</li><li>Фото й відео саме вашого виробу перед відправкою</li><li>Передоплата 50%, решта — на етапі доставки</li></ul>
+  <a href="/perevirka/">Як ми перевіряємо фабрики →</a>
+ </div>
  <p style="margin:16px 0 0"><a href="/dostavka/" style="color:#C9A063;font-weight:600">Як проходить доставка — детально по етапах →</a></p>
 </div></section>
 
