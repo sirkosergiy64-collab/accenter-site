@@ -1,27 +1,11 @@
-name: "Візуалізація — тест"
+name: "Візуалізація — тест міток"
 on: workflow_dispatch
 jobs:
   t:
     runs-on: ubuntu-latest
-    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - run: |
           U=$(cat ops/viz_url.txt)
-          curl -s -m 180 -D /tmp/h.txt -o /tmp/r.json -X POST "$U" -H "Origin: https://accenter.agency" -H "Content-Type: application/json" \
-            -d '{"style":"living","items":[{"a":"SF-01003","n":"Диван Севезо","c":"М'"'"'які меблі","s":"Двомісний, 191 см"},{"a":"CT-05020","n":"Журнальний стіл Модена","c":"Журнальні столи"},{"a":"CH-02011","n":"Комод Трієст","c":"Комоди"}]}'
-          head -20 /tmp/h.txt; head -c 600 /tmp/r.json; echo
-          python3 - <<'P'
-          import json,base64
-          j=json.load(open('/tmp/r.json'))
-          d=None
-          if j.get('data'): d=j['data'][0]['b64_json']
-          else:
-              for p in j.get('candidates',[{}])[0].get('content',{}).get('parts',[]):
-                  x=p.get('inlineData') or p.get('inline_data')
-                  if x: d=x['data']
-          if d: open('ops/viztest.png','wb').write(base64.b64decode(d)); print('IMG OK')
-          else: print('NO IMG', json.dumps(j)[:800])
-          P
-          git config user.name github-actions; git config user.email actions@github.com
-          git add ops/viztest.png 2>/dev/null && git commit -m "viz: тест" && git push || true
+          python3 -c "import base64,json;print(json.dumps({'img':'data:image/jpeg;base64,'+base64.b64encode(open('catalog/img/SF-01003.jpg','rb').read()).decode(),'items':[{'n':'Sofa','c':'Sofa'}]}))" > /tmp/b.json
+          curl -s -m 90 -X POST "$U/locate" -H "Origin: https://accenter.agency" -H "Content-Type: application/json" --data @/tmp/b.json; echo
