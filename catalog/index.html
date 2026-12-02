@@ -361,9 +361,9 @@ async function vizRun(){
     if(r.status===429){ls.set('accViz',VIZ_MAX);throw new Error('Ліміт візуалізацій вичерпано.')}
     if(r.status===503)throw new Error('Сервіс сьогодні перевантажений — спробуйте завтра або напишіть менеджеру.');
     if(!r.ok)throw new Error('Не вдалося створити зображення. Спробуйте ще раз або змініть набір моделей.');
-    const j=await r.json(),ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[],p=ps.find(x=>x.inlineData||x.inline_data);
-    if(!p)throw new Error('ШІ не повернув зображення. Спробуйте ще раз — спроба не списана.');
-    const d=p.inlineData||p.inline_data;
+    const j=await r.json(),ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[],p=ps.find(x=>x.inlineData||x.inline_data),o=j.data&&j.data.find(x=>x.b64_json);
+    if(!p&&!o)throw new Error('ШІ не повернув зображення. Спробуйте ще раз.');
+    const d=o?{data:o.b64_json,mimeType:o.media_type||'image/png'}:(p.inlineData||p.inline_data);
     const bin=atob(d.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     if(VIZ_RES)URL.revokeObjectURL(VIZ_RES);
     VIZ_RES=URL.createObjectURL(new Blob([u],{type:d.mimeType||d.mime_type||'image/png'}));
