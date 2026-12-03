@@ -166,7 +166,11 @@ def gallery(d):
     th = ''.join(f'<img src="{s}" alt="" loading="lazy"{" class=\"on\"" if i == 1 else ""}>' for i, s in enumerate(srcs, 1))
     return f'<div class="gal"><div class="gs">{big}</div><span class="gn">1 / {k}</span><button class="gb l" aria-label="Попереднє фото">‹</button><button class="gb r" aria-label="Наступне фото">›</button></div><div class="gt">{th}</div>{GJS}'
 
-def fk(a): return ('L' if a.startswith('LT-') else '') + a[3:5]  # світильники мають власну нумерацію серій
+NF = None
+def fk(a):  # світильники мають власну нумерацію серій; добірки трендів (nf) — з різних фабрик, не групуємо
+    global NF
+    if NF is None: NF = {x['a'] for x in json.load(open('catalog/data.json', encoding='utf-8')) if x.get('nf')}
+    return a if a in NF else ('L' if a.startswith('LT-') else '') + a[3:5]
 
 FABC = None
 def fab_block(d):

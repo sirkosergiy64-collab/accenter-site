@@ -247,7 +247,7 @@ const COLORS=[['Білий',/біл|молочн|снігов/],['Кремови
 const colorsOf=d=>d._cl||(d._cl=(t=>COLORS.filter(([,re])=>re.test(t)).map(([n])=>n))([...(d.o||[]),d.n,d.d||'',...(d.m||[])].join(' ').toLowerCase()));
 const PR=[['до $500',0,500],['$500–1 000',500,1000],['$1 000–2 000',1000,2000],['від $2 000',2000,1e9]];
 const heart='<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg>';
-const fab=d=>(d.a.startsWith('LT-')?'L':'')+d.a.slice(3,5);let FABN={};
+const fab=d=>d.nf?d.a:(d.a.startsWith('LT-')?'L':'')+d.a.slice(3,5);let FABN={};
 const isNew=d=>/-12\d{3}$/.test(d.a);
 function card(d){
   const row=r=>`<div class="r"><span>${esc(r[0])}</span>${r[1]==null?'':`<b>${price(r[1],r[2])}</b>`}</div>`;const rows=d.p.slice(0,6).map(row).join('');
