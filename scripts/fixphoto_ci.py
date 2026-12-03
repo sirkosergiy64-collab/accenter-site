@@ -49,20 +49,31 @@ def clean(seg):
     W, H = seg.size
     B = boxes(seg)
     if B:
-        top = min(y for x, y, w, h in B); bot = max(y + h for x, y, w, h in B)
         area = sum(w * h for x, y, w, h in B) / (W * H)
         small = all(w * h / (W * H) < 0.004 for x, y, w, h in B) and area < 0.01 and len(B) <= 3
-        if top > 0.68 * H and (top - 8) / W >= 0.45:
-            seg = seg.crop((0, 0, W, top - 8))
-        elif bot < 0.32 * H and (H - bot - 8) / W >= 0.45:
-            seg = seg.crop((0, bot + 8, W, H))
-        elif small:
+        if small:
             a = cv2.cvtColor(np.asarray(seg), cv2.COLOR_RGB2BGR); m = np.zeros(a.shape[:2], np.uint8)
             for x, y, w, h in B:
                 p = max(6, h // 2); cv2.rectangle(m, (max(0, x - p), max(0, y - p)), (x + w + p, y + h + p), 255, -1)
             seg = Image.fromarray(cv2.cvtColor(cv2.inpaint(a, m, 9, cv2.INPAINT_TELEA), cv2.COLOR_BGR2RGB))
         else:
-            return None, 'text'
+            best = None
+            for axis in (0, 1):
+                L = H if axis == 0 else W; occ = np.zeros(L, bool)
+                for x, y, w, h in B:
+                    s0, s1 = (y, y + h) if axis == 0 else (x, x + w)
+                    occ[max(0, s0 - 12):min(L, s1 + 12)] = True
+                run = st = 0; bs = (0, 0)
+                for i in range(L + 1):
+                    if i < L and not occ[i]: run += 1
+                    else:
+                        if run > bs[1] - bs[0]: bs = (i - run, i)
+                        run = 0
+                box = (0, bs[0], W, bs[1]) if axis == 0 else (bs[0], 0, bs[1], H)
+                bw, bh = box[2] - box[0], box[3] - box[1]
+                if bw * bh >= 0.45 * W * H and 0.45 <= bh / max(bw, 1) <= 2.0 and (best is None or bw * bh > best[0]): best = (bw * bh, box)
+            if best is None: return None, 'text'
+            seg = seg.crop(best[1])
         if boxes(seg): return None, 'text2'
     if flatfrac(seg) > 0.6: return None, 'flat'
     return seg, 'ok'
