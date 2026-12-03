@@ -12,9 +12,7 @@ NOP = lambda d: d['p'][0][1] is None
 def duo(d):
     if NOP(d): return '<b>ціна за запитом</b>'
     rl = min(r[1] for r in d['p'] if r[1] is not None)
-    v = [x[0] for x in (d.get('ps') or []) if x and x[0] is not None]
-    if not v or min(v) >= rl: return f'<b>від ${fmt(rl)}</b>'
-    return f'<b>морем від ${fmt(min(v))}</b><br><small style="color:#6b6258">залізницею від ${fmt(rl)}</small>'
+    return f'<b>від ${fmt(rl)}</b>'   # у плитках лише ціна залізницею; морський варіант — у картці
 MINP = lambda d: 10**9 if NOP(d) else min(r[1] for r in d['p'])
 STYLE = open('scripts/seo_style.css', encoding='utf-8').read()
 GTAG = open('scripts/gtag.html', encoding='utf-8').read()

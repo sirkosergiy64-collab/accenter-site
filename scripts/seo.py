@@ -45,8 +45,7 @@ def seamin(d):
 def duo(d):
     if d['p'][0][1] is None: return 'ціна за запитом'
     rl = min(r[1] for r in d['p'] if r[1] is not None); sm = seamin(d)
-    if sm is None or sm >= rl: return f'від ${fmt(rl)}'
-    return f'морем від ${fmt(sm)}<small class="tr">залізницею від ${fmt(rl)}</small>'
+    return f'від ${fmt(rl)}'   # у плитках лише ціна залізницею; морський варіант — у картці
 def low(items): return min(r[1] for d in items for r in d['p'] if r[1] is not None)
 def top(items, key, n):
     return [k for k, _ in collections.Counter(x for d in items for x in d[key]).most_common(n)]
