@@ -23,7 +23,7 @@
     return fetch(u.trim() + '/mgr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: S.code, a: A }) });
   }).then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); }).then(function (x) {
     var j = x[1];
-    if (x[0] === 403) { localStorage.removeItem('accMgr'); box.innerHTML = '<h3>Панель менеджера <small>код більше не діє — <a href="/panel/">увійти знову</a></small></h3>'; return; }
+    if (x[0] === 403) { box.innerHTML = '<h3>Панель менеджера <small>код не прийнято — <a href="/panel/">увійти знову</a></small></h3>'; return; }  // вхід не стираємо: збій сервера не має розлогінювати
     if (j.error) { box.innerHTML = '<h3>Панель менеджера <small>помилка: ' + $(j.error) + '</small></h3>'; return; }
     if (j.none || !j.r) { box.innerHTML = '<h3>Панель менеджера <small>' + $(j.n) + '</small></h3><p>Для цієї моделі немає розрахунку собівартості — уточніть у агента в Китаї.</p>'; return; }
     draw(j);
