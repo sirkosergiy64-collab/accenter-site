@@ -40,7 +40,7 @@
       '<div class="bt"><a id="mgp" target="_blank" rel="noopener">Комерційна пропозиція (PDF)</a><button id="mga" type="button">Запит агенту в Китаї</button></div>' +
       (j.s ? '<div class="sup"><b>Постачальник</b> (бачать лише агент і власник)<br>' + (j.s.f ? $(j.s.f) + '<br>' : '') +
         (j.s.chk === 'red' ? '<span class="bad">Реєстри Китаю: є порушення — не замовляти без перевірки</span><br>' : j.s.chk === 'yel' ? '<span>Реєстри Китаю: є зауваження</span><br>' : j.s.chk === 'ok' ? '<span class="ok">Реєстри Китаю: чисто</span><br>' : '') +
-        (j.s.url ? '<a href="' + $(j.s.url) + '" target="_blank" rel="noopener" style="color:#94723e;font-weight:600">Відкрити товар на 1688 →</a>' : 'Немає на 1688 — замовлення через WeChat за каталогом') + '</div>' : '');
+        (j.s.url ? (j.s.an ? 'Фабрика працює через WeChat за каталогом. ' : '') + '<a href="' + $(j.s.url) + '" target="_blank" rel="noopener" style="color:#94723e;font-weight:600">' + (j.s.an ? 'Схожий товар на 1688 (аналог) →' : 'Відкрити товар на 1688 →') + '</a>' : 'Немає на 1688 — замовлення через WeChat за каталогом') + '</div>' : '');
     document.getElementById('mgx').onclick = function () { localStorage.removeItem('accMgr'); box.remove(); };
     var sel = document.getElementById('mgv'); if (sel) sel.onchange = function () { vi = +sel.value; calc(); };
     [].forEach.call(box.querySelectorAll('.md button'), function (b) { b.onclick = function () { mode = b.dataset.m; [].forEach.call(box.querySelectorAll('.md button'), function (x) { x.classList.toggle('on', x === b); }); calc(); }; });
