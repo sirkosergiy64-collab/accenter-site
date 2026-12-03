@@ -1,4 +1,4 @@
-name: "Візуалізація — тест міток"
+name: "Панель менеджера — тест"
 on:
   workflow_dispatch:
 jobs:
@@ -6,15 +6,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pillow -q
-      - name: Тест /locate
+      - name: Тест /mgr (лише зведення, без даних)
+        env:
+          IMGKEY: ${{ secrets.IMGKEY }}
         run: |
           U=$(cat ops/viz_url.txt)
-          python3 - <<'P'
-          import base64,json
-          from PIL import Image
-          im=Image.open('catalog/img/SF-01003.jpg').convert('RGB'); im.thumbnail((640,640)); im.save('/tmp/s.jpg',quality=80)
-          b='data:image/jpeg;base64,'+base64.b64encode(open('/tmp/s.jpg','rb').read()).decode()
-          json.dump({'img':b,'items':[{'c':'Диван','n':'Диван Севезо'}]},open('/tmp/b.json','w'))
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/mgrtest.enc -out /tmp/t.json
+          python3 - "$U" <<'P'
+          import json,sys,urllib.request
+          U=sys.argv[1]; T=json.load(open('/tmp/t.json'))
+          for a in T['arts']:
+              r=urllib.request.Request(U+'/mgr',data=json.dumps({'code':T['code'],'a':a}).encode(),headers={'Content-Type':'application/json','Origin':'https://accenter.agency'})
+              try: j=json.load(urllib.request.urlopen(r)); 
+              except Exception as e: print(a,'ERR',e); continue
+              rows=j.get('rows') or j.get('r') or []
+              print(a,'role=',j.get('role'),'keys=',sorted(k for k in j if k not in('s',)),'rows=',len(rows),'adv=',j.get('adv'),'supplier=', 's' in j)
           P
-          curl -s -H 'Content-Type: application/json' -H 'Origin: https://accenter.agency' --data @/tmp/b.json -w " HTTP:%{http_code}" "$U/locate"; echo; echo "U=$U"
