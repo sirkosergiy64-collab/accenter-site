@@ -16,9 +16,9 @@ jobs:
           import json,sys,urllib.request
           U=sys.argv[1]; T=json.load(open('/tmp/t.json'))
           for a in T['arts']:
-              r=urllib.request.Request(U+'/mgr',data=json.dumps({'code':T['code'],'a':a}).encode(),headers={'Content-Type':'application/json','Origin':'https://accenter.agency'})
+              r=urllib.request.Request(U+'/mgr',data=json.dumps({'code':T['code'],'a':a}).encode(),headers={'Content-Type':'application/json','Origin':'https://accenter.agency','User-Agent':'Mozilla/5.0 (accenter-test)'})
               try: j=json.load(urllib.request.urlopen(r)); 
-              except Exception as e: print(a,'ERR',e); continue
+              except urllib.error.HTTPError as e: print(a,'ERR',e.code,e.read()[:200]); continue
               rows=j.get('rows') or j.get('r') or []
               print(a,'role=',j.get('role'),'keys=',sorted(k for k in j if k not in('s',)),'rows=',len(rows),'adv=',j.get('adv'),'supplier=', 's' in j)
           P
