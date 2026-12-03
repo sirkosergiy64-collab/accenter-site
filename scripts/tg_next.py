@@ -62,6 +62,28 @@ TREND = [
     'Колір року та як вписати його в інтер\'єр через меблі й декор',
 ]
 
+# Сергій 03.12: хоча б раз на день — пізнавальний пост-новина зі світу дизайну
+NEWS = [
+    'Виставки й ярмарки дизайну: що показали (Salone del Mobile, Maison&Objet, Design Miami, Dutch Design Week тощо)',
+    'Новинки меблевих брендів і дизайнерів: свіжі колекції цього тижня',
+    'Кухні: нові рішення, матеріали й техніка, про які пишуть дизайн-медіа',
+    'Будинки й квартири зірок: хто що купив чи як оформив інтер\'єр',
+    'Мода × інтер\'єр: модні доми, що випускають меблі й декор',
+    'Готелі, ресторани й бутики з інтер\'єром, про який говорять',
+    'Колір, матеріал чи форма, що зараз у тренді: свіжі дані та прогнози',
+    'Архітектура й дизайн: цікава новина чи премія тижня',
+]
+# Сергій 03.12: «дуже однотипні пости» — подача щоразу інша
+FORMATS = [
+    'питання до читачів на початку (напр. «Що обрали б ви?»), далі коротко',
+    '3 короткі факти чи поради списком з тире',
+    'міні-історія: одна сцена з життя в інтер\'єрі',
+    'одне сміливе твердження + пояснення в 2 реченнях',
+    'порівняння: два варіанти / до і після / так чи так',
+    'лаконічно: 2–3 речення, без списків',
+    'порада дизайнера: як поєднати чи де поставити',
+]
+
 def price_txt(rows):
     lo = min(r[1] for r in rows); hi = max(r[2] or r[1] for r in rows)
     return f'${lo:,}'.replace(',', ' ') if lo == hi else f'від ${lo:,}'.replace(',', ' ')
@@ -149,7 +171,14 @@ def main():
     insp = [f'{SITE}/assets/insp/{i}.jpg' for i in range(1, 9)
             if big_enough(os.path.join(ROOT, 'assets', 'insp', f'{i}.jpg'))]
     used_topics = [e.get('topic') for e in log]
-    if N % 10 == 0:
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    news_today = any(e['type'] == 'news' and e.get('date', '').startswith(today) for e in log)
+    if not news_today and datetime.datetime.now(datetime.timezone.utc).hour >= 9:
+        used_keys = [e.get('key') for e in log]
+        topic = min(NEWS, key=lambda t: (used_keys.count(t), random.random()))
+        out = {'type': 'news', 'topic': topic, 'link': f'{SITE}/catalog/',
+               'photo': random.choice(insp), 'model_option': pick_model(D, log), 'key': topic, 'cat': ''}
+    elif N % 10 == 0:
         topic = min(TECH, key=lambda t: (used_topics.count(t), random.random()))
         out = {'type': 'tech', 'topic': topic, 'link': f'{SITE}/dostavka/',
                'photo': random.choice(insp + [f'{SITE}/assets/posts/kontrol-pered-vidpravkoyu.jpg']),
@@ -178,6 +207,7 @@ def main():
             out = {'type': 'designers', 'key': 'designers', 'cat': '', 'link': f'{SITE}/designers/',
                    'photo': random.choice(insp)}
     out['n'] = N
+    out['format'] = FORMATS[N % len(FORMATS)]
     # UTM-мітка, щоб Google Analytics бачила переходи з Telegram
     utm = f"utm_source=telegram&utm_medium=social&utm_campaign={out['type']}"
     for k in ('link',):
