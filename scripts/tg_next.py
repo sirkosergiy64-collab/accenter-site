@@ -78,13 +78,24 @@ def is_plain(path):
     except Exception:
         return True
 
+MIN_SIDE = 700  # Сергій 03.12: «дуже погана якість фото» (було 400×400) — дрібні фото в канал не ставимо
+
+def big_enough(path):
+    try:
+        from PIL import Image
+        return min(Image.open(path).size) >= MIN_SIDE
+    except Exception:
+        return False
+
 def scene_photo(a):
-    """Перше фото моделі в інтер'єрі (головне або з галереї), або None."""
+    """Перше фото моделі в інтер'єрі (галерея, потім головне), не менше MIN_SIDE px, або None."""
     import glob
-    files = [os.path.join(ROOT, 'catalog', 'img', a + '.jpg')] + \
-            sorted(glob.glob(os.path.join(ROOT, 'catalog', 'img', 'g', a, '*.jpg')))
+    from PIL import Image
+    files = sorted(glob.glob(os.path.join(ROOT, 'catalog', 'img', 'g', a, '*.jpg'))) + \
+            [os.path.join(ROOT, 'catalog', 'img', a + '.jpg')]
+    files = [f for f in files if os.path.exists(f) and big_enough(f)]
     for f in files:
-        if os.path.exists(f) and not is_plain(f):
+        if not is_plain(f):
             return f'{SITE}/' + os.path.relpath(f, ROOT).replace(os.sep, '/')
     return None
 
@@ -106,7 +117,7 @@ def pick_model(D, log, cat=None):
         if photo:
             d = cand; break
     if d is None:
-        d = random.choice(fresh); photo = f"{SITE}/catalog/img/{d['a']}.jpg"
+        return None  # немає якісного фото — пост цього типу не робимо
     return {
         'key': d['a'], 'cat': d['c'], 'name': d['n'], 'category': d['c'],
         'price': price_txt(d['p']),
@@ -135,7 +146,8 @@ def main():
     random.seed()
     N = len(log) + 1
     D = json.load(open(os.path.join(ROOT, 'catalog', 'data.json'), encoding='utf-8'))
-    insp = [f'{SITE}/assets/insp/{i}.jpg' for i in range(1, 9)]
+    insp = [f'{SITE}/assets/insp/{i}.jpg' for i in range(1, 9)
+            if big_enough(os.path.join(ROOT, 'assets', 'insp', f'{i}.jpg'))]
     used_topics = [e.get('topic') for e in log]
     if N % 10 == 0:
         topic = min(TECH, key=lambda t: (used_topics.count(t), random.random()))
@@ -156,8 +168,10 @@ def main():
             pages = seo_pages()
             recent = [e.get('key') for e in log[-12:]]
             cands = [p for p in pages if p[1] not in recent] or pages
-            cat, slug, h1 = random.choice(cands)
-            m = pick_model(D, log, cat)
+            random.shuffle(cands); m = None
+            for cat, slug, h1 in cands:  # категорія, де є модель з якісним фото
+                m = pick_model(D, log, cat)
+                if m: break
             out = {'type': 'category', 'key': slug, 'cat': cat, 'title': h1,
                    'link': f'{SITE}/catalog/{slug}/', 'photo': m['photo'], 'example': m}
         else:
