@@ -29,7 +29,7 @@ def menu():
             '<p class="axn">Якщо Viber не відкривається з Instagram, відкрийте сайт у браузері (⋯ → «Відкрити в браузері») або напишіть у Telegram.</p>')
 HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           '<button class="axb" type="button" aria-label="Меню" aria-controls="axd" aria-expanded="false" onclick="axO(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
-          '<a class="axl" href="/" aria-label="Accenter — на головну">ACCENTER</a>'
+          '<a class="axl" href="/" aria-label="Accenter — на головну"><svg class="axmk" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="axg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE8DC" stop-opacity=".12"/><stop offset="1" stop-color="#EEE8DC" stop-opacity=".7"/></linearGradient></defs><circle cx="20" cy="3" r="1.7" fill="#C9A063"/><path d="M20 6 35.5 35h-31z" fill="url(#axg)"/><rect x="11.5" y="24.5" width="17" height="7.5" rx=".7" fill="#C9A063"/><path d="M17.2 26v4.5M20 26v4.5M22.8 26v4.5" stroke="#1d1a16" stroke-width=".9"/><path d="M12.8 32v2.8M27.2 32v2.8" stroke="#C9A063" stroke-width="1.1"/></svg><span>ACCENTER</span></a>'
           '<div class="axc" role="navigation" aria-label="Контакти">'
           f'<a class="axt" href="tel:{PH}">073 505 85 04</a>'
           '<button class="axi axm" type="button" aria-label="Зв’язатися з нами" aria-expanded="false" onclick="axM(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4.3 15 3.5 13.1 3.5 11c0-3.9 3.8-7 8.5-7z"/></svg></button>'
@@ -39,7 +39,7 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           '<small>Якщо Viber не відкривається з Instagram — відкрийте сайт у браузері або напишіть у Telegram.</small></div></div>'
           '</div></header>'
           '<div class="axd" id="axd" role="dialog" aria-label="Меню"><div class="bg" onclick="axO(0)"></div><div class="axp">'
-          '<div class="hd"><b>ACCENTER</b><button class="x" type="button" aria-label="Закрити" onclick="axO(0)">×</button></div>'
+          '<div class="hd"><b>'+'<svg class="axmk" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="axg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE8DC" stop-opacity=".12"/><stop offset="1" stop-color="#EEE8DC" stop-opacity=".7"/></linearGradient></defs><circle cx="20" cy="3" r="1.7" fill="#C9A063"/><path d="M20 6 35.5 35h-31z" fill="url(#axg2)"/><rect x="11.5" y="24.5" width="17" height="7.5" rx=".7" fill="#C9A063"/><path d="M17.2 26v4.5M20 26v4.5M22.8 26v4.5" stroke="#1d1a16" stroke-width=".9"/><path d="M12.8 32v2.8M27.2 32v2.8" stroke="#C9A063" stroke-width="1.1"/></svg>'+'ACCENTER</b><button class="x" type="button" aria-label="Закрити" onclick="axO(0)">×</button></div>'
           + menu() +
           '</div></div><script>function axO(o){var d=document.getElementById("axd");d.classList.toggle("on",!!o);'
           'document.querySelector(".axb").setAttribute("aria-expanded",o?"true":"false");document.documentElement.style.overflow=o?"hidden":""}'
@@ -48,7 +48,7 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           'document.addEventListener("keydown",function(e){if(e.key==="Escape"){axO(0);var q=document.getElementById("axq");if(q)q.hidden=true}});'
           'function axK(){var n=0;try{n=(JSON.parse(localStorage.getItem("accFav")||"[]")||[]).length}catch(_){}var b=document.getElementById("axkn");if(b){b.textContent=n;b.hidden=!n}}'
           'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><!--/SH-->')
-CSS = '<link rel="stylesheet" href="/assets/shell.css?v=4">'
+CSS = '<link rel="stylesheet" href="/assets/shell.css?v=5">'
 SKIP = ('ops/', 'p/', 'panel/', 'i/', 'social/', 'viz/', 'node_modules/', 'assets/')
 OLDNAV = re.compile(r'<nav><div class="wrap">\s*<a class="brand".*?</div></nav>\n?', re.S)
 n = 0
@@ -57,7 +57,7 @@ for f in glob.glob('**/*.html', recursive=True):
     s0 = s = open(f, encoding='utf-8').read()
     if '<body' not in s: continue
     s = re.sub(r'\n?<!--SH-->.*?<!--/SH-->', '', s, flags=re.S)
-    s = re.sub(r'<link rel="stylesheet" href="/assets/shell.css\?v=[123]">\n', '', s)
+    s = re.sub(r'<link rel="stylesheet" href="/assets/shell.css\?v=[1-4]">\n', '', s)
     s = OLDNAV.sub('', s, count=1)
     s = re.sub(r'<a class="chan" href="/">← На головну</a><br>', '', s)
     s = re.sub(r'<a[^>]*href="/"[^>]*>←\s*На головну</a>', '', s)

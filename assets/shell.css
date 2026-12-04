@@ -58,3 +58,12 @@
 .axq small{display:block;color:#8a8276;font-size:12px;line-height:1.4;padding:8px 6px 2px}
 @media(max-width:380px){.axl{font-size:17px;letter-spacing:.22em}}
 .axc a.axk svg{fill:none;width:24px;height:24px}
+
+/* v5: знак-трикутник у логотипі; телефон у шапці лише на широких екранах */
+.axl{display:flex;align-items:center;gap:10px}
+.axl span{display:inline!important}
+.axmk{width:34px;height:34px;flex:none;display:block}
+.axp .hd b{display:flex;align-items:center;gap:10px}.axp .hd .axmk{width:30px;height:30px}
+.axc a.axt{display:none}
+@media(min-width:900px){.axc a.axt{display:inline-block}}
+@media(max-width:400px){.axl{gap:7px;font-size:16px;letter-spacing:.2em;padding-left:.2em}.axmk{width:28px;height:28px}}
