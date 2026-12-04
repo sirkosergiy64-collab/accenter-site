@@ -257,13 +257,13 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('#hs'))r.hidden=tru
   <div class="stc"><a class="btn g" href="/catalog/?studio">Обрати меблі</a><a class="btn o" href="/catalog/?studio=demo">Спробувати на прикладі</a></div>
   <small>3 безкоштовні інтер'єри для кожного відвідувача</small>
  </div>
- <figure class="stf"><img src="/assets/studio/sample.jpg" alt="Інтер'єр, створений штучним інтелектом з моделей Accenter" loading="lazy"><figcaption>Створено ШІ з трьох моделей каталогу: диван Севезо, комод Трієст, журнальний стіл Модена</figcaption></figure>
+ <figure class="stf"><a class="stl" href="/catalog/?studio=demo" aria-label="Спробувати ШІ-інтер’єр"><img src="/assets/studio/sample.jpg" alt="Інтер'єр, створений штучним інтелектом з моделей Accenter" loading="lazy"><span class="stb">✨ Спробувати →</span></a><figcaption>Створено ШІ з трьох моделей каталогу: диван Севезо, комод Трієст, журнальний стіл Модена</figcaption></figure>
 </div></section>
 <style>.studio{background:#1d1a16;color:#EEE8DC;padding:56px 0}.stw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center}
 .stk{display:inline-block;background:rgba(201,160,99,.18);color:#C9A063;border:1px solid rgba(201,160,99,.5);border-radius:99px;padding:4px 12px;font:600 13px Inter,sans-serif;margin-bottom:12px}
 .studio h2{color:#EEE8DC;margin:0 0 12px}.studio p{color:#cfc6b8;line-height:1.6;margin:0 0 16px}.sts{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
 .sts li{display:flex;gap:12px;align-items:flex-start;line-height:1.5}.sts b{flex:none;width:30px;height:30px;border-radius:50%;background:#C9A063;color:#1d1a16;display:grid;place-items:center;font:600 15px Inter,sans-serif}.sts em{font-style:normal;color:#C9A063;font-weight:600}
-.stc{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.studio small{color:#a69e92}.stf{margin:0}.stf img{width:100%;border-radius:16px;display:block;box-shadow:0 20px 50px rgba(0,0,0,.35)}.stf figcaption{font-size:13px;color:#a69e92;margin-top:8px}
+.stc{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.studio small{color:#a69e92}.stf{margin:0}.stf img{width:100%;border-radius:16px;display:block;box-shadow:0 20px 50px rgba(0,0,0,.35)}.stl{position:relative;display:block}.stb{position:absolute;right:12px;bottom:12px;background:#C9A063;color:#1d1a16;font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.3)}.stf figcaption{font-size:13px;color:#a69e92;margin-top:8px}
 @media(max-width:800px){.stw{grid-template-columns:1fr}.stf{order:-1}.studio{padding:40px 0}}</style>
 <section id="catalog"><div class="wrap">
  <h2>Каталог меблів і світла</h2>
