@@ -162,6 +162,7 @@ body.favv .hlp,body.favv .up{display:none!important}
 .lf .lfa{display:flex;gap:10px;align-items:flex-start;font:400 13px/1.4 Inter,sans-serif;color:#a69e92;margin-top:14px}.lfa input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#C9A063}.lfa a{color:var(--gold)}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}.lfe{color:#ff8a7a;font-size:13px;min-height:1em;margin:8px 0 0}.lfo{font-size:13px;color:#8f877b;margin:12px 0 0;text-align:center}.lfo a{color:var(--gold)}
 .lf{max-height:92vh;overflow:auto}#lfs{z-index:70}
+.ffd{margin-top:36px}.ffd h2{font:500 24px Lora,serif;margin:0 0 14px}#ffs{height:1px}
 .shp{width:100%;border-collapse:collapse;font-size:14px}.shp th{text-align:left;font-size:12px;color:#a69e92;font-weight:600;padding:0 0 6px}
 .shp td{padding:8px 0;border-top:1px solid #3a352e;vertical-align:top}.shp td+td,.shp th+th{text-align:right;white-space:nowrap;padding-left:10px}
 .shp small{display:block;color:#a69e92;font-size:12px}
@@ -313,13 +314,19 @@ function filtered(){
     return true;
   });
 }
+let FIO=null;
+function feedInit(){const g=$('ffg'),sn=$('ffs');if(!g||!sn)return;const cats=new Set(favItems().map(d=>d.c));
+  const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const pool=DATA.filter(d=>!FAV.has(d.a)&&!noP(d));let Q=mix(pool.filter(d=>cats.has(d.c))).concat(mix(pool.filter(d=>!cats.has(d.c))));
+  const more=()=>{const part=Q.splice(0,12);if(!part.length){if(FIO)FIO.disconnect();return}g.insertAdjacentHTML('beforeend',part.map(tile).join(''))};
+  if(FIO)FIO.disconnect();more();if('IntersectionObserver'in window){FIO=new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{rootMargin:'900px 0px'});FIO.observe(sn)}}
 function render(){
   const list=filtered();
   const n=F.s.size+F.mt.size+F.r.size+F.cl.size+(F.pr!=null?1:0);
   $('fcnt').textContent=n?'· '+n:'';
   $('fdone').textContent='Показати '+pl(list.length,'модель','моделі','моделей');
   banner();
-  if(VIEW&&VIEW.kind==='fav'){main.innerHTML=favPanel();return}
+  if(VIEW&&VIEW.kind==='fav'){main.innerHTML='<div id="favp">'+favPanel()+'</div>'+'<section class="ffd"><h2>'+(FAV.size?'Доповніть інтер’єр':'Можливо, вам сподобається')+'</h2><div class="grid tg" id="ffg"></div><div id="ffs"></div></section>';feedInit();return}
   if(!list.length){main.innerHTML='<p class="empty">Нічого не знайдено. Змініть фільтри або пошук.</p>';return}
   main.innerHTML=(STUDIO?`<div class="sth"><b>✨ Інтер'єр зі штучним інтелектом за 3 кроки</b><ol><li>Натисніть <span class="k">+ У кошик</span> на 2–6 моделях</li><li>Відкрийте кошик — кнопка внизу ліворуч</li><li>Оберіть стиль і натисніть «Створити інтер'єр»</li></ol><button class="tb" id="sthx">Зрозуміло</button></div>`:'')+CATS.map((c,i)=>{
     const items=list.filter(d=>d.c===c); if(!items.length)return '';
@@ -480,7 +487,7 @@ main.addEventListener('click',e=>{
     else{const ul=b.previousElementSibling,open=b.dataset.open==='1';ul.innerHTML=(open?d.o.slice(0,2).map(o=>`<li class="one">${esc(o)}</li>`):d.o.map(o=>`<li>${esc(o)}</li>`)).join('');b.dataset.open=open?'0':'1';b.textContent=open?'Більше варіантів'+(d.o.length>2?' ('+d.o.length+')':''):'Згорнути'}
     return}
   const fv=e.target.closest('.fav');
-  if(fv){FAV.has(d.a)?FAV.delete(d.a):FAV.add(d.a);const on=FAV.has(d.a);fv.classList.toggle('on',on);fv.setAttribute('aria-pressed',on);fv.setAttribute('aria-label',on?'Прибрати з кошика':'Додати в кошик');fv.textContent=on?'✓ У кошику':'+ У кошик';saveFav();if(on)toast(FAV.size);if(VIEW&&VIEW.kind==='fav'&&!on){VIEW.set=new Set(FAV);render()}return}
+  if(fv){FAV.has(d.a)?FAV.delete(d.a):FAV.add(d.a);const on=FAV.has(d.a);fv.classList.toggle('on',on);fv.setAttribute('aria-pressed',on);fv.setAttribute('aria-label',on?'Прибрати з кошика':'Додати в кошик');fv.textContent=on?'✓ У кошику':'+ У кошик';saveFav();if(on)toast(FAV.size);if(VIEW&&VIEW.kind==='fav'){VIEW.set=new Set(FAV);if(fv.closest('#ffg')){$('favp').innerHTML=favPanel();banner()}else if(!on)render()}return}
   if(e.target.closest('.askb')){const link=SITE+'?m='+encodeURIComponent(d.a);const txt=`Добрий день! Цікавить модель ${d.a} — ${d.n}. ${link}`;
     openSheet('Запитати про модель',`${d.a} · ${d.n}`,[['Telegram · @accentrua','#2AABEE','https://t.me/accentrua'],['Viber','#7360F2','viber://chat?number=%2B'+PHONE],['Подзвонити · 073 505 85 04','#C9A063','tel:+'+PHONE]],txt,'Текст запиту скопійовано — вставте його в чат. Якщо Viber не відкривається з Instagram, відкрийте сайт у браузері (⋯ → «Відкрити в браузері»)');return}
   const im=e.target.closest('.c img:not(.ti)');
