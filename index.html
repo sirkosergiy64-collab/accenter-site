@@ -348,6 +348,6 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('#hs'))r.hidden=tru
 <a href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram</a><a href="viber://chat?number=%2B380735058504">Viber</a><a href="tel:+380735058504">Подзвонити · 073 505 85 04</a></div>
 <button class="hlpb" id="hlpb" aria-expanded="false" aria-controls="hlpm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l.9-4.6A8 8 0 1 1 21 12z"/></svg><span>Допоможемо з вибором</span></button></div>
 <script>(()=>{const b=document.getElementById('hlpb'),m=document.getElementById('hlpm');b.onclick=()=>{m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden)};document.addEventListener('click',e=>{if(!e.target.closest('#hlp'))m.hidden=true})})()</script>
-<script src="/assets/chat.js?v=2" async></script><style>.hlp{display:none!important}</style>
+<style>.achat{transition:opacity .2s,transform .2s}body.ctav .achat{opacity:0;transform:scale(.6);pointer-events:none}</style><script>(()=>{const c=document.querySelector('.hx .cta');if(!c||!('IntersectionObserver'in window))return;new IntersectionObserver(e=>{document.body.classList.toggle('ctav',e[0].isIntersecting)},{rootMargin:'0px 0px -40px 0px'}).observe(c)})()</script><script src="/assets/chat.js?v=2" async></script><style>.hlp{display:none!important}</style>
 </body>
 </html>
