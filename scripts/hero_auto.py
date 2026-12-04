@@ -53,7 +53,7 @@ def spot(item, box):
     area = (x1 - x0) * (y1 - y0)
     if area < 0.4 or area > 6000: return None
     x = (x0 + x1) / 2
-    y = y0 + (y1 - y0) * (0.22 if item['c'] in ('Торшер', 'Настільна лампа') else 0.5)
+    y = y0 + (y1 - y0) * (0.22 if item['c'] in ('Торшер', 'Настільна лампа') else 0.78 if item['c'] == 'Люстра' else 0.42)
     return [round(min(94, max(6, x)), 1), round(min(92, max(8, y)), 1)]
 
 def spread(pts):
