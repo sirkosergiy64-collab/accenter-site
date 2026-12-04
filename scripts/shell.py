@@ -47,7 +47,7 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           'document.addEventListener("click",function(e){var q=document.getElementById("axq");if(q&&!q.hidden&&!q.contains(e.target))q.hidden=true});'
           'document.addEventListener("keydown",function(e){if(e.key==="Escape"){axO(0);var q=document.getElementById("axq");if(q)q.hidden=true}});'
           'function axK(){var n=0;try{n=(JSON.parse(localStorage.getItem("accFav")||"[]")||[]).length}catch(_){}var b=document.getElementById("axkn");if(b){b.textContent=n;b.hidden=!n}}'
-          'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><!--/SH-->')
+          'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><script src="/assets/cur.js?v=1" defer></script><!--/SH-->')
 CSS = '<link rel="stylesheet" href="/assets/shell.css?v=5">'
 SKIP = ('ops/', 'p/', 'panel/', 'i/', 'social/', 'viz/', 'node_modules/', 'assets/')
 OLDNAV = re.compile(r'<nav><div class="wrap">\s*<a class="brand".*?</div></nav>\n?', re.S)
