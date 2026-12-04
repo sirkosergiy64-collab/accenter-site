@@ -36,3 +36,25 @@
 #axkn{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#e2473b;color:#fff;font:700 11px/19px Inter,sans-serif;text-align:center;border:2px solid #1d1a16}
 #axkn[hidden]{display:none}
 .ffp{display:none!important}
+
+/* v4: золоті іконки, логотип по центру, одна кнопка зв'язку */
+.axw{position:relative;justify-content:space-between}
+.axl{position:absolute;left:50%;transform:translateX(-50%);margin:0;font:500 20px/1 Lora,Georgia,serif;letter-spacing:.32em;padding-left:.32em;color:#EEE8DC}
+.axc{gap:4px;margin-left:auto}
+.axi{position:relative;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#C9A063;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.axi:hover{background:#2a2621}.axc .axi svg{width:24px;height:24px;fill:none}
+.axb{color:#C9A063}
+.axt{display:none;color:#EEE8DC;font:600 14px Inter,sans-serif;text-decoration:none;margin-right:8px;width:auto!important;height:auto!important;border-radius:0!important}
+@media(min-width:900px){.axt{display:inline-block}}
+.axk{background:transparent!important}
+#axkn{top:2px;right:0;border-color:#1d1a16;background:#C9A063;color:#1d1a16}
+.axq{position:absolute;right:max(3vw,10px);top:56px;width:min(300px,calc(100vw - 20px));background:#24201b;border:1px solid #3a352e;border-radius:16px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,.45);z-index:70}
+.axq[hidden]{display:none}
+.axq b{display:block;font:600 14px Inter,sans-serif;color:#a69e92;padding:4px 6px 8px}
+.axq a{display:flex!important;align-items:center;gap:10px;width:auto!important;height:auto!important;border-radius:12px!important;padding:10px 8px;color:#EEE8DC;font:500 15px Inter,sans-serif;text-decoration:none}
+.axq a:hover{background:#2e2a24}
+.axq i{width:34px;height:34px;border-radius:50%;border:1px solid #C9A063;display:grid;place-items:center;flex:none}
+.axq i svg{width:16px!important;height:16px!important;fill:#C9A063!important}
+.axq small{display:block;color:#8a8276;font-size:12px;line-height:1.4;padding:8px 6px 2px}
+@media(max-width:380px){.axl{font-size:17px;letter-spacing:.22em}}
+.axc a.axk svg{fill:none;width:24px;height:24px}
