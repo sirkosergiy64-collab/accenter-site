@@ -25,16 +25,19 @@ def image_of(j):
             if d: return base64.b64decode(d['data'])
     print('no image in', json.dumps(j)[:400]); return None
 
-req = json.load(open('ops/hero.req'))
-os.makedirs('assets/hero', exist_ok=True)
-for v in req['variants']:
-    j = post(U, {'items': v['items'], 'style': v.get('style', 'living')})
-    if not j: continue
-    raw = image_of(j)
-    if not raw: continue
-    im = Image.open(io.BytesIO(raw)).convert('RGB')
-    im.save(f"assets/hero/{v['slug']}.jpg", quality=88)
-    sm = im.copy(); sm.thumbnail((640, 640)); b = io.BytesIO(); sm.save(b, 'JPEG', quality=80)
-    loc = post(U + '/locate', {'img': 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode(), 'items': [{'n': x['n'], 'c': x['c']} for x in v['items']]}, 120) or {}
-    json.dump({'items': v['items'], 'boxes': loc.get('boxes', []), 'size': im.size}, open(f"assets/hero/{v['slug']}.json", 'w'), ensure_ascii=False)
-    print(v['slug'], im.size, len(loc.get('boxes', [])))
+def main():
+    req = json.load(open('ops/hero.req'))
+    os.makedirs('assets/hero', exist_ok=True)
+    for v in req['variants']:
+        j = post(U, {'items': v['items'], 'style': v.get('style', 'living')})
+        if not j: continue
+        raw = image_of(j)
+        if not raw: continue
+        im = Image.open(io.BytesIO(raw)).convert('RGB')
+        im.save(f"assets/hero/{v['slug']}.jpg", quality=88)
+        sm = im.copy(); sm.thumbnail((640, 640)); b = io.BytesIO(); sm.save(b, 'JPEG', quality=80)
+        loc = post(U + '/locate', {'img': 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode(), 'items': [{'n': x['n'], 'c': x['c']} for x in v['items']]}, 120) or {}
+        json.dump({'items': v['items'], 'boxes': loc.get('boxes', []), 'size': im.size}, open(f"assets/hero/{v['slug']}.json", 'w'), ensure_ascii=False)
+        print(v['slug'], im.size, len(loc.get('boxes', [])))
+
+if __name__ == '__main__': main()
