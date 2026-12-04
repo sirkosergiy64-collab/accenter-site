@@ -9,10 +9,14 @@ import glob as _g
 for _f in sorted(_g.glob('catalog/pending*.json')):
     D += json.load(open(_f, encoding='utf-8'))
 NOP = lambda d: d['p'][0][1] is None
+def SEAMIN(d):
+    v = [x[0] for x in (d.get('ps') or []) if x and x[0] is not None]
+    return min(v) if v else None
 def duo(d):
     if NOP(d): return '<b>ціна за запитом</b>'
-    rl = min(r[1] for r in d['p'] if r[1] is not None)
-    return f'<b>від ${fmt(rl)}</b>'   # у плитках лише ціна залізницею; морський варіант — у картці
+    rl = min(r[1] for r in d['p'] if r[1] is not None); sm = SEAMIN(d)
+    if sm is not None and sm < rl: return f'<b>від ${fmt(sm)}</b> <small class="sm">морем</small>'   # найнижча ціна (морем); у картці — обидва варіанти
+    return f'<b>від ${fmt(rl)}</b>'
 MINP = lambda d: 10**9 if NOP(d) else min(r[1] for r in d['p'])
 STYLE = open('scripts/seo_style.css', encoding='utf-8').read()
 GTAG = open('scripts/gtag.html', encoding='utf-8').read()
@@ -50,6 +54,8 @@ def ship(lab, cat):
 def price(a, b): return 'за запитом' if a is None else f'${fmt(a)}' if a == b else f'від ${fmt(a)}'
 
 CSS = STYLE + '''
+.dlv{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 10px;font:14px/1.35 Inter,sans-serif;color:#5d5446}.dlv span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#C9A063;margin-right:7px;vertical-align:middle}
+.sm{color:#8a7f6e;font:500 12px Inter,sans-serif}
 .pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start;padding:28px 0 8px}
 @media(max-width:820px){.pp{grid-template-columns:minmax(0,1fr);gap:18px}}
 .ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;background:var(--line)}
@@ -194,7 +200,7 @@ def video_block(d):
 def page(d, rel):
     a, n, cat = d['a'], d['n'], d['c']
     nop = NOP(d)
-    lo = None if nop else min(r[1] for r in d['p'])
+    lo = None if nop else min([r[1] for r in d['p']] + ([SEAMIN(d)] if SEAMIN(d) is not None else []))
     rows = []
     ps = d.get('ps') or []
     sea = bool(ps) and not nop
@@ -246,7 +252,7 @@ def page(d, rel):
    <h1>{esc(n)}</h1>
    {f'<p class="ds">{esc(d["d"])}</p>' if d.get('d') else ''}
    {f'<p style="margin:0 0 16px;line-height:1.6;color:#4a453e">{esc(d["x"])}</p>' if d.get('x') else ''}
-   <table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else ('<th>Залізницею<br><small>30–40 днів</small></th><th>Морем<br><small>2–3 місяці</small></th>' if sea else '<th>Ціна з доставкою в Україну</th>')}</tr></thead><tbody>{rows}</tbody></table>
+   {'<p class="dlv"><span><b>Морем</b> — дешевше, 2–3 місяці</span><span><b>Залізницею</b> — швидше, 30–40 днів</span></p>' if sea else ''}<table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else ('<th>Залізницею<br><small>30–40 днів</small></th><th>Морем<br><small>2–3 місяці</small></th>' if sea else '<th>Ціна з доставкою в Україну</th>')}</tr></thead><tbody>{rows}</tbody></table>
    {'<p class="sn">Вартість і термін виготовлення назве менеджер — напишіть нам, розрахуємо з доставкою.</p>' if nop else '<p class="sn">Ціни в доларах США під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–3 місяці (дешевше, якщо не поспішаєте). Доставку по Україні сплачуєте за тарифом перевізника (Нова пошта або інший). </p>'}
    {kv}
    <div class="cta"><a class="p" href="https://t.me/accentrua" target="_blank" rel="noopener">Запитати в Telegram</a><a class="o" href="viber://chat?number=%2B380735058504">Viber</a><a class="o" href="tel:+380735058504">Подзвонити</a><button class="o mfav" data-a="{a}" type="button">+ У кошик</button><button class="o msh" type="button" onclick="(function(){{var u=location.href.split('#')[0],t=document.title;if(navigator.share){{navigator.share({{title:t,url:u}}).catch(function(){{}})}}else{{navigator.clipboard&&navigator.clipboard.writeText(u);alert('Посилання скопійовано')}}}})()">Поділитися</button></div><p class="vbn">Пишіть з артикулом <b>{a}</b>. Якщо Viber не відкривається з Instagram — відкрийте сторінку в браузері (⋯ → «Відкрити в браузері»).</p><p class="mfn" hidden><a href="/catalog/?fav">Відкрити кошик →</a></p>{FJS}

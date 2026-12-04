@@ -92,6 +92,11 @@ if not best: print('Сцену не оновлено — лишається по
 im, spots, items = best
 pts = spread([s['xy'] for s in spots])
 BY = {d['a']: d for d in D}
+def lowp(d):
+    pr = [r[1] for r in d.get('p', []) if r[1]]
+    sv = [x[0] for x in (d.get('ps') or []) if x and x[0]]
+    if not pr: return None, 0
+    return (min(sv), 1) if sv and min(sv) < min(pr) else (min(pr), 0)
 W, H = im.size
 if W > 1200: im = im.resize((1200, round(H * 1200 / W)), Image.LANCZOS); W, H = im.size
 im.save('assets/hero/scene.jpg', quality=86, optimize=True, progressive=True)
@@ -100,8 +105,8 @@ v = datetime.datetime.utcnow().strftime('%Y%m%d%H%M')
 names = {'Диван': 'диван', 'Кутовий диван': 'кутовий диван', 'Ліжко': 'ліжко', 'Обідній стіл': 'обідній стіл'}
 hs = []
 for s, (x, y) in zip(spots, pts):
-    d = BY[s['a']]; pr = [r[1] for r in d['p'] if r[1]]
-    hs.append({'a': s['a'], 'n': d['n'], 'p': min(pr) if pr else None, 'x': x, 'y': y})
+    d = BY[s['a']]; pv, sea = lowp(d)
+    hs.append({'a': s['a'], 'n': d['n'], 'p': pv, 's': sea, 'x': x, 'y': y})
 room = {'bedroom': 'Спальня', 'dining': 'Їдальня'}.get(kind, 'Вітальня')
 json.dump({'v': v, 'w': W, 'h': H, 'alt': f'{room} з моделей каталогу Accenter: ' + ', '.join(d['n'] for d in (BY[s['a']] for s in spots)),
            'hs': hs, 'recent': [s['a'] for s in spots] + list(recent)[:24]},

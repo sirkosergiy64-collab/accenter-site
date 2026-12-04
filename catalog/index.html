@@ -259,7 +259,7 @@ function tile(d){
   const f=FAV.has(d.a),u='/catalog/m/'+esc(d.a)+'/';
   const b=(isNew(d)?'<span class="nwb">Нова колекція</span>':'')+(d.nw?'<span class="nwb">Новинка</span>':'')+(d.rp?'<span class="nwb rpb">📷 Реальні фото</span>':'');
   return `<article class="c t" data-a="${esc(d.a)}"><a class="tl" href="${u}"><img class="ti" src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" loading="lazy" decoding="async" alt="${esc(d.n)}" width="300" height="300">${b?'<span class="tbg">'+b+'</span>':''}</a>
-  <div class="tbd"><div class="art">${esc(d.a)}</div><a class="nm" href="${u}">${esc(d.n)}</a><div class="tp">${noP(d)?'Ціна за запитом':'від '+one(minp(d))}${noP(d)?'':'<small>з доставкою до Львова</small>'}</div>
+  <div class="tbd"><div class="art">${esc(d.a)}</div><a class="nm" href="${u}">${esc(d.n)}</a><div class="tp">${noP(d)?'Ціна за запитом':'від '+one(lowp(d))}${noP(d)?'':seam(d)<minp(d)?'<small>з доставкою морем до Львова</small>':'<small>з доставкою до Львова</small>'}</div>
   <div class="act"><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з кошика':'Додати в кошик'}">${f?'✓ У кошику':'+ У кошик'}</button><button class="askb">Запитати</button></div></div></article>`;
 }
 function card(d){
@@ -275,7 +275,7 @@ function card(d){
   ${det}<div class="act"><a class="pgl" href="/catalog/m/${esc(d.a)}/">Сторінка моделі →</a><button class="askb">Запитати про модель</button><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з кошика':'Додати в кошик'}">${f?'✓ У кошику':'+ У кошик'}</button></div></article>`;
 }
 const seaLine=d=>{if(!d.ps||noP(d))return '';const v=d.ps.filter(Boolean).map(s=>s[0]);if(!v.length)return '';const m=Math.min(...v);return `<div class="sea"><b>Морем від ${one(m)}</b> · 2–3 місяці, дешевше</div>`};
-const minp=d=>noP(d)?Infinity:Math.min(...d.p.filter(r=>r[1]!=null).map(r=>r[1]));
+const minp=d=>noP(d)?Infinity:Math.min(...d.p.filter(r=>r[1]!=null).map(r=>r[1]));const seam=d=>{const v=(d.ps||[]).filter(Boolean).map(s=>s[0]).filter(x=>x!=null);return v.length?Math.min(...v):Infinity};const lowp=d=>Math.min(minp(d),seam(d));
 function filtered(){
   const f=q.value.trim().toLowerCase();
   return DATA.filter(d=>{
@@ -286,7 +286,7 @@ function filtered(){
     if(F.mt.size&&!d.mt.some(x=>F.mt.has(x)))return false;
     if(F.r.size&&![...F.r].some(r=>ROOMS[r].includes(d.c)))return false;
     if(F.cl.size&&!colorsOf(d).some(x=>F.cl.has(x)))return false;
-    if(F.pr!=null){const p=minp(d),r=PR.at(F.pr);if(p<r[1]||p>=r[2])return false}
+    if(F.pr!=null){const p=lowp(d),r=PR.at(F.pr);if(p<r[1]||p>=r[2])return false}
     return true;
   });
 }

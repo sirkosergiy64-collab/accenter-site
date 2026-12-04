@@ -3,12 +3,17 @@ import json, re
 D = {d['a']: d for d in json.load(open('catalog/data.json', encoding='utf-8'))}
 p = 'index.html'; s = open(p, encoding='utf-8').read()
 arts = re.findall(r'<a class="hsp[^"]*"[^>]*href="/catalog/m/([A-Z0-9-]+)/"', s)
+def lowp(d):
+    pr = [r[1] for r in d.get('p', []) if r[1]]
+    sv = [x[0] for x in (d.get('ps') or []) if x and x[0]]
+    if not pr: return None, 0
+    return (min(sv), 1) if sv and min(sv) < min(pr) else (min(pr), 0)
 out = {}
 for a in arts:
     d = D.get(a)
     if not d: continue
-    pr = [r[1] for r in d.get('p', []) if r[1]]
-    out[a] = {'n': d['n'], 'p': min(pr) if pr else None}
+    v, sea = lowp(d)
+    out[a] = {'n': d['n'], 'p': v, 's': sea}
 k = [0]
 def num(m):
     k[0] += 1
