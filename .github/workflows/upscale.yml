@@ -11,12 +11,11 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
-      - run: pip install "opencv-contrib-python-headless==4.10.0.84" pillow
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install spandrel pillow numpy
       - name: Моделі
         run: |
           mkdir -p /tmp/sr && cd /tmp/sr
-          curl -sL -o EDSR_x2.pb https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x2.pb
-          curl -sL -o EDSR_x4.pb https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x4.pb
+          curl -sL -o RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
           ls -la
       - run: python3 scripts/upscale.py
       - run: |
