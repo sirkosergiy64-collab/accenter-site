@@ -97,6 +97,50 @@ async function mgr(body, req, env, o) {
   return json(o, { role: role.role, n: role.n, ...m });
 }
 
+/* Заявки з кошика (04.12.2026): KV lead:<час>, сповіщення в Telegram (секрети TG_TOKEN, TG_CHAT — необов'язково). */
+const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+async function tg(env, text) {
+  if (!env.TG_TOKEN || !env.TG_CHAT) return false;
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TG_CHAT, text, disable_web_page_preview: true }) });
+    return r.ok;
+  } catch (_) { return false; }
+}
+async function lead(body, req, env, o) {
+  if (body.hp) return json(o, { ok: 1 });                       // пастка для ботів
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', rk = 'lr:' + ip + ':' + new Date().toISOString().slice(0, 13);
+  const n = +(await env.VIZ.get(rk) || 0);
+  if (n >= 6) return json(o, { error: 'limit' }, 429);
+  const name = clean(body.name, 60), phone = clean(body.phone, 30), digits = phone.replace(/\D/g, '');
+  if (!name || digits.length < 9 || digits.length > 15) return json(o, { error: 'fields' }, 400);
+  if (!body.agree) return json(o, { error: 'agree' }, 400);
+  const items = (Array.isArray(body.items) ? body.items : []).slice(0, 40).map((x) => ({
+    a: clean(x.a, 12), n: clean(x.n, 80), l: clean(x.l, 80), q: Math.max(1, Math.min(99, +x.q || 1)), p: clean(x.p, 30) }));
+  const ts = new Date(), id = ts.toISOString().replace(/[-:T]/g, '').slice(2, 12) + '-' + Math.random().toString(36).slice(2, 5);
+  const L = { id, t: ts.toISOString(), name, phone, via: clean(body.via, 20), msg: clean(body.msg, 600), items,
+    tot: clean(body.tot, 40), dm: clean(body.dm, 20), page: clean(body.page, 200), cc: (req.cf && req.cf.country) || '' };
+  await env.VIZ.put('lead:' + id, JSON.stringify(L));
+  await kvPut(env, rk, String(n + 1), { expirationTtl: 7200 });
+  const kyiv = ts.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const lines = items.map((x, i) => `${i + 1}. ${x.a} — ${x.n}${x.l ? ', ' + x.l : ''}${x.q > 1 ? ' ×' + x.q : ''}${x.p ? ' — ' + x.p : ''}`).join('\n');
+  L.tg = await tg(env, `🛎 Нова заявка з сайту · ${kyiv}\n${name}\n📞 ${phone}${L.via ? ' (' + L.via + ')' : ''}\n${lines || 'без моделей'}${L.tot ? '\nРазом: ' + L.tot : ''}${L.dm ? '\nДоставка: ' + L.dm : ''}${L.msg ? '\n💬 ' + L.msg : ''}\n#${id}`);
+  return json(o, { ok: 1, id });
+}
+async function leads(body, req, env, o) {
+  const code = String(body.code || '').trim().toUpperCase().slice(0, 40);
+  const role = code ? await env.VIZ.get('c:' + await sha(code), 'json') : null;
+  if (!role) return json(o, { error: 'code' }, 403);
+  if (role.role === 'agent') return json(o, { role: role.role, leads: null });   // агент у Китаї не бачить контактів клієнтів
+  if (body.done && /^[\w-]{6,30}$/.test(body.done)) {
+    const L = await env.VIZ.get('lead:' + body.done, 'json');
+    if (L) { L.st = body.st === 'new' ? '' : 'done'; L.by = role.n || role.role; await env.VIZ.put('lead:' + body.done, JSON.stringify(L)); }
+  }
+  const ks = (await env.VIZ.list({ prefix: 'lead:', limit: 1000 })).keys.map((k) => k.name).sort().reverse().slice(0, 60);
+  const out = (await Promise.all(ks.map((k) => env.VIZ.get(k, 'json')))).filter(Boolean);
+  return json(o, { role: role.role, leads: out });
+}
+
 export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
@@ -108,6 +152,8 @@ export default {
     const path = new URL(req.url).pathname;
     if (path === '/locate') { try { return await locate(body, req, env, o); } catch (e) { return json(o, { error: 'locate', detail: String(e && e.message || e).slice(0, 300) }, 500); } }
     if (path === '/mgr') return mgr(body, req, env, o);
+    if (path === '/lead') return lead(body, req, env, o);
+    if (path === '/leads') return leads(body, req, env, o);
     const items = (Array.isArray(body.items) ? body.items : [])
       .filter((x) => x && ART.test(String(x.a || '')))
       .slice(0, MAX_ITEMS)

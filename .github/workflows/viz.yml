@@ -41,8 +41,22 @@ jobs:
           [ -n "$OPENROUTER_API_KEY$GEMINI_API_KEY" ] || { echo "Немає ні OPENROUTER_API_KEY, ні GEMINI_API_KEY"; exit 1; }
           if [ -n "$OPENROUTER_API_KEY" ]; then printf '%s' "$OPENROUTER_API_KEY" | npx -y wrangler@4 secret put OPENROUTER_API_KEY; fi
           if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx -y wrangler@4 secret put GEMINI_API_KEY; fi
+      - name: Сповіщення про заявки в Telegram (необов'язково)
+        working-directory: viz
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+        run: |
+          if [ -n "$TG_TOKEN" ]; then printf '%s' "$TG_TOKEN" | npx -y wrangler@4 secret put TG_TOKEN; fi
+          if [ -n "$TG_CHAT" ]; then printf '%s' "$TG_CHAT" | npx -y wrangler@4 secret put TG_CHAT; fi
+          if [ -n "$TG_TOKEN" ] && [ -z "$TG_CHAT" ]; then
+            echo "TG_CHAT не задано. Чати, що писали боту:"; curl -s "https://api.telegram.org/bot$TG_TOKEN/getUpdates" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);const s=new Set();(j.result||[]).forEach(u=>{const c=(u.message||u.my_chat_member||{}).chat;if(c)s.add(c.id+' '+(c.username||c.title||c.first_name||''))});console.log([...s].join('\n')||'нікого — напишіть боту /start')})"
+          fi
       - name: Адреса Worker
         run: |
           mkdir -p ops && grep -o 'https://accenter-viz[^ ]*workers.dev' /tmp/dep.txt | head -1 > ops/viz_url.txt; cat ops/viz_url.txt
           git config user.name github-actions; git config user.email actions@github.com
           git add ops/viz_url.txt; git commit -m "viz: адреса Worker" || true; git push || true
+      - name: Перевірка заявок
+        run: |
+          U=$(cat ops/viz_url.txt); curl -s -X POST "$U/lead" -H 'Origin: https://accenter.agency' -H 'Content-Type: application/json' -d '{"name":"","phone":"1"}'; echo
