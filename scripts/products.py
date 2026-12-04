@@ -72,6 +72,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 6px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
 .cta a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:99px;font-weight:600;font-size:15px;text-decoration:none}
 .cta .p{background:var(--gold);color:#1d1a16}.cta .o{border:1px solid var(--gold);color:#94723e}
+.cta button.o{background:none;min-height:46px;padding:0 20px;border-radius:99px;font:600 15px Inter,sans-serif;cursor:pointer}.vbn{font-size:13px;color:#6f685e;margin:4px 0 10px}
 .cta button.o{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;font:600 15px Inter,sans-serif;background:transparent;cursor:pointer}.cta .mfav.on{background:#f1e8d8}
 .mfn{margin:4px 0 0;font-size:14px}.mfn a{color:#94723e;font-weight:600}
 .trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none;font-size:13.5px;color:#4a453e}
@@ -205,7 +206,7 @@ def page(d, rel):
     rows = ''.join(rows)
     if nop:
         rows = ''.join(f'<tr><td>{esc(lab)}</td><td colspan="3" style="text-align:right">за запитом</td></tr>' for lab, _, _ in d['p'])
-    wa = 'https://t.me/+380735058504'   # WhatsApp прибрано (02.12): номер не зареєстрований у WhatsApp
+    wa = 'https://t.me/accentrua'   # WhatsApp прибрано (02.12): номер не зареєстрований у WhatsApp
     slug = SLUG.get(cat)
     crumbs = (f'<a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / '
               + (f'<a href="/catalog/{slug}/">{esc(cat)}</a> / ' if slug else f'{esc(cat)} / ') + esc(a))
@@ -248,10 +249,10 @@ def page(d, rel):
    {f'<p class="ds">{esc(d["d"])}</p>' if d.get('d') else ''}
    {f'<p style="margin:0 0 16px;line-height:1.6;color:#4a453e">{esc(d["x"])}</p>' if d.get('x') else ''}
    <table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else ('<th>Залізницею<br><small>30–40 днів</small></th><th>Морем<br><small>2–3 місяці</small></th>' if sea else '<th>Ціна з доставкою в Україну</th>')}</tr></thead><tbody>{rows}</tbody></table>
-   {'<p class="sn">Вартість і термін виготовлення назве менеджер — напишіть нам, розрахуємо з доставкою.</p>' if nop else '<p class="sn">Ціни в доларах США під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–3 місяці (дешевше, якщо не поспішаєте). Доставку по Україні сплачуєте за тарифом перевізника (Нова пошта або інший). Курс фіксуємо перед оплатою.</p>'}
+   {'<p class="sn">Вартість і термін виготовлення назве менеджер — напишіть нам, розрахуємо з доставкою.</p>' if nop else '<p class="sn">Ціни в доларах США під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–3 місяці (дешевше, якщо не поспішаєте). Доставку по Україні сплачуєте за тарифом перевізника (Нова пошта або інший). </p>'}
    {kv}
-   <div class="cta"><a class="p" href="{wa}" target="_blank" rel="noopener">Запитати про модель</a><a class="o" href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a class="o" href="/catalog/?m={a}">У каталозі · ₴ / €</a><button class="o mfav" data-a="{a}" type="button">+ У кошик</button></div><p class="mfn" hidden><a href="/catalog/?fav">Відкрити кошик →</a></p>{FJS}
-   <ul class="trust"><li>Виготовлення під замовлення: розмір, колір, оздоблення</li><li>Фото й відео саме вашого товару зі складу в Гуанчжоу перед відправкою</li><li>Передоплата {d.get('adv', 50)}%, решта — на етапі доставки</li><li>Оплата в $, ₴, криптовалюті, на рахунок ФОП / ТОВ або готівкою в офісі у Львові</li><li><a href="/perevirka/" style="color:#94723e;font-weight:600">Фабрика перевірена за державними реєстрами Китаю →</a></li></ul><div id="mgr" data-a="{a}" hidden></div><script>try{{if(localStorage.getItem('accMgr')){{document.getElementById('mgr').hidden=false;var _m=document.createElement('script');_m.src='/assets/mgr.js?v=5';document.head.appendChild(_m)}}}}catch(e){{}}</script>
+   <div class="cta"><a class="p" href="https://t.me/accentrua" target="_blank" rel="noopener">Запитати в Telegram</a><a class="o" href="viber://chat?number=%2B380735058504">Viber</a><a class="o" href="tel:+380735058504">Подзвонити</a><button class="o mfav" data-a="{a}" type="button">+ У кошик</button><button class="o msh" type="button" onclick="(function(){{var u=location.href.split('#')[0],t=document.title;if(navigator.share){{navigator.share({{title:t,url:u}}).catch(function(){{}})}}else{{navigator.clipboard&&navigator.clipboard.writeText(u);alert('Посилання скопійовано')}}}})()">Поділитися</button></div><p class="vbn">Пишіть з артикулом <b>{a}</b>. Якщо Viber не відкривається з Instagram — відкрийте сторінку в браузері (⋯ → «Відкрити в браузері»).</p><p class="mfn" hidden><a href="/catalog/?fav">Відкрити кошик →</a></p>{FJS}
+   <ul class="trust"><li>Виготовлення під замовлення: розмір, колір, оздоблення</li><li>Фото й відео саме вашого товару зі складу в Гуанчжоу перед відправкою</li><li>Передоплата {d.get('adv', 50)}%, решта — на етапі доставки</li><li>Оплата в гривнях: на рахунок ФОП / ТОВ або в офісі у Львові</li><li><a href="/perevirka/" style="color:#94723e;font-weight:600">Фабрика перевірена за державними реєстрами Китаю →</a></li></ul><div id="mgr" data-a="{a}" hidden></div><script>try{{if(localStorage.getItem('accMgr')){{document.getElementById('mgr').hidden=false;var _m=document.createElement('script');_m.src='/assets/mgr.js?v=5';document.head.appendChild(_m)}}}}catch(e){{}}</script>
   </div>
  </div>
  {fab_block(d)}
@@ -262,7 +263,7 @@ def page(d, rel):
  {f'<section class="more"><h2>Схожі моделі</h2><div class="grid">{relh}</div></section>' if rel else ''}
 </main>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
-<span><a href="https://t.me/+380735058504">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
+<span><a href="https://t.me/accentrua">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
 </body>
 </html>
 '''

@@ -30,8 +30,8 @@ LAYOUT: шапка-смуга з умовами й контактами, лип�
 :root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#14120f);--card:light-dark(#fff,#1f1c18);--ink:light-dark(#1b1a18,#efe9df);--mute:light-dark(#6f685e,#a69e92);--line:light-dark(#e8e2d8,#34302a);--band:#1d1a16;--gold:#C9A063;--gold2:light-dark(#94723e,#C9A063);--cream:#EEE8DC}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:70px}
-@media(max-width:600px){html{scroll-padding-top:150px}h1.tag{font-size:27px}}
+html{scroll-padding-top:130px}
+@media(max-width:600px){html{scroll-padding-top:210px}h1.tag{font-size:27px}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .top{background:var(--band);color:var(--cream)}
@@ -171,28 +171,23 @@ body.favv .hlp,body.favv .up{display:none!important}
 @media(max-width:480px){.hlpb span{display:none}.hlpb{width:48px;padding:0;justify-content:center}}
 .tx{clear:both;margin:10px 0 4px;font-size:13.5px;line-height:1.5;color:#5c564d}
 .rq{margin-top:6px;font:600 15px Inter,sans-serif;color:var(--gold2)}
+.ci{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 14px}.top .ct1{font:500 clamp(26px,4vw,36px)/1.1 Lora,serif;color:#EEE8DC;margin:0 0 6px}
+.top .cond{color:#d9cfbf;font-size:14px;margin:0 0 4px;max-width:80ch}.top .sub{margin:0}
+:root{color-scheme:light}
+.bar{top:58px}
+.fp{max-height:calc(100dvh - 190px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.act{flex-wrap:wrap}.pgl{display:inline-flex;align-items:center;min-height:40px;padding:0 4px;color:var(--gold2);font:600 14px Inter,sans-serif;text-decoration:none;margin-right:auto}
 </style>
+<link rel="stylesheet" href="/assets/shell.css?v=2">
 </head>
 <body>
-<header class="top" id="top">
- <div class="hero">
-  <a href="/" aria-label="На головну"><img src="/assets/logo.jpg" alt="Accenter — авторські меблі"></a>
-  <div class="txt">
-   <h1 class="tag">меблі, що стають акцентом</h1>
-   <p class="lead">Доставка ексклюзивних меблів в Україну та Європу з кращих фабрик Китаю, а також виготовлення під ваш запит.</p>
-   <p class="sub" id="cnt">Авторські меблі під замовлення</p>
-   <p class="cond">Виготовлення під замовлення, передоплата від 50%. Ціни під ключ: доставка з Китаю до Львова, розмитнення й усі інші витрати вже включені; доставку по Україні сплачуєте за тарифом перевізника (Нова пошта або інший). Ціни в доларах США. Оплата в доларах, гривнях або криптовалюті, безготівково — на рахунок ФОП або ТОВ, або готівкою в офісі у Львові. Курс фіксуємо перед оплатою.</p>
-   <p class="ask">За додатковими питаннями по моделях або за додатковими фото пишіть в особисті повідомлення.</p>
-   <div class="ct">
-    <a href="tel:+380735058504"><i style="background:#C9A063"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></i><b>073 505 85 04</b></a>
-    
-    <a href="viber://chat?number=%2B380735058504"><i style="background:#7360F2"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></i>Viber</a>
-    <a href="https://t.me/+380735058504"><i style="background:#2AABEE"><svg viewBox="0 0 24 24"><path d="M2.5 11.3 20.6 4.3c.8-.3 1.6.4 1.3 1.3l-3 14.2c-.2.9-1.2 1.3-2 .7l-4.6-3.4-2.3 2.2c-.3.3-.8.1-.8-.3l.2-3.6 8.2-7.4-10.1 6.3-4.3-1.4c-.9-.3-.9-1.5-.7-1.6z"/></svg></i>Telegram</a>
-   </div>
-   <a class="chan" href="/">← На головну</a><br><a class="chan" href="https://t.me/accentr_home">Наш канал: t.me/accentr_home</a>
-  </div>
- </div>
-</header>
+<!--SH--><header class="axh" id="axh"><div class="axw"><button class="axb" type="button" aria-label="Меню" aria-controls="axd" aria-expanded="false" onclick="axO(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="axl" href="/" aria-label="Accenter — на головну"><img src="/assets/logo.jpg" alt=""><span>ACCENTER</span></a><div class="axc" role="navigation" aria-label="Контакти"><a class="tel" href="tel:+380735058504" aria-label="Подзвонити"><i><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></i><b>073 505 85 04</b></a><a href="https://t.me/accentrua" style="background:#2AABEE" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M2.5 11.3 20.6 4.3c.8-.3 1.6.4 1.3 1.3l-3 14.2c-.2.9-1.2 1.3-2 .7l-4.6-3.4-2.3 2.2c-.3.3-.8.1-.8-.3l.2-3.6 8.2-7.4-10.1 6.3-4.3-1.4c-.9-.3-.9-1.5-.7-1.6z"/></svg></a><a href="viber://chat?number=%2B380735058504" style="background:#7360F2" aria-label="Viber"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></a></div></div></header><div class="axd" id="axd" role="dialog" aria-label="Меню"><div class="bg" onclick="axO(0)"></div><div class="axp"><div class="hd"><b>ACCENTER</b><button class="x" type="button" aria-label="Закрити" onclick="axO(0)">×</button></div><a href="/">Головна</a><a class="gold" href="/catalog/">Увесь каталог</a><details><summary>Корпусні меблі</summary><a href="/catalog/bufety/">Буфети</a><a href="/catalog/komody/">Комоди</a><a href="/catalog/konsoli/">Консолі</a><a href="/catalog/tv-tumby/">ТВ-тумби</a><a href="/catalog/shafy-vitryny/">Шафи й вітрини</a><a href="/catalog/tualetni-stolyky/">Туалетні столики</a></details><details><summary>Столи</summary><a href="/catalog/zhurnalni-stoly/">Журнальні столи</a><a href="/catalog/prystavni-stolyky/">Приставні столики</a><a href="/catalog/obidni-stoly/">Обідні столи</a></details><details><summary>М’які меблі</summary><a href="/catalog/miaki-mebli/dyvany/">Дивани</a><a href="/catalog/miaki-mebli/lizhka/">Ліжка</a><a href="/catalog/krisla/">Крісла</a></details><details><summary>Світло</summary><a href="/catalog/svitylnyky/">Світильники</a></details><details><summary>Декор і мистецтво</summary><a href="/catalog/kartyny/">Картини</a><a href="/catalog/dekor/">Декор і арт-об’єкти</a></details><details><summary>Ванна й тераса</summary><a href="/catalog/santekhnika/">Ванни й умивальники</a><a href="/catalog/terasa/">Меблі для тераси</a></details><a href="/catalog/?studio">✨ Інтер’єр зі ШІ</a><a href="/catalog/?fav">♡ Обране й кошик</a><div class="sep"></div><a href="/pro-nas/">Про нас і як ми працюємо</a><a href="/perevirka/">Перевірка фабрик</a><a href="/dostavka/">Доставка й оплата</a><a href="/faq/">Питання й відповіді</a><a href="/designers/">Дизайнерам і агенціям</a><a href="https://t.me/accentr_home">Telegram-канал з новинками</a><div class="sep"></div><div class="ct"><a href="tel:+380735058504">📞 073 505 85 04</a><a href="https://t.me/accentrua">Telegram · @accentrua</a><a href="viber://chat?number=%2B380735058504">Viber · 073 505 85 04</a></div><p class="axn">Якщо Viber не відкривається з Instagram, відкрийте сайт у браузері (⋯ → «Відкрити в браузері») або напишіть у Telegram.</p></div></div><script>function axO(o){var d=document.getElementById("axd");d.classList.toggle("on",!!o);document.querySelector(".axb").setAttribute("aria-expanded",o?"true":"false");document.documentElement.style.overflow=o?"hidden":""}document.addEventListener("keydown",function(e){if(e.key==="Escape")axO(0)})</script><!--/SH-->
+
+<header class="top" id="top"><div class="ci">
+ <h1 class="ct1">Каталог</h1>
+ <p class="cond">Ціни під ключ у Львові: доставка з Китаю, розмитнення й інші витрати вже включені. Доставку по Україні сплачуєте за тарифом перевізника. Виготовлення під замовлення, передоплата від 50%.</p>
+ <p class="sub" id="cnt"></p>
+</div></header>
 <div class="bar"><div class="barin">
   <nav class="tabs" id="tabs" aria-label="Категорії"></nav>
   <div class="tools">
@@ -259,7 +254,7 @@ function card(d){
   return `<article class="c" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" loading="lazy" decoding="async" alt="${esc(d.n)}" width="132" height="132">
   <div class="art">${esc(d.a)}${isNew(d)?'<span class="nwb">Нова колекція</span>':''}${d.nw?'<span class="nwb">Новинка</span>':''}${d.rp?'<a class="nwb rpb" href="/catalog/m/'+esc(d.a)+'/#real">📷 Реальні фото</a>':''}</div><a class="nm" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.d?`<div class="ds">${esc(d.d)}</div>`:''}${d.x?`<p class="tx">${esc(d.x)}</p>`:''}
   <div class="pr">${rows}</div>${noP(d)?'':'<div class="dv"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>Ціна з доставкою залізницею, 30–40 днів</div>'}${seaLine(d)}${moreP}${(FABN[fab(d)]||0)>1&&!(VIEW&&VIEW.kind==='fab')?'<a class="fabl" href="?f='+fab(d)+'">Усі моделі цієї фабрики ('+FABN[fab(d)]+') →</a>':''}${noP(d)?'<div class="rq">Ціна за запитом</div>':''}${!noP(d)&&d.p.some(r=>r[1]!==r[2])?'<div class="pn">«від» — ціна залежить від кольору й оздоблення</div>':''}
-  ${det}<div class="act"><button class="askb">Запитати про модель</button><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з кошика':'Додати в кошик'}">${f?'✓ У кошику':'+ У кошик'}</button></div></article>`;
+  ${det}<div class="act"><a class="pgl" href="/catalog/m/${esc(d.a)}/">Сторінка моделі →</a><button class="askb">Запитати про модель</button><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з кошика':'Додати в кошик'}">${f?'✓ У кошику':'+ У кошик'}</button></div></article>`;
 }
 const seaLine=d=>{if(!d.ps||noP(d))return '';const v=d.ps.filter(Boolean).map(s=>s[0]);if(!v.length)return '';const m=Math.min(...v);return `<div class="sea"><b>Морем від ${one(m)}</b> · 2–3 місяці, дешевше</div>`};
 const minp=d=>noP(d)?Infinity:Math.min(...d.p.filter(r=>r[1]!=null).map(r=>r[1]));
@@ -427,7 +422,7 @@ main.addEventListener('click',e=>{
   const fv=e.target.closest('.fav');
   if(fv){FAV.has(d.a)?FAV.delete(d.a):FAV.add(d.a);const on=FAV.has(d.a);fv.classList.toggle('on',on);fv.setAttribute('aria-pressed',on);fv.setAttribute('aria-label',on?'Прибрати з кошика':'Додати в кошик');fv.textContent=on?'✓ У кошику':'+ У кошик';saveFav();if(on)toast(FAV.size);if(VIEW&&VIEW.kind==='fav'&&!on){VIEW.set=new Set(FAV);render()}return}
   if(e.target.closest('.askb')){const link=SITE+'?m='+encodeURIComponent(d.a);const txt=`Добрий день! Цікавить модель ${d.a} — ${d.n}. ${link}`;
-    openSheet('Запитати про модель',`${d.a} · ${d.n}`,[['Telegram','#2AABEE','https://t.me/+'+PHONE],['Viber','#7360F2','viber://chat?number=%2B'+PHONE]],txt,'Текст запиту скопійовано — вставте його в чат. Телефон: 073 505 85 04');return}
+    openSheet('Запитати про модель',`${d.a} · ${d.n}`,[['Telegram · @accentrua','#2AABEE','https://t.me/accentrua'],['Viber','#7360F2','viber://chat?number=%2B'+PHONE],['Подзвонити · 073 505 85 04','#C9A063','tel:+'+PHONE]],txt,'Текст запиту скопійовано — вставте його в чат. Якщо Viber не відкривається з Instagram, відкрийте сайт у браузері (⋯ → «Відкрити в браузері»)');return}
   const im=e.target.closest('.c img');
   if(im){const l=$('lbx');if(d.g){l.innerHTML='<div class="lg">'+Array.from({length:d.g},(_,i)=>'<img src="img/g/'+encodeURIComponent(d.a)+'/'+(i+1)+'.jpg?v='+(d.iv||'')+'" alt="" loading="lazy">').join('')+'</div><span class="lgn">Гортайте →</span>'}else{l.innerHTML='<img alt="" src="'+im.src+'">'}l.classList.add('show')}
 });
@@ -495,7 +490,7 @@ function observe(){
   document.querySelectorAll('main section').forEach(s=>io.observe(s));
 }
 tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)go(t)});
-function go(t){const bh=document.querySelector('.bar').offsetHeight+8;const f=()=>scrollTo({top:t.getBoundingClientRect().top+scrollY-bh,behavior:'instant'});f();setTimeout(f,250)}
+function go(t){const bh=document.querySelector('.bar').offsetHeight+66;const f=()=>scrollTo({top:t.getBoundingClientRect().top+scrollY-bh,behavior:'instant'});f();setTimeout(f,250)}
 let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,200)});
 const up=$('up');
 addEventListener('scroll',()=>up.classList.toggle('show',scrollY>600),{passive:true});
@@ -512,6 +507,7 @@ Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()
   if(sp.has('nw')){const L=DATA.reduce((m,x)=>x.nw&&x.nw>m?x.nw:m,'');VIEW={kind:'nw',set:new Set(DATA.filter(x=>x.nw&&x.nw===L).map(x=>x.a))}}
   if(sp.get('f'))VIEW={kind:'fab',set:new Set(DATA.filter(x=>fab(x)===sp.get('f')).map(x=>x.a))};
   if(sp.has('new'))VIEW={kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))};
+  if(sp.has('fav'))VIEW={kind:'fav',set:new Set(FAV)};
   if(sp.has('studio')){STUDIO=true;if(sp.get('studio')==='demo'){DEMO.forEach(a=>DATA.some(d=>d.a===a)&&FAV.add(a));VIEW={kind:'fav',set:new Set(FAV)}}}
   if(sp.has('fav'))VIEW={kind:'fav',set:new Set(FAV)};
   if(sp.get('sel'))VIEW={kind:'sel',set:new Set(sp.get('sel').split(',').filter(Boolean))};
@@ -523,7 +519,7 @@ Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()
 }
 </script>
 <div class="hlp" id="hlp"><div class="hlpm" id="hlpm" hidden><b>Допоможемо з вибором</b><span>Відповідає менеджер Сергій</span>
-<a href="https://t.me/+380735058504" target="_blank" rel="noopener">Telegram</a><a href="viber://chat?number=%2B380735058504">Viber</a><a href="tel:+380735058504">Подзвонити · 073 505 85 04</a></div>
+<a href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram</a><a href="viber://chat?number=%2B380735058504">Viber</a><a href="tel:+380735058504">Подзвонити · 073 505 85 04</a></div>
 <button class="hlpb" id="hlpb" aria-expanded="false" aria-controls="hlpm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l.9-4.6A8 8 0 1 1 21 12z"/></svg><span>Допоможемо з вибором</span></button></div>
 <script>(()=>{const b=document.getElementById('hlpb'),m=document.getElementById('hlpm');b.onclick=()=>{m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden)};document.addEventListener('click',e=>{if(!e.target.closest('#hlp'))m.hidden=true})})()</script>
 <script src="/assets/chat.js?v=2" async></script><style>.hlp{display:none!important}</style>
