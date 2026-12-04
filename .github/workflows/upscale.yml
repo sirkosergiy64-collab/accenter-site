@@ -11,7 +11,7 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install spandrel pillow numpy
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install spandrel pillow numpy
       - name: Моделі
         run: |
           mkdir -p /tmp/sr && cd /tmp/sr
