@@ -121,6 +121,7 @@ async function lead(body, req, env, o) {
   const L = { id, t: ts.toISOString(), name, phone, via: clean(body.via, 20), msg: clean(body.msg, 600), items,
     tot: clean(body.tot, 40), dm: clean(body.dm, 20), page: clean(body.page, 200), cc: (req.cf && req.cf.country) || '' };
   await env.VIZ.put('lead:' + id, JSON.stringify(L));
+  await kvPut(env, 'leadnew', String(+(await env.VIZ.get('leadnew') || 0) + 1));
   await kvPut(env, rk, String(n + 1), { expirationTtl: 7200 });
   const kyiv = ts.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const lines = items.map((x, i) => `${i + 1}. ${x.a} — ${x.n}${x.l ? ', ' + x.l : ''}${x.q > 1 ? ' ×' + x.q : ''}${x.p ? ' — ' + x.p : ''}`).join('\n');
@@ -132,12 +133,17 @@ async function leads(body, req, env, o) {
   const role = code ? await env.VIZ.get('c:' + await sha(code), 'json') : null;
   if (!role) return json(o, { error: 'code' }, 403);
   if (role.role === 'agent') return json(o, { role: role.role, leads: null });   // агент у Китаї не бачить контактів клієнтів
+  if (body.count) return json(o, { n: +(await env.VIZ.get('leadnew') || 0) });
   if (body.done && /^[\w-]{6,30}$/.test(body.done)) {
     const L = await env.VIZ.get('lead:' + body.done, 'json');
-    if (L) { L.st = body.st === 'new' ? '' : 'done'; L.by = role.n || role.role; await env.VIZ.put('lead:' + body.done, JSON.stringify(L)); }
+    if (L) {
+      const was = L.st || ''; L.st = body.st === 'new' ? '' : 'done'; L.by = role.n || role.role; await env.VIZ.put('lead:' + body.done, JSON.stringify(L));
+      if (was !== L.st) await kvPut(env, 'leadnew', String(Math.max(0, +(await env.VIZ.get('leadnew') || 0) + (L.st ? -1 : 1))));
+    }
   }
   const ks = (await env.VIZ.list({ prefix: 'lead:', limit: 1000 })).keys.map((k) => k.name).sort().reverse().slice(0, 60);
   const out = (await Promise.all(ks.map((k) => env.VIZ.get(k, 'json')))).filter(Boolean);
+  const nn = out.filter((x) => !x.st).length; if (nn !== +(await env.VIZ.get('leadnew') || 0)) await kvPut(env, 'leadnew', String(nn));
   return json(o, { role: role.role, leads: out });
 }
 

@@ -16,7 +16,7 @@ button,a.b{display:block;width:100%;margin-top:12px;background:#1b1a18;color:#ff
 <div id="in"><p>Введіть код доступу. Після входу в кожній картці товару з'явиться панель із собівартістю й розрахунком.</p>
 <input id="k" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="go">Увійти</button><div class="e" id="e"></div></div>
 <div id="out" hidden><p class="ok" id="who"></p><p>Відкривайте будь-яку модель у каталозі — панель буде під ціною.</p><a class="b" href="/catalog/">До каталогу</a><button id="lo" style="background:#fff;color:#1b1a18;border:1px solid #d9cfbf">Вийти на цьому пристрої</button>
-<h2 class="lh">Заявки з сайту <button id="lr" type="button">оновити</button></h2><div id="ld"><p class="mu">Завантажую…</p></div></div>
+<h2 class="lh" id="lh">Заявки з сайту <button id="lr" type="button">оновити</button></h2><div id="ld"><p class="mu">Завантажую…</p></div></div>
 </div>
 <script>
 var R={owner:'власник',mgr:'менеджер (Україна)',agent:'агент (Китай)'};
@@ -34,7 +34,7 @@ function loadLeads(extra){var S0=null;try{S0=JSON.parse(localStorage.getItem('ac
 fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(u){return fetch(u.trim()+'/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code:S0.code},extra||{}))})})
 .then(function(r){return r.json()}).then(function(j){if(!j.leads){box.innerHTML='<p class="mu">Немає доступу до заявок.</p>';return}
  if(!j.leads.length){box.innerHTML='<p class="mu">Заявок поки немає.</p>';return}
- box.innerHTML=j.leads.map(function(L){var d=new Date(L.t),ph=L.phone.replace(/[^\d+]/g,''),tel=ph.charAt(0)==='+'?ph:(ph.length===10&&ph.charAt(0)==='0'?'+38'+ph:'+'+ph);
+ try{sessionStorage.removeItem('accLeadN')}catch(e){}box.innerHTML=j.leads.map(function(L){var d=new Date(L.t),ph=L.phone.replace(/[^\d+]/g,''),tel=ph.charAt(0)==='+'?ph:(ph.length===10&&ph.charAt(0)==='0'?'+38'+ph:'+'+ph);
   return '<div class="ld'+(L.st?'':' nw')+'"><b>'+esc(L.name)+'</b> · <a href="tel:'+esc(tel)+'">'+esc(L.phone)+'</a>'+(L.via?' · '+esc(L.via):'')+'<div class="m">'+d.toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · №'+esc(L.id)+(L.st?' · опрацьовано'+(L.by?' ('+esc(L.by)+')':''):' · <b style="color:#b3261e">нова</b>')+'</div>'
   +(L.items&&L.items.length?'<ol>'+L.items.map(function(x){return '<li><a href="/catalog/m/'+esc(x.a)+'/">'+esc(x.a)+'</a> — '+esc(x.n)+(x.l?', '+esc(x.l):'')+(x.q>1?' ×'+x.q:'')+(x.p?' — '+esc(x.p):'')+'</li>'}).join('')+'</ol>':'')
   +(L.tot?'<div>Разом: <b>'+esc(L.tot)+'</b>'+(L.dm?' · '+esc(L.dm):'')+'</div>':'')+(L.msg?'<div>💬 '+esc(L.msg)+'</div>':'')
