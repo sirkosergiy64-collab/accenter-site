@@ -21,7 +21,7 @@ GROUPS = [
 def menu():
     g = ''.join(f'<details><summary>{t}</summary>' + ''.join(f'<a href="/catalog/{s}/">{n}</a>' for n, s in L) + '</details>' for t, L in GROUPS)
     return ('<a href="/">Головна</a><a class="gold" href="/catalog/">Увесь каталог</a>' + g +
-            '<a href="/catalog/?studio">✨ Інтер’єр зі ШІ</a><a href="/catalog/?fav">♡ Обране й кошик</a><div class="sep"></div>'
+            '<a href="/catalog/?studio">✨ Інтер’єр зі ШІ</a><a href="/catalog/?fav">🛍 Кошик</a><div class="sep"></div>'
             '<a href="/pro-nas/">Про нас і як ми працюємо</a><a href="/perevirka/">Перевірка фабрик</a><a href="/dostavka/">Доставка й оплата</a>'
             '<a href="/faq/">Питання й відповіді</a><a href="/designers/">Дизайнерам і агенціям</a><a href="https://t.me/accentr_home">Telegram-канал з новинками</a>'
             '<div class="sep"></div><div class="ct">'
@@ -31,15 +31,18 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           '<button class="axb" type="button" aria-label="Меню" aria-controls="axd" aria-expanded="false" onclick="axO(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
           '<a class="axl" href="/" aria-label="Accenter — на головну"><img src="/assets/logo.jpg" alt=""><span>ACCENTER</span></a>'
           f'<div class="axc" role="navigation" aria-label="Контакти"><a class="tel" href="tel:{PH}" aria-label="Подзвонити"><i>{I_PH}</i><b>073 505 85 04</b></a>'
-          f'<a href="{TG}" style="background:#2AABEE" aria-label="Telegram">{I_TG}</a><a href="{VB}" style="background:#7360F2" aria-label="Viber">{I_VB}</a></div>'
+          f'<a href="{TG}" style="background:#2AABEE" aria-label="Telegram">{I_TG}</a><a href="{VB}" style="background:#7360F2" aria-label="Viber">{I_VB}</a>'
+          '<a class="axk" href="/catalog/?fav" aria-label="Кошик"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg><span id="axkn" hidden>0</span></a></div>'
           '</div></header>'
           '<div class="axd" id="axd" role="dialog" aria-label="Меню"><div class="bg" onclick="axO(0)"></div><div class="axp">'
           '<div class="hd"><b>ACCENTER</b><button class="x" type="button" aria-label="Закрити" onclick="axO(0)">×</button></div>'
           + menu() +
           '</div></div><script>function axO(o){var d=document.getElementById("axd");d.classList.toggle("on",!!o);'
           'document.querySelector(".axb").setAttribute("aria-expanded",o?"true":"false");document.documentElement.style.overflow=o?"hidden":""}'
-          'document.addEventListener("keydown",function(e){if(e.key==="Escape")axO(0)})</script><!--/SH-->')
-CSS = '<link rel="stylesheet" href="/assets/shell.css?v=2">'
+          'document.addEventListener("keydown",function(e){if(e.key==="Escape")axO(0)});'
+          'function axK(){var n=0;try{n=(JSON.parse(localStorage.getItem("accFav")||"[]")||[]).length}catch(_){}var b=document.getElementById("axkn");if(b){b.textContent=n;b.hidden=!n}}'
+          'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><!--/SH-->')
+CSS = '<link rel="stylesheet" href="/assets/shell.css?v=3">'
 SKIP = ('ops/', 'p/', 'panel/', 'i/', 'social/', 'viz/', 'node_modules/', 'assets/')
 OLDNAV = re.compile(r'<nav><div class="wrap">\s*<a class="brand".*?</div></nav>\n?', re.S)
 n = 0
@@ -48,7 +51,7 @@ for f in glob.glob('**/*.html', recursive=True):
     s0 = s = open(f, encoding='utf-8').read()
     if '<body' not in s: continue
     s = re.sub(r'\n?<!--SH-->.*?<!--/SH-->', '', s, flags=re.S)
-    s = s.replace('<link rel="stylesheet" href="/assets/shell.css?v=1">\n', '')
+    s = re.sub(r'<link rel="stylesheet" href="/assets/shell.css\?v=[12]">\n', '', s)
     s = OLDNAV.sub('', s, count=1)
     s = re.sub(r'<a class="chan" href="/">← На головну</a><br>', '', s)
     s = re.sub(r'<a[^>]*href="/"[^>]*>←\s*На головну</a>', '', s)
