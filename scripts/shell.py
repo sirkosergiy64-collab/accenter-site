@@ -22,7 +22,7 @@ def menu():
     g = ''.join(f'<details><summary>{t}</summary>' + ''.join(f'<a href="/catalog/{s}/">{n}</a>' for n, s in L) + '</details>' for t, L in GROUPS)
     return ('<a href="/">Головна</a><a class="gold" href="/catalog/">Увесь каталог</a>' + g +
             '<a href="/catalog/?studio">✨ Інтер’єр зі ШІ</a><a href="/catalog/?fav">🛍 Кошик</a><div class="sep"></div>'
-            '<a href="/pro-nas/">Про нас і як ми працюємо</a><a href="/perevirka/">Перевірка фабрик</a><a href="/dostavka/">Доставка й оплата</a>'
+            '<a href="/pro-nas/">Про нас і як ми працюємо</a><a href="/fabryky/">Чому напряму з фабрик</a><a href="/perevirka/">Перевірка фабрик</a><a href="/dostavka/">Доставка й оплата</a>'
             '<a href="/faq/">Питання й відповіді</a><a href="/designers/">Дизайнерам і агенціям</a><a href="https://t.me/accentr_home">Telegram-канал з новинками</a>'
             '<div class="sep"></div><div class="ct">'
             f'<a href="tel:{PH}">📞 073 505 85 04</a><a href="{TG}">Telegram · @accentrua</a><a href="{VB}">Viber · 073 505 85 04</a></div>'
