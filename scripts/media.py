@@ -34,7 +34,10 @@ def text(d):
     cnt = [f'{k.lower()} — {sp[k]}' for k in ('Шухляд', 'Дверцят') if sp.get(k)]
     if cnt: parts.append(cnt[0][0].upper() + ', '.join(cnt)[1:] + '.')
     sizes = [r[0] for r in d.get('p', []) if r and r[0] and 'уточн' not in r[0].lower()]
-    if len(sizes) > 1: parts.append(f"Є в {len(sizes)} розмірах: {', '.join(sizes[:8])}.")
+    if len(sizes) > 1:
+        import re as _re
+        if all(_re.search(r'\d', z) for z in sizes): parts.append(f"Є в {len(sizes)} розмірах: {', '.join(sizes[:8])}.")
+        else: parts.append(f"Варіанти на вибір ({len(sizes)}): {', '.join(sizes[:8])}. Ціни — у таблиці.")
     elif sizes: parts.append(f"Розмір: {sizes[0]}.")
     if len(d.get('o', [])) > 1: parts.append(f"Варіантів кольору й оздоблення: {len(d['o'])}.")
     if sp.get('Вага брутто'): parts.append(f"Вага в упаковці {sp['Вага брутто']}" + (f", упаковка {sp['Упаковка']}." if sp.get('Упаковка') else '.'))
