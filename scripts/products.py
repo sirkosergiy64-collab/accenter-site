@@ -265,6 +265,7 @@ def page(d, rel):
  {LBJS}
  {decor_block(d)}
  {f'<section class="more"><h2>Схожі моделі</h2><div class="grid">{relh}</div></section>' if rel else ''}
+ <div id="mfeed" data-c="{esc(cat)}" data-a="{esc(a)}"></div><script src="/assets/more.js?v=1" defer></script>
 </main>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
 <span><a href="https://t.me/accentrua">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
