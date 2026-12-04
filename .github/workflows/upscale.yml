@@ -1,0 +1,26 @@
+name: "Покращення якості фото"
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ops/upscale.req']
+concurrency: { group: upscale, cancel-in-progress: false }
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install opencv-contrib-python-headless pillow
+      - name: Моделі
+        run: |
+          mkdir -p /tmp/sr && cd /tmp/sr
+          curl -sL -o EDSR_x2.pb https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x2.pb
+          curl -sL -o EDSR_x4.pb https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x4.pb
+          ls -la
+      - run: python3 scripts/upscale.py
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git rm -q ops/upscale.req || true
+          git add catalog/img; git commit -m "Покращено якість фото" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push && break; sleep 5; done
