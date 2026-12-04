@@ -501,14 +501,13 @@ $('fp').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)ret
 document.querySelector('.cur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CUR=b.dataset.c;ls.set('accCur',CUR);curUI();render()});
 function curUI(){for(const b of document.querySelectorAll('.cur button')){const on=b.dataset.c===CUR;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   const n=$('curnote');n.hidden=CUR==='USD';n.textContent=CUR==='USD'?'':`Ціни в ${CUR==='UAH'?'гривнях':'євро'} орієнтовні — за ринковим курсом на ${R.date}${R.time?', '+R.time:''}: $1 = ${String(R.USD).replace('.',',')} ₴, €1 = ${String(R.EUR.toFixed(2)).replace('.',',')} ₴. Курс фіксуємо перед оплатою.`}
-let io=null;
-function observe(){
-  if(io)io.disconnect();
-  io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){const id=en.target.id;for(const a of tabs.children){const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on)tabs.scrollTo({left:a.offsetLeft-tabs.clientWidth/2+a.offsetWidth/2})}}},{rootMargin:'-130px 0px -70% 0px'});
-  document.querySelectorAll('main section').forEach(s=>io.observe(s));
-}
-tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)go(t)});
-function go(t){const bh=document.querySelector('.bar').offsetHeight+66;const f=()=>scrollTo({top:t.getBoundingClientRect().top+scrollY-bh,behavior:'instant'});f();setTimeout(f,250)}
+let io=null,spyLock=0;
+function barBottom(){return document.querySelector('.bar').getBoundingClientRect().bottom}
+function setTab(id){for(const a of tabs.children){const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on)tabs.scrollTo({left:a.offsetLeft-tabs.clientWidth/2+a.offsetWidth/2})}}
+function spy(){if(Date.now()<spyLock)return;const y=barBottom()+24;let cur=null;for(const s of document.querySelectorAll('main section[id]')){if(s.getBoundingClientRect().top<=y)cur=s;else break}if(cur)setTab(cur.id)}
+function observe(){if(!io){io=1;addEventListener('scroll',()=>requestAnimationFrame(spy),{passive:true})}spy()}
+tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t){spyLock=Date.now()+700;setTab(t.id);go(t)}});
+function go(t){const f=()=>{const b=document.querySelector('.bar');scrollTo({top:t.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(b).top)||0)-b.offsetHeight-10,behavior:'instant'})};f();setTimeout(f,250)}
 let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,200)});
 const up=$('up');
 addEventListener('scroll',()=>up.classList.toggle('show',scrollY>600),{passive:true});
