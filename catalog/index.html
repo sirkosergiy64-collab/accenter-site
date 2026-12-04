@@ -253,7 +253,7 @@ const COLORS=[['Білий',/біл|молочн|снігов/],['Кремови
 const colorsOf=d=>d._cl||(d._cl=(t=>COLORS.filter(([,re])=>re.test(t)).map(([n])=>n))([...(d.o||[]),d.n,d.d||'',...(d.m||[])].join(' ').toLowerCase()));
 const PR=[['до $500',0,500],['$500–1 000',500,1000],['$1 000–2 000',1000,2000],['від $2 000',2000,1e9]];
 const heart='<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg>';
-const fab=d=>d.nf?d.a:(d.a.startsWith('LT-')?'L':'')+d.a.slice(3,5);let FABN={};
+const fab=d=>d.fb||('_'+d.a);let FABN={};
 const isNew=d=>/-12\d{3}$/.test(d.a);
 function tile(d){
   const f=FAV.has(d.a),u='/catalog/m/'+esc(d.a)+'/';
@@ -523,7 +523,7 @@ Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()
   if(sp.get('q'))q.value=sp.get('q');
   for(const v of sp.getAll('s'))F.s.add(v);for(const v of sp.getAll('mt'))F.mt.add(v);for(const v of sp.getAll('r'))if(ROOMS[v])F.r.add(v);for(const v of sp.getAll('cl'))F.cl.add(v);if(F.s.size||F.mt.size||F.r.size||F.cl.size)chips();
   if(sp.has('nw')){const L=DATA.reduce((m,x)=>x.nw&&x.nw>m?x.nw:m,'');VIEW={kind:'nw',set:new Set(DATA.filter(x=>x.nw&&x.nw===L).map(x=>x.a))}}
-  if(sp.get('f'))VIEW={kind:'fab',set:new Set(DATA.filter(x=>fab(x)===sp.get('f')).map(x=>x.a))};
+  if(sp.get('f')){const fs=new Set(DATA.filter(x=>x.fb&&x.fb===sp.get('f')).map(x=>x.a));if(fs.size)VIEW={kind:'fab',set:fs}}
   if(sp.has('new'))VIEW={kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))};
   if(sp.has('fav'))VIEW={kind:'fav',set:new Set(FAV)};
   if(sp.has('studio')){STUDIO=true;if(sp.get('studio')==='demo'){DEMO.forEach(a=>DATA.some(d=>d.a===a)&&FAV.add(a));VIEW={kind:'fav',set:new Set(FAV)}}}
