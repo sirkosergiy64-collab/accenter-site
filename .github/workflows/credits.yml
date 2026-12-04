@@ -1,0 +1,36 @@
+name: "Баланс платних сервісів"
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *'
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: OpenRouter (генерація картинок)
+        env:
+          K: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python3 - <<'P'
+          import json,os,urllib.request,datetime
+          K=os.environ.get('K','');out={'date':datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ')}
+          def get(u):
+              r=urllib.request.Request(u,headers={'Authorization':'Bearer '+K})
+              return json.load(urllib.request.urlopen(r,timeout=30)).get('data',{})
+          if not K: out['openrouter']={'error':'no key'}
+          else:
+              try:
+                  c=get('https://openrouter.ai/api/v1/credits');t=float(c.get('total_credits') or 0);u=float(c.get('total_usage') or 0)
+                  out['openrouter']={'left_usd':round(t-u),'used_usd':round(u)}
+              except Exception as e: out['openrouter']={'error':str(e)[:120]}
+              try:
+                  k=get('https://openrouter.ai/api/v1/key');out['openrouter']['key_limit_left']=None if k.get('limit_remaining') is None else round(float(k['limit_remaining']))
+              except Exception: pass
+          os.makedirs('ops',exist_ok=True);json.dump(out,open('ops/credits.json','w'),ensure_ascii=False);print(out)
+          P
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git add ops/credits.json; git commit -qm "Баланс сервісів" || true
+          git pull -q --rebase; git push || true
