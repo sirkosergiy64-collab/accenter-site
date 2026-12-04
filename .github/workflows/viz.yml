@@ -50,7 +50,11 @@ jobs:
           if [ -n "$TG_TOKEN" ]; then printf '%s' "$TG_TOKEN" | npx -y wrangler@4 secret put TG_TOKEN; fi
           if [ -n "$TG_CHAT" ]; then printf '%s' "$TG_CHAT" | npx -y wrangler@4 secret put TG_CHAT; fi
           if [ -n "$TG_TOKEN" ] && [ -z "$TG_CHAT" ]; then
-            echo "TG_CHAT не задано. Чати, що писали боту:"; curl -s "https://api.telegram.org/bot$TG_TOKEN/getUpdates" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);const s=new Set();(j.result||[]).forEach(u=>{const c=(u.message||u.my_chat_member||{}).chat;if(c)s.add(c.id+' '+(c.username||c.title||c.first_name||''))});console.log([...s].join('\n')||'нікого — напишіть боту /start')})"
+            CID=$(curl -s "https://api.telegram.org/bot$TG_TOKEN/getUpdates" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);const c=(j.result||[]).map(u=>(u.message||{}).chat).filter(c=>c&&c.type==='private').pop();console.log(c?c.id:'')}catch(_){console.log('')}})")
+            if [ -n "$CID" ]; then
+              echo "::add-mask::$CID"; printf '%s' "$CID" | npx -y wrangler@4 secret put TG_CHAT
+              curl -s -o /dev/null -w "Тестове повідомлення: %{http_code}\n" -X POST "https://api.telegram.org/bot$TG_TOKEN/sendMessage" -d chat_id="$CID" --data-urlencode "text=✅ Сповіщення про нові заявки з accenter.agency підключено."
+            else echo "Чат не знайдено — напишіть боту /start і запустіть ще раз"; fi
           fi
       - name: Адреса Worker
         run: |
