@@ -9,7 +9,10 @@ python3 scripts/tg_next.py --bad KEY [KEY…]
 Правила черги (номер поста N = кількість записів у журналі + 1):
   N % 10 == 0 -> tech   (доставка, упаковка, перевірка якості, оплата…)
   N % 5  == 0 -> trend  (тренди, виставки, матеріали, зручність, технології)
-  інакше       -> model / category / designers по колу (model, category, model, designers)
+  інакше       -> model / collage / category / model / designers по колу
+  model  — категорії строго по черзі CAT_ORDER (Сергій 05.12: «не тільки дивани»)
+  collage — композиція 3–4 товарів різних категорій в одному стилі (картинка
+            генерується в assets/tg/, прямі посилання на кожен товар)
 """
 import json, os, random, sys, datetime, importlib.util
 
@@ -83,6 +86,78 @@ FORMATS = [
     'лаконічно: 2–3 речення, без списків',
     'порада дизайнера: як поєднати чи де поставити',
 ]
+
+# Сергій 05.12: постити все по черзі, а не лише м'які меблі
+CAT_ORDER = ['Світильники', "М'які меблі", 'Картини', 'Консолі', 'Комоди', 'Крісла',
+             'Журнальні столи', 'Буфети', 'Арт-об’єкти', 'Обідні столи', 'Приставні столики',
+             'ТВ-тумби', 'Туалетні столики', 'Шафи й вітрини', 'Сантехніка', 'Меблі для тераси']
+# Композиції «зібраний інтер'єр»: назва + категорії (перша — головна, велике фото)
+COMBOS = [
+    ('Вітальня', ["М'які меблі", 'Журнальні столи', 'Світильники', 'Картини']),
+    ('Їдальня', ['Обідні столи', 'Світильники', 'Буфети', 'Картини']),
+    ('Передпокій', ['Консолі', 'Арт-об’єкти', 'Світильники', 'Картини']),
+    ('Куточок для читання', ['Крісла', 'Приставні столики', 'Світильники', 'Картини']),
+    ('Спальня', ['Комоди', 'Туалетні столики', 'Світильники', 'Картини']),
+    ('Зона ТВ', ['ТВ-тумби', "М'які меблі", 'Світильники', 'Арт-об’єкти']),
+    ('Вітальня з характером', ['Крісла', 'Журнальні столи', 'Буфети', 'Світильники']),
+    ('Ванна кімната', ['Сантехніка', 'Світильники', 'Картини']),
+    ('Тераса', ['Меблі для тераси', 'Світильники', 'Арт-об’єкти']),
+]
+GH_RAW = 'https://raw.githubusercontent.com/sirkosergiy64-collab/accenter-site/main/'
+
+def next_cat(log):
+    last = next((e.get('cat') for e in reversed(log) if e['type'] == 'model' and e.get('cat')), None)
+    i = CAT_ORDER.index(last) + 1 if last in CAT_ORDER else 0
+    return [CAT_ORDER[(i + k) % len(CAT_ORDER)] for k in range(len(CAT_ORDER))]
+
+def make_collage(items, N):
+    """Квадрат 1400×1400: велике фото ліворуч, решта стовпчиком праворуч, номери 1–4."""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+    W, G, BG = 1400, 14, (243, 238, 230)
+    im = Image.new('RGB', (W, W), BG); dr = ImageDraw.Draw(im)
+    k = len(items) - 1
+    big = (G, G, int(W * 0.6), W - G)
+    rh = (W - G * (k + 1)) // k
+    boxes = [big] + [(big[2] + G, G + i * (rh + G), W - G, G + i * (rh + G) + rh) for i in range(k)]
+    try:
+        font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 34)
+    except Exception:
+        font = ImageFont.load_default()
+    for n, (it, b) in enumerate(zip(items, boxes), 1):
+        src = os.path.join(ROOT, it['photo'].replace(SITE + '/', ''))
+        tile = ImageOps.fit(Image.open(src).convert('RGB'), (b[2] - b[0], b[3] - b[1]),
+                            Image.LANCZOS, centering=(0.5, 0.5))
+        im.paste(tile, b[:2])
+        cx, cy, r = b[0] + 40, b[1] + 40, 26
+        dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill=BG)
+        dr.text((cx, cy), str(n), fill=(60, 50, 40), font=font, anchor='mm')
+    rel = f'assets/tg/collage-{N}.jpg'
+    os.makedirs(os.path.join(ROOT, 'assets', 'tg'), exist_ok=True)
+    im.save(os.path.join(ROOT, rel), quality=90)
+    return rel
+
+def pick_collage(D, log, N):
+    used = [e.get('key') for e in log if e['type'] == 'collage']
+    combos = sorted(COMBOS, key=lambda c: (used.count(c[0]), random.random()))
+    for title, cats in combos:
+        items, style = [], None
+        for cat in cats:
+            pool = [d for d in D if d['c'] == cat and (style is None or style in (d.get('s') or []))]
+            sub = [d['a'] for d in pool]
+            m = pick_model([d for d in D if d['a'] in set(sub)] or [d for d in D if d['c'] == cat], log + [{'key': i['key']} for i in items])
+            if not m: break
+            items.append(m)
+            if style is None and m.get('styles'): style = m['styles'][0]
+        if len(items) == len(cats):
+            utm = 'utm_source=telegram&utm_medium=social&utm_campaign=collage'
+            for i in items: i['link'] += '?' + utm
+            rel = make_collage(items, N)
+            return {'type': 'collage', 'key': title, 'cat': '', 'title': title, 'style': style,
+                    'items': [{'n': j + 1, 'name': i['name'], 'category': i['category'], 'price': i['price'],
+                               'link': i['link'], 'key': i['key']} for j, i in enumerate(items)],
+                    'collage_file': rel, 'photo': GH_RAW + rel,
+                    'link': f'{SITE}/catalog/', 'push_first': True}
+    return None
 
 def price_txt(rows):
     lo = min(r[1] for r in rows); hi = max(r[2] or r[1] for r in rows)
@@ -189,10 +264,17 @@ def main():
         out = {'type': 'trend', 'topic': topic, 'link': f'{SITE}/catalog/',
                'photo': random.choice(insp), 'model_option': m, 'key': '', 'cat': ''}
     else:
-        regular = sum(1 for e in log if e['type'] in ('model', 'category', 'designers'))
-        kind = ['model', 'category', 'model', 'designers'][regular % 4]
-        if kind == 'model':
-            out = {'type': 'model', **pick_model(D, log)}
+        regular = sum(1 for e in log if e['type'] in ('model', 'category', 'designers', 'collage'))
+        kind = ['model', 'collage', 'category', 'model', 'designers'][regular % 5]
+        out = pick_collage(D, log, N) if kind == 'collage' else None
+        if out:
+            pass
+        elif kind in ('model', 'collage'):
+            m = None
+            for cat in next_cat(log):  # категорії строго по черзі
+                m = pick_model(D, log, cat)
+                if m: break
+            out = {'type': 'model', **m}
         elif kind == 'category':
             pages = seo_pages()
             recent = [e.get('key') for e in log[-12:]]
