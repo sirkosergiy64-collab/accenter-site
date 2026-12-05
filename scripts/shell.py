@@ -63,6 +63,9 @@ for f in glob.glob('**/*.html', recursive=True):
     s = re.sub(r'<a[^>]*href="/"[^>]*>←\s*На головну</a>', '', s)
     s = s.replace('https://t.me/+380735058504', TG)
     if CSS not in s: s = s.replace('</head>', CSS + '\n</head>', 1)
+    PRE = '<meta name="theme-color" content="#1d1a16"><style id="pre">html{background:#f7f5f1}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}</style>'
+    s = re.sub(r'<meta name="theme-color" content="#1d1a16"><style id="pre">.*?</style>', '', s, flags=re.S)
+    if '<head>' in s: s = s.replace('<head>', '<head>' + PRE, 1)
     m = re.search(r'<body[^>]*>', s); s = s[:m.end()] + '\n' + HEADER + s[m.end():]
     if s != s0: open(f, 'w', encoding='utf-8').write(s); n += 1
 print('shell', n)
