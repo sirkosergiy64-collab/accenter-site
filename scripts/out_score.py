@@ -34,7 +34,7 @@ def ahash(im):
     g = im.convert('L').resize((9, 8)); p = list(g.getdata())
     return ''.join('1' if p[r * 9 + c] > p[r * 9 + c + 1] else '0' for r in range(8) for c in range(8))
 model, _, prep = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k'); model.eval()
-tok = open_clip.get_tokenizer('ViT-B-32'); torch.set_num_threads(os.cpu_count() or 2)
+tok = open_clip.get_tokenizer('ViT-B-32'); torch.set_num_threads(1)
 P = ['a photo of outdoor furniture, a grill or a pergola on a beautiful terrace, garden or poolside', 'people relaxing or cooking outdoors in a lifestyle scene',
      'a product photo on a plain white or grey background', 'a close-up detail of material, texture or hardware', 'a cropped photo showing only part of the product',
      'an infographic with chinese text, labels, arrows, dimensions and icons', 'a collage of several small photos', 'a factory, certificates, office building or warehouse']
@@ -62,7 +62,8 @@ def one(item):
         out.append([i, W, H, t, b, mid] + [round(x, 3) for x in p] + [ahash(sm)])
     return k, out
 n = 0
-for k, out in map(one, JOBS.items()):
+ex4 = ThreadPoolExecutor(4)
+for k, out in ex4.map(one, JOBS.items()):
     res[k] = out; n += 1
     if n % 25 == 0: print('done', n, flush=True)
 json.dump(res, open(f'{R}/ops/outscore.json', 'w'), separators=(',', ':'))
