@@ -1,0 +1,24 @@
+name: "Офіс — тест сервера"
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Тест офісу (лише зведення, без даних)
+        env:
+          IMGKEY: ${{ secrets.IMGKEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/mgrtest.enc -out /tmp/t.json
+          python3 - "$(cat ops/office_url.txt)" <<'P'
+          import json,sys,urllib.request
+          U=sys.argv[1]; T=json.load(open('/tmp/t.json'))
+          print('GET', urllib.request.urlopen(U).read()[:200])
+          for code in ('WRONG-CODE', T['code']):
+              r=urllib.request.Request(U,data=json.dumps({'code':code,'action':'boot'}).encode(),headers={'Content-Type':'text/plain;charset=utf-8'})
+              j=json.load(urllib.request.urlopen(r))
+              if 'error' in j: print('code ok' if code!='WRONG-CODE' else 'wrong code →', j); continue
+              d=j.get('deals') or {}; s=j.get('suppliers') or {}; a=j.get('articles') or {}
+              print('who=',j.get('who',{}).get('role'),'deals=',len(d.get('rows',[])),'head=',(d.get('head') or [])[21:23],'statuses=',len((j.get('ref') or {}).get('statuses',[])),'suppliers=',len(s.get('rows',[])),'articles=',len(a.get('rows',[])),'settings=',len(j.get('settings') or {}))
+          P
