@@ -136,6 +136,18 @@ def make_collage(items, N):
     im.save(os.path.join(ROOT, rel), quality=90)
     return rel
 
+def push_file(rel):
+    """Колаж має бути в GitHub до публікації (photo = raw.githubusercontent URL)."""
+    import subprocess
+    g = ['git', '-C', ROOT, '-c', 'user.name=Accenter', '-c', 'user.email=accenter@users.noreply.github.com']
+    try:
+        subprocess.run(g + ['add', rel], check=True, timeout=60)
+        subprocess.run(g + ['commit', '-q', '-m', 'Telegram: композиція', '--', rel], check=True, timeout=60)
+        subprocess.run(g + ['pull', '-q', '--rebase', 'origin', 'main'], check=True, timeout=120)
+        subprocess.run(g + ['push', '-q', 'origin', 'main'], check=True, timeout=120)
+    except Exception as e:
+        print('push failed:', e, file=sys.stderr)
+
 def pick_collage(D, log, N):
     used = [e.get('key') for e in log if e['type'] == 'collage']
     combos = sorted(COMBOS, key=lambda c: (used.count(c[0]), random.random()))
@@ -152,11 +164,18 @@ def pick_collage(D, log, N):
             utm = 'utm_source=telegram&utm_medium=social&utm_campaign=collage'
             for i in items: i['link'] += '?' + utm
             rel = make_collage(items, N)
+            push_file(rel)
             return {'type': 'collage', 'key': title, 'cat': '', 'title': title, 'style': style,
                     'items': [{'n': j + 1, 'name': i['name'], 'category': i['category'], 'price': i['price'],
                                'link': i['link'], 'key': i['key']} for j, i in enumerate(items)],
                     'collage_file': rel, 'photo': GH_RAW + rel,
-                    'link': f'{SITE}/catalog/', 'push_first': True}
+                    'link': f'{SITE}/catalog/',
+                    'how_to': ('Перевір collage_file через Read (кожна плитка — за правилами фото; номери 1–4 наші, дозволені; '
+                               'погана плитка -> --bad <key товару> і запусти скрипт знову). Картинку скрипт уже запушив; '
+                               'якщо Telegram не бере фото — sleep 30 і ще раз. Пост до 750 символів: заголовок <b>…</b> — ідея простору (title) '
+                               'і стиль (style), щоразу по-новому; 1–2 речення, як речі грають разом; список у порядку номерів: '
+                               '«1. <a href="link">name</a> — price» для кожного item (ціни тільки звідси); рядок «ціни з доставкою до Львова»; контакт. '
+                               '--record: type collage, key = title, cat порожній.')}
     return None
 
 def price_txt(rows):
