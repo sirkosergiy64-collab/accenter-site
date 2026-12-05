@@ -36,6 +36,11 @@ const PAY_HEAD = ['ID', 'Дата', 'Угода', 'Тип', 'Сума, $', 'Су
 const PAY_CLIENT = 'Від клієнта';
 const PAY_COST = ['Фабриці', 'Доставка', 'Інше'];
 const LOG_SHEET = 'Журнал';
+const ITEM_SHEET = 'Позиції';
+const ITEM_HEAD = ['ID', 'Угода', 'Артикул', 'Назва', 'Варіант', 'К-сть', 'Постачальник', 'Ціна клієнту за од., $', 'Собівартість план за од., $', 'Ціна фабриці за од., $', 'Статус', 'Готовність (план)', 'Коментар', 'Оновлено'];
+const ITEM_ST = ['Очікує замовлення', 'Замовлено на фабриці', 'У виробництві', 'Готово на фабриці', 'На складі в Китаї', 'Інспекція пройдена', 'Виявлено брак', 'Відправлено з Китаю', 'Прибуло до Львова', 'Видано клієнту', 'Скасовано'];
+const HIST_SHEET = 'Історія';
+const HIST_TYPES = ['Дзвінок', 'Повідомлення', 'Зустріч', 'Нотатка'];
 /* Автозадачі при зміні статусу: [назва задачі, через скільки днів] */
 const AUTO_TASKS = {
   'Пропозицію надіслано': ['Звʼязатися з клієнтом щодо пропозиції', 2],
@@ -51,7 +56,7 @@ const RADAR_SHEET = 'Радар';
 const RADAR_HEAD = ['ID', 'Дата', 'Категорія', 'Назва', 'Фото', 'Посилання', 'Ціна, ¥', 'Продажі', 'Повторні, %', 'Фабрика', 'Реєстр', 'Маржа, $', 'Оцінка', 'Чому', 'Рішення', 'Хто вирішив', 'Коментар', 'Артикул'];
 const DEFAULT_PEOPLE = ['ШІ-менеджер', 'Менеджер', 'Сергій'];
 
-function doGet() { return out({ ok: true, app: 'Accenter office', v: 3 }); }
+function doGet() { return out({ ok: true, app: 'Accenter office', v: 4 }); }
 
 function doPost(e) {
   let q = {};
@@ -81,6 +86,18 @@ function doPost(e) {
     if (q.action === 'savePayment') {
       if (R !== 'owner' && R !== 'mgr') return out({ error: 'role' });
       return out(Object.assign({ ok: true }, savePayment(q.payment || {}, who)));
+    }
+    if (q.action === 'saveItem') {
+      if (R === 'partner') return out({ error: 'role' });
+      return out({ ok: true, item: saveItem(q.item || {}, who) });
+    }
+    if (q.action === 'addHist') {
+      if (R !== 'owner' && R !== 'mgr') return out({ error: 'role' });
+      return out({ ok: true, hist: addHist(q.hist || {}, who) });
+    }
+    if (q.action === 'setComm') {
+      if (R !== 'owner') return out({ error: 'role' });
+      return out({ ok: true, comm: setComm(q.comm || {}) });
     }
     if (q.action === 'setPeople') {
       if (R !== 'owner') return out({ error: 'role' });
@@ -132,6 +149,14 @@ function boot(who) {
     res.payments = readPayments().filter(function (p) { return ids.indexOf(String(p.v[2])) > -1 && (!who.nocost || p.v[3] === PAY_CLIENT); });
   }
   if (R === 'owner') res.log = readLog(150);
+  const visIds = res.deals ? res.deals.rows.map(function (r) { return String(r.v[0]); }) : null;
+  res.items = readItems().filter(function (it) { return !visIds || visIds.indexOf(String(it.v[1])) > -1; });
+  if (who.nocost || R === 'agent') res.items.forEach(function (it) { it.v[8] = ''; if (who.nocost) it.v[9] = ''; });
+  if (R === 'agent') res.items.forEach(function (it) { it.v[7] = ''; });
+  if (visIds) res.hist = readHist().filter(function (h) { return visIds.indexOf(String(h[1])) > -1; }).slice(-1500);
+  const comm = getComm();
+  res.comm = R === 'owner' || R === 'partner' ? comm : (comm[who.n] ? { [who.n]: comm[who.n] } : {});
+  res.itemStatuses = ITEM_ST;
   if (R === 'owner' || R === 'agent') { res.suppliers = readTable(BASE_ID, 'Постачальники'); res.articles = readTable(BASE_ID, 'Артикули Accenter'); }
   if (R !== 'partner') res.tasks = readTasks(who);
   if (R === 'owner') { radarSheet(); res.radar = readTable(BASE_ID, RADAR_SHEET); }
@@ -263,6 +288,9 @@ function saveDeal(d, who) {
       if (ch.length) log(who, 'Зміна угоди', id, ch.join('; '));
     }
     const st = String(back[13]).trim();
+    if (!old) hist(id, 'Статус', 'Створено зі статусом «' + st + '»', who);
+    else if (String(old[13]).trim() !== st) hist(id, 'Статус', '«' + old[13] + '» → «' + st + '»' + (st === 'Втрачено' && back[24] ? ' · причина: ' + back[24] : ''), who);
+    if (old && String(old[25]).trim() !== String(back[25]).trim()) hist(id, 'Проблема', back[25] ? 'Позначено: ' + back[25] : 'Проблему знято', who);
     let auto = null;
     if (AUTO_TASKS[st] && (!old || String(old[13]).trim() !== st)) {
       const due = new Date(); due.setDate(due.getDate() + AUTO_TASKS[st][1]);
@@ -428,6 +456,7 @@ function savePayment(p, who) {
     dsh.getRange(row, 29).setValue(sumOf(['Фабриці']));
     SpreadsheetApp.flush();
     log(who, 'Платіж', deal, type + ' $' + sum + (p.note ? ' · ' + p.note : ''));
+    hist(deal, 'Платіж', type + ': $' + sum + (p.note ? ' · ' + p.note : ''), who);
     const back = dsh.getRange(row, 1, 1, WIDTH).getValues()[0].map(fmt);
     if (who.nocost) COST_COLS.forEach(function (j) { back[j] = ''; });
     return { deal: { row: row, v: back }, payments: all.filter(function (x) { return !who.nocost || x.v[3] === PAY_CLIENT; }) };
@@ -459,6 +488,7 @@ function readLog(n) {
 /* ---------- одноразове оновлення таблиці під нову структуру ---------- */
 function migrate() {
   const P = PropertiesService.getScriptProperties();
+  if (P.getProperty('mig4') !== '1') { itemSheet(); histSheet(); P.setProperty('mig4', '1'); }
   if (P.getProperty('mig3') === '1') return;
   const ss = SpreadsheetApp.openById(CRM_ID);
   paySheet(); logSheet(); taskSheet();
@@ -487,4 +517,117 @@ function migrate() {
     .setBold(true).setFontColor('#c52828').setRanges([d.getRange('P2:P1000')]).build());
   d.setConditionalFormatRules(rules);
   P.setProperty('mig3', '1');
+}
+
+/* ---------- товари в угоді (окремий статус кожного) ---------- */
+function itemSheet() {
+  const ss = SpreadsheetApp.openById(CRM_ID);
+  let sh = ss.getSheetByName(ITEM_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(ITEM_SHEET);
+    sh.getRange(1, 1, 1, ITEM_HEAD.length).setValues([ITEM_HEAD]).setFontWeight('bold').setBackground('#1d1a16').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.getRange('H2:J3000').setNumberFormat('$#,##0.00');
+    sh.getRange('L2:L3000').setNumberFormat('dd.mm.yyyy');
+    sh.getRange('K2:K3000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(ITEM_ST, true).setAllowInvalid(true).build());
+  }
+  return sh;
+}
+function readItems() {
+  const sh = itemSheet(), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, ITEM_HEAD.length).getValues()
+    .map(function (v, i) { return { row: i + 2, v: v.map(function (x) { return x instanceof Date ? Utilities.formatDate(x, TZ, 'dd.MM.yyyy') : x; }) }; })
+    .filter(function (it) { return String(it.v[0]).trim(); });
+}
+function saveItem(it, who) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = itemSheet(), n = Math.max(sh.getLastRow(), 1);
+    const ids = sh.getRange(1, 1, n, 2).getValues();
+    const v = (it.v || []).slice(0, ITEM_HEAD.length);
+    while (v.length < ITEM_HEAD.length) v.push('');
+    let id = String(v[0] || '').trim(), row = 0;
+    for (let i = 1; i < ids.length; i++) if (id && String(ids[i][0]).trim() === id) { row = i + 1; break; }
+    const old = row ? sh.getRange(row, 1, 1, ITEM_HEAD.length).getValues()[0] : null;
+    if (!row) {
+      if (it.isNew !== true || who.role === 'agent') throw new Error('Позицію не знайдено');
+      if (!String(v[1]).trim()) throw new Error('Вкажіть угоду');
+      let max = 0; ids.forEach(function (r) { const m = /(\d+)$/.exec(String(r[0])); if (m) max = Math.max(max, +m[1]); });
+      id = 'I-' + String(max + 1).padStart(4, '0'); row = n + 1;
+      if (!v[10]) v[10] = ITEM_ST[0];
+    }
+    if (old && who.role === 'agent') {           /* агент змінює лише виробничі поля */
+      const keep = old.slice();
+      keep[10] = v[10]; keep[11] = v[11]; keep[12] = v[12]; keep[9] = v[9] !== '' ? v[9] : old[9];
+      for (let j = 0; j < v.length; j++) v[j] = keep[j];
+    } else if (old && who.nocost) { v[8] = old[8]; v[9] = old[9]; }
+    if (who.role === 'mgr' && who.own) {
+      const dsh = dealSheet(), dn = dsh.getLastRow(), dv = dsh.getRange(1, 1, dn, 17).getValues();
+      const d = dv.filter(function (r) { return String(r[0]).trim() === String(v[1]).trim(); })[0];
+      if (!d || String(d[16]).trim() !== who.n) throw new Error('Це угода іншого менеджера');
+    }
+    v[0] = id;
+    v[13] = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm') + ' · ' + (who.n || who.role);
+    const cells = v.map(function (x, j) {
+      if (j === 5 || j === 7 || j === 8 || j === 9) return toNum(x);
+      if (j === 11) return toDate(x);
+      return String(x === null || x === undefined ? '' : x).slice(0, 1000);
+    });
+    sh.getRange(row, 1, 1, ITEM_HEAD.length).setValues([cells]);
+    SpreadsheetApp.flush();
+    const back = sh.getRange(row, 1, 1, ITEM_HEAD.length).getValues()[0].map(function (x) { return x instanceof Date ? Utilities.formatDate(x, TZ, 'dd.MM.yyyy') : x; });
+    if (!old) hist(back[1], 'Позиція', 'Додано: ' + back[2] + ' ' + back[3] + (back[4] ? ' (' + back[4] + ')' : '') + ' ×' + back[5], who);
+    else if (String(old[10]) !== String(back[10])) hist(back[1], 'Позиція', back[2] + ' ' + back[3] + ': «' + old[10] + '» → «' + back[10] + '»', who);
+    if (who.role === 'agent') { back[7] = ''; back[8] = ''; }
+    if (who.nocost) { back[8] = ''; back[9] = ''; }
+    return { row: row, v: back };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- історія угоди: статуси, платежі, позиції, дзвінки й нотатки ---------- */
+function histSheet() {
+  const ss = SpreadsheetApp.openById(CRM_ID);
+  let sh = ss.getSheetByName(HIST_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(HIST_SHEET);
+    sh.getRange(1, 1, 1, 5).setValues([['Час', 'Угода', 'Тип', 'Текст', 'Хто']]).setFontWeight('bold').setBackground('#1d1a16').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    [130, 90, 110, 600, 120].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+  }
+  return sh;
+}
+function hist(deal, type, text, who) {
+  try { histSheet().appendRow([Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm'), deal, type, String(text || '').slice(0, 3000), (who && (who.n || who.role)) || '']); } catch (x) {}
+}
+function readHist() {
+  const sh = histSheet(), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, 5).getDisplayValues();
+}
+function addHist(h, who) {
+  const deal = String(h.deal || '').trim(), type = HIST_TYPES.indexOf(h.type) > -1 ? h.type : 'Нотатка', text = String(h.text || '').trim();
+  if (!deal || !text) throw new Error('Вкажіть угоду й текст');
+  if (who.role === 'mgr' && who.own) {
+    const dsh = dealSheet(), dv = dsh.getRange(1, 1, dsh.getLastRow(), 17).getValues();
+    const d = dv.filter(function (r) { return String(r[0]).trim() === deal; })[0];
+    if (!d || String(d[16]).trim() !== who.n) throw new Error('Це угода іншого менеджера');
+  }
+  hist(deal, type, text, who);
+  return [Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm'), deal, type, text, who.n || who.role];
+}
+
+/* ---------- комісія менеджерів ---------- */
+function getComm() {
+  const p = PropertiesService.getScriptProperties().getProperty('comm');
+  return p ? JSON.parse(p) : {};
+}
+function setComm(c) {
+  const all = getComm(), n = String(c.n || '').trim().slice(0, 40);
+  if (!n) throw new Error('Вкажіть людину');
+  if (c.del) delete all[n];
+  else all[n] = { pct: Math.max(0, Math.min(100, +c.pct || 0)), base: ['sum', 'profit'].indexOf(c.base) > -1 ? c.base : 'profit', fix: Math.max(0, +c.fix || 0) };
+  PropertiesService.getScriptProperties().setProperty('comm', JSON.stringify(all));
+  return all;
 }

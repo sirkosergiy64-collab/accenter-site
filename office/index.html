@@ -219,6 +219,13 @@ nav.tabs{display:none}
 .cnwarn{display:flex;gap:10px;align-items:flex-start;background:#fff1cc;border:1px solid #f0d68a;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14px}
 .cnwarn a{font-weight:600}
 @media(max-width:900px){.cnh{grid-template-columns:minmax(0,1fr)}.tl .lab{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* prod / money */
+.wk{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr);gap:4px 12px;align-items:center;font-size:13px}
+.wk .b{height:18px;border-radius:5px;min-width:2px}
+.wk .in{background:#7fbf86}.wk .out{background:#e57373;justify-self:end}
+.ic{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ic img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#efe9df}
+.ic select,.ic input{font-size:13px;padding:5px 6px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -232,6 +239,8 @@ nav.tabs{display:none}
  <symbol id="i-radar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6" stroke-linecap="round"/></g></symbol>
  <symbol id="i-team" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.6 5.2" stroke-linecap="round"/></g></symbol>
  <symbol id="i-cn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/></g></symbol>
+ <symbol id="i-prod" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></g></symbol>
+ <symbol id="i-money" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></g></symbol>
  <symbol id="i-cost" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></g></symbol>
 </svg>
 
@@ -242,6 +251,8 @@ nav.tabs{display:none}
   <div class="logo">ACCENTER<small>Внутрішній офіс</small></div>
   <a class="nv" href="#home" data-r="home"><svg><use href="#i-home"/></svg>Огляд</a>
   <a class="nv" href="#crm" data-r="crm"><svg><use href="#i-crm"/></svg>CRM · угоди</a>
+  <a class="nv" href="#prod" data-r="prod"><svg><use href="#i-prod"/></svg>Виробництво</a>
+  <a class="nv" href="#money" data-r="money"><svg><use href="#i-money"/></svg>Фінанси</a>
   <a class="nv" href="#suppliers" data-r="suppliers"><svg><use href="#i-sup"/></svg>Постачальники</a>
   <a class="nv" href="#cost" data-r="cost"><svg><use href="#i-cost"/></svg>Собівартість</a>
   <a class="nv" href="#tasks" data-r="tasks"><svg><use href="#i-task"/></svg>Задачі<span class="bdg" id="tb"></span></a>
@@ -255,6 +266,8 @@ nav.tabs{display:none}
   <a href="#home" data-r="home"><svg><use href="#i-home"/></svg>Огляд</a>
   <a href="#crm" data-r="crm"><svg><use href="#i-crm"/></svg>CRM</a>
   <a href="#suppliers" data-r="suppliers"><svg><use href="#i-sup"/></svg>Фабрики</a>
+  <a href="#prod" data-r="prod"><svg><use href="#i-prod"/></svg>Вироб.</a>
+  <a href="#money" data-r="money"><svg><use href="#i-money"/></svg>Фінанси</a>
   <a href="#tasks" data-r="tasks"><svg><use href="#i-task"/></svg>Задачі</a>
   <a href="#cost" data-r="cost"><svg><use href="#i-cost"/></svg>Рахунок</a>
   <a href="#china" data-r="china"><svg><use href="#i-cn"/></svg>Китай</a>
@@ -331,18 +344,18 @@ async function start(){
 window.addEventListener('hashchange',route);
 
 const ME=()=>(DB&&DB.who)||S;
-const can=sec=>{const r=ME().role;return sec==='crm'?r!=='agent':sec==='suppliers'?(r==='owner'||r==='agent'):sec==='tasks'?r!=='partner':(sec==='radar'||sec==='team')?r==='owner':true};
+const can=sec=>{const r=ME().role;return sec==='money'?(r==='owner'||r==='partner'):sec==='prod'?r!=='partner':sec==='crm'?r!=='agent':sec==='suppliers'?(r==='owner'||r==='agent'):sec==='tasks'?r!=='partner':(sec==='radar'||sec==='team')?r==='owner':true};
 const canEditDeals=()=>['owner','mgr'].includes(ME().role);
 const noCost=()=>!!ME().nocost;
 const people=()=>{const l=(DB.people||[]).slice();(LISTS['Відповідальний']||[]).forEach(x=>{if(!l.includes(x))l.push(x)});return l};
 function route(){
   if(!DB)return;
   let [r,arg]=(location.hash.slice(1)||'home').split('/');
-  if(!['home','crm','suppliers','cost','tasks','radar','team','china'].includes(r))r='home';
+  if(!['home','crm','suppliers','cost','tasks','radar','team','china','prod','money'].includes(r))r='home';
   closeDlg();
   document.querySelectorAll('[data-r]').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=!can(a.dataset.r)});
   if(!can(r)){$('main').innerHTML='<div class="msg">'+esc(errText({code:'role'}))+'</div>';return}
-  ({home:viewHome,crm:viewCrm,suppliers:viewSup,cost:viewCost,tasks:viewTasks,radar:viewRadar,team:viewTeam,china:viewChina})[r](arg?decodeURIComponent(arg):'');
+  ({home:viewHome,crm:viewCrm,suppliers:viewSup,cost:viewCost,tasks:viewTasks,radar:viewRadar,team:viewTeam,china:viewChina,prod:viewProd,money:viewMoney})[r](arg?decodeURIComponent(arg):'');
   badges();
   window.scrollTo(0,0);
 }
@@ -483,6 +496,20 @@ function card(r){const v=r.v,f=flags(r),d=pd(v[F.date]),next=String(v[F.next]||'
    (active(r)?'<div class="nx"><span>'+(next?esc(next):'<span class="late">Немає наступного кроку</span>')+'</span><span class="n '+dc+'"><b>'+(d?(f.has('today')?'сьогодні':esc(String(v[F.date]).slice(0,5))):'')+'</b></span></div>':'')+
    '<div class="r1" style="margin-top:6px"><span>'+esc(v[F.who])+'</span><span>'+(isOps(r)&&fn.sum?'оплачено '+Math.round(fn.paid/fn.sum*100)+'%':fn.profit!=null&&!noCost()?'<span class="'+(fn.profit>=0?'good':'late')+'">прибуток '+usd(fn.profit)+'</span>':esc(v[F.channel]))+'</span></div></button>'}
 
+/* ---------- товари, план/факт, борг фабрикам ---------- */
+const items=()=>DB.items||[];
+const dealItems=id=>items().filter(x=>x.v[1]===id);
+function itemTotals(id){let sale=0,cost=0,fact=0;dealItems(id).filter(x=>x.v[10]!=='Скасовано').forEach(x=>{const q=num(x.v[5])||1;sale+=(num(x.v[7])||0)*q;cost+=(num(x.v[8])||0)*q;fact+=(num(x.v[9])||0)*q});return {sale,cost,fact}}
+function planFact(v){const sum=num(v[F.sum]),comm=sum!=null?sum*(num(v[F.comm])||0)/100:0,cp=num(v[F.cost]),cf=num(v[F.costF]);
+  return {pp:sum!=null&&cp!=null?sum-cp-comm:null,pm:sum&&cp!=null?(sum-cp-comm)/sum*100:null,fp:sum!=null&&cf?sum-cf-comm:null,fm:sum&&cf?(sum-cf-comm)/sum*100:null}}
+function factOwe(id,v){const t=itemTotals(id).fact;if(!t)return null;return t-(num((v||[])[F.paidF])||0)}
+async function ensureCat(){if(!CAT){try{CAT=await (await fetch('/catalog/data.json',{cache:'no-store'})).json()}catch(e){CAT=[]}}return CAT}
+function openKP(v){const its=dealItems(v[F.id]).filter(x=>x.v[10]!=='Скасовано');
+  const data={id:v[F.id],date:ddy(new Date()),client:String(v[F.client]).replace(/^Приклад:\s*/,''),ship:v[F.ship]||'Залізниця',pre:num(v[F.pre]),sum:num(v[F.sum]),mgr:ME().n||'',
+    items:its.length?its.map(x=>({a:x.v[2],n:x.v[3],l:x.v[4],q:num(x.v[5])||1,p:num(x.v[7])||0})):String(v[F.models]||'').split(/[,;\s]+/).filter(Boolean).map(a=>({a,n:'',l:'',q:1,p:0}))};
+  try{localStorage.setItem('accKP',JSON.stringify(data))}catch(e){}
+  window.open('/office/kp.html','_blank')}
+
 /* ---------- картка угоди ---------- */
 const opt=(list,val)=>{const l=list.slice();if(val&&!l.includes(val))l.unshift(val);return '<option value=""></option>'+l.map(x=>'<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>').join('')};
 const fi=(j,lab,type,cls)=>'<label class="'+(cls||'')+'" id="l'+j+'">'+lab+(type==='area'?'<textarea id="f'+j+'" rows="2"></textarea>':'<input id="f'+j+'" type="'+(type||'text')+'"'+(type==='number'?' min="0" step="any" inputmode="decimal"':'')+'>')+'</label>';
@@ -509,13 +536,16 @@ function openDeal(id){
    '<fieldset><legend>Замовлення</legend><div class="g">'+fi(6,'Запит','area','w')+fs(7,'Звідки модель','Звідки модель')+fi(8,'Моделі (артикули через кому)')+'</div></fieldset>'+
    '<fieldset><legend>Гроші</legend><div class="g">'+fi(9,'Сума угоди, $','number')+fi(10,'Передоплата за домовленістю, $','number')+fi(26,'Комісія дизайнеру, %','number')+fi(21,'Планова собівартість, $','number')+
      '<div class="w"><button type="button" class="btn line" id="calc">Порахувати планову собівартість з артикулів</button><div id="calcBox"></div></div>'+
-     '<div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;background:#f6f1e8;border-radius:12px;padding:12px">'+kv('Оплачено клієнтом','x_paid')+kv('Клієнт ще винен','x_left')+'<div class="cst">'+kv('Фактична собівартість','x_costF')+'</div><div class="cst">'+kv('Оплачено фабриці','x_paidF')+'</div><div class="cst">'+kv('Комісія дизайнеру','x_comm')+'</div><div class="cst">'+kv('Прибуток','x_prof')+'</div><div class="cst">'+kv('Маржа','x_marg')+'</div>'+kv('Дата передоплати','x_won')+'</div>'+
+     '<div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;background:#f6f1e8;border-radius:12px;padding:12px">'+kv('Оплачено клієнтом','x_paid')+kv('Клієнт ще винен','x_left')+'<div class="cst">'+kv('Фактична собівартість','x_costF')+'</div><div class="cst">'+kv('Оплачено фабриці','x_paidF')+'</div><div class="cst">'+kv('Комісія дизайнеру','x_comm')+'</div><div class="cst">'+kv('Прибуток · план','x_pp')+'</div><div class="cst">'+kv('Маржа · план','x_pm')+'</div><div class="cst">'+kv('Прибуток · факт','x_fp')+'</div><div class="cst">'+kv('Маржа · факт','x_fm')+'</div><div class="cst">'+kv('Винні фабриці','x_owe')+'</div>'+kv('Дата передоплати','x_won')+'</div>'+
      '<div class="w muted" id="x_note" style="font-size:13px"></div></div></fieldset>'+
    (r?'<fieldset><legend>Платежі</legend><div id="payl"></div>'+(canEditDeals()?'<div class="g" style="margin-top:8px"><label>Тип<select id="p_t">'+['Від клієнта'].concat(noCost()?[]:['Фабриці','Доставка','Інше']).map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Сума, $<input id="p_s" type="number" step="any" min="0" inputmode="decimal"></label><label>Дата<input id="p_d" type="date" value="'+toIso(String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear())+'"></label><label>Коментар<input id="p_n" placeholder="напр. ФОП, готівка, грн 150 000"></label><div class="w"><button type="button" class="btn dark" id="p_add">+ Записати платіж</button> <span class="muted" id="p_m" style="font-size:13px"></span></div></div>':'')+'</fieldset>':'')+
+   (r?'<fieldset><legend>Товари в угоді</legend><div id="itl"></div>'+(canEditDeals()?'<details style="margin-top:8px"><summary class="btn line" style="display:inline-flex">+ Додати товар</summary><div class="g" style="margin-top:10px"><label class="w">Артикул<input id="i_a" list="i_dl" placeholder="SB-01001"><datalist id="i_dl"></datalist></label><label>Варіант / розмір<select id="i_v"></select></label><label>Кількість<input id="i_q" type="number" min="1" value="1"></label><label>Ціна клієнту за од., $<input id="i_p" type="number" step="any" min="0"></label>'+(noCost()?'':'<label>Собівартість план за од., $<input id="i_c" type="number" step="any" min="0"></label><label>Ціна фабриці за од., $<input id="i_f" type="number" step="any" min="0"></label>')+'<label>Постачальник (ID)<input id="i_s" placeholder="09"></label><label class="w">Назва<input id="i_n"></label><div class="w"><button type="button" class="btn dark" id="i_add">Додати товар</button> <span class="muted" id="i_m" style="font-size:13px"></span></div></div></details><div id="i_sum" style="margin-top:8px"></div>':'')+'</fieldset>':'')+
    '<fieldset><legend>Доставка</legend><div class="g">'+fs(17,'Спосіб','Доставка')+fi(18,'Місто')+fi(19,'Очікуємо у Львові','date')+'</div></fieldset>'+
-   '<fieldset><legend>Коментар</legend>'+fi(20,'','area')+'</fieldset></form>',
+   '<fieldset><legend>Коментар</legend>'+fi(20,'','area')+'</fieldset>'+
+   (r?'<fieldset><legend>Історія угоди</legend>'+(canEditDeals()?'<div class="g" style="margin-bottom:10px"><label>Що було<select id="h_t"><option>Дзвінок</option><option>Повідомлення</option><option>Зустріч</option><option>Нотатка</option></select></label><label class="w">Коротко<textarea id="h_x" rows="2" placeholder="Напр.: клієнт просить фото в білому кольорі, передзвонити в пʼятницю"></textarea></label><div class="w"><button type="button" class="btn line" id="h_add">+ Записати в історію</button> <span class="muted" id="h_m" style="font-size:13px"></span></div></div>':'')+'<div id="hl"></div></fieldset>':'')+
+   (r?'<div class="row"><button type="button" class="btn line" id="kp">Комерційна пропозиція (PDF)</button></div>':'')+'</form>',
    '<span class="st" id="sv"></span><button type="button" class="btn line" data-close>Скасувати</button><button type="button" class="btn gold" id="save">'+(r?'Зберегти':'Створити')+'</button>');
-  document.querySelectorAll('#frm select').forEach(s=>{const j=+s.id.slice(1);s.innerHTML=opt(s.dataset.list==='status'?STATUSES:s.dataset.list==='Відповідальний'?people():(LISTS[s.dataset.list]||[]),v[j])});
+  document.querySelectorAll('#frm select[data-list]').forEach(s=>{const j=+s.id.slice(1);s.innerHTML=opt(s.dataset.list==='status'?STATUSES:s.dataset.list==='Відповідальний'?people():(LISTS[s.dataset.list]||[]),v[j])});
   document.querySelectorAll('#frm input,#frm textarea').forEach(i=>{const j=+i.id.slice(1);if(isNaN(j))return;i.value=i.type==='date'?toIso(v[j]):i.type==='number'?(num(v[j])??''):v[j]});
   if(noCost()){['l21','calc'].forEach(id=>{if($(id))$(id).hidden=true});document.querySelectorAll('.cst').forEach(e=>e.hidden=true)}
   if(!canEditDeals()){document.querySelectorAll('#frm input,#frm select,#frm textarea').forEach(e=>e.disabled=true);['save','calc'].forEach(id=>{if($(id))$(id).hidden=true})}
@@ -523,10 +553,41 @@ function openDeal(id){
   const drawPays=()=>{const box=$('payl');if(!box)return;const ps=pays().filter(p=>p.v[2]===v[F.id]);
     box.innerHTML=ps.length?'<table class="mini"><tbody>'+ps.map(p=>'<tr><td class="n">'+esc(p.v[1])+'</td><td>'+esc(p.v[3])+(p.v[7]?'<br><span class="muted">'+esc(p.v[7])+'</span>':'')+'</td><td class="n" style="text-align:right"><b>'+usd(+p.v[4])+'</b></td></tr>').join('')+'</tbody></table>':'<p class="muted" style="margin:0">Платежів ще немає.</p>'};
   drawPays();
+  const drawItems=()=>{const box=$('itl');if(!box)return;const its=dealItems(v[F.id]);
+    box.innerHTML=its.length?'<div class="tbl"><table class="mini"><tbody>'+its.map(it=>{const x=it.v;return '<tr><td><img src="/catalog/img/'+encodeURIComponent(x[2])+'.jpg" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:8px" onerror="this.style.display=\'none\'"><b>'+esc(x[2])+'</b> '+esc(x[3])+(x[4]?'<br><span class="muted">'+esc(x[4])+'</span>':'')+' × '+esc(x[5])+(x[6]?'<br><span class="muted">постачальник '+esc(x[6])+'</span>':'')+'</td><td><select data-ist="'+esc(x[0])+'" style="font-size:13px;padding:5px"'+(ME().role==='partner'?' disabled':'')+'>'+opt(DB.itemStatuses||[],x[10])+'</select>'+(x[11]?'<br><span class="muted" style="font-size:12px">готовність '+esc(x[11])+'</span>':'')+'</td><td class="n" style="text-align:right">'+usd((num(x[7])||0)*(num(x[5])||1))+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted" style="margin:0">Товарів ще немає. Додайте їх, щоб вести статус кожного й рахувати борг фабрикам.</p>';
+    box.querySelectorAll('[data-ist]').forEach(sel=>sel.onchange=async()=>{const it=items().find(x=>x.v[0]===sel.dataset.ist);const nv=it.v.slice();nv[10]=sel.value;sel.disabled=true;
+      try{const j=await office('saveItem',{item:{v:nv}});Object.assign(it,j.item);DB.hist=(DB.hist||[]).concat([[ddy(new Date()),v[F.id],'Позиція',nv[2]+': → '+sel.value,ME().n]]);drawHist()}catch(e){alert(errText(e))}sel.disabled=false});
+    const sm=$('i_sum');if(sm&&its.length&&!noCost()){const t=itemTotals(v[F.id]);sm.innerHTML='<button type="button" class="btn line" id="i_use">Підставити з товарів: сума '+usd(t.sale)+', планова собівартість '+usd(t.cost)+'</button>';$('i_use').onclick=()=>{$('f9').value=Math.round(t.sale);$('f21').value=Math.round(t.cost);upd();$('sv').textContent='Перевірте суми й збережіть'}}};
+  const drawHist=()=>{const box=$('hl');if(!box)return;const hs=(DB.hist||[]).filter(h=>h[1]===v[F.id]).slice().reverse();
+    box.innerHTML=hs.length?'<div style="display:grid;gap:6px">'+hs.slice(0,60).map(h=>'<div style="border-left:3px solid '+({'Статус':'var(--gold)','Платіж':'var(--ok)','Позиція':'#6f8fb3','Проблема':'var(--red)'}[h[2]]||'var(--line)')+';padding:2px 0 2px 10px"><div style="font-size:12px" class="muted">'+esc(h[0])+' · '+esc(h[2])+' · '+esc(h[4])+'</div><div style="font-size:14px">'+esc(h[3])+'</div></div>').join('')+'</div>':'<p class="muted" style="margin:0">Подій ще немає.</p>'};
+  drawItems();drawHist();
+  if($('i_a')){ensureCat().then(()=>{$('i_dl').innerHTML=(CAT||[]).slice(0,2500).map(x=>'<option value="'+esc(x.a)+'">'+esc(x.n)+'</option>').join('')});
+    let mgrRow=null;
+    const fillI=()=>{const c=(CAT||[]).find(x=>x.a===$('i_a').value),k=+$('i_v').value||0,sea=$('f17').value==='Море';
+      if(c&&c.p&&c.p[k])$('i_p').value=sea&&c.ps&&c.ps[k]?c.ps[k][0]:c.p[k][1];
+      if(mgrRow&&mgrRow[k]&&$('i_c')){const r1=mgrRow[k];if(r1.cr!==undefined){$('i_c').value=Math.round(sea?r1.cs:r1.cr);$('i_f').value=Math.round(r1.f||0)}}};
+    $('i_a').onchange=async()=>{const a=$('i_a').value.trim().toUpperCase();$('i_a').value=a;const c=(CAT||[]).find(x=>x.a===a);mgrRow=null;
+      $('i_n').value=c?c.n:'';$('i_v').innerHTML=c&&c.p?c.p.map((y,k)=>'<option value="'+k+'">'+esc(y[0])+'</option>').join(''):'<option value=""></option>';
+      const A=DB.articles;if(A){const r0=A.rows.find(x=>x[col(A,'Артикул')]===a);if(r0)$('i_s').value=r0[col(A,'ID постачальника')]||''}
+      if(!$('i_s').value){const m=/^[A-Z]{2}-(\d{2})/.exec(a);if(m)$('i_s').value=m[1]}
+      try{const {j}=await worker('/mgr',{code:S.code,a});mgrRow=j.r||null}catch(e){}
+      fillI()};
+    $('i_v').onchange=fillI;
+    $('i_add').onclick=async()=>{const a=$('i_a').value.trim();if(!a&&!$('i_n').value.trim()){$('i_m').textContent='Вкажіть артикул або назву';return}
+      const vv=Array(14).fill('');vv[1]=v[F.id];vv[2]=a;vv[3]=$('i_n').value.trim();vv[4]=$('i_v').selectedOptions[0]?$('i_v').selectedOptions[0].textContent:'';vv[5]=$('i_q').value||1;vv[6]=$('i_s').value.trim();vv[7]=$('i_p').value;vv[8]=$('i_c')?$('i_c').value:'';vv[9]=$('i_f')?$('i_f').value:'';
+      $('i_add').disabled=true;$('i_m').textContent='Додаю…';
+      try{const j=await office('saveItem',{item:{v:vv,isNew:true}});DB.items=items().concat([j.item]);DB.hist=(DB.hist||[]).concat([[ddy(new Date()),v[F.id],'Позиція','Додано: '+vv[2]+' '+vv[3],ME().n]]);
+        $('i_a').value='';$('i_n').value='';$('i_p').value='';if($('i_c')){$('i_c').value='';$('i_f').value=''}$('i_q').value=1;$('i_m').textContent='Додано ✓';drawItems();drawHist();upd()}catch(e){$('i_m').innerHTML='<span class="late">'+esc(errText(e))+'</span>'}
+      $('i_add').disabled=false}}
+  if($('h_add'))$('h_add').onclick=async()=>{const t=$('h_x').value.trim();if(!t){$('h_m').textContent='Напишіть коротко, що було';return}
+    $('h_add').disabled=true;try{const j=await office('addHist',{hist:{deal:v[F.id],type:$('h_t').value,text:t}});DB.hist=(DB.hist||[]).concat([j.hist]);$('h_x').value='';$('h_m').textContent='Записано ✓';drawHist()}catch(e){$('h_m').innerHTML='<span class="late">'+esc(errText(e))+'</span>'}$('h_add').disabled=false};
+  if($('kp'))$('kp').onclick=()=>openKP(v);
   const upd=()=>{const cur=v.slice();[9,10,21,26].forEach(j=>cur[j]=$('f'+j).value);const fn=fin(cur);
     $('x_paid').textContent=usd(fn.paid);$('x_left').textContent=fn.sum!=null?usd(fn.left):'—';
     $('x_costF').textContent=fn.fact?usd(fn.costF):'—';$('x_paidF').textContent=num(cur[F.paidF])?usd(num(cur[F.paidF])):'—';$('x_comm').textContent=fn.comm?usd(fn.comm):'—';
-    $('x_prof').innerHTML=fn.profit==null?'—':'<span class="'+(fn.profit>=0?'good':'late')+'">'+usd(fn.profit)+'</span>';$('x_marg').textContent=fn.margin==null?'—':Math.round(fn.margin)+'%';
+    const pl=planFact(cur),pc=(x)=>x==null?'—':'<span class="'+(x>=0?'good':'late')+'">'+usd(x)+'</span>';
+    $('x_pp').innerHTML=pc(pl.pp);$('x_pm').textContent=pl.pm==null?'—':Math.round(pl.pm)+'%';$('x_fp').innerHTML=pc(pl.fp);$('x_fm').textContent=pl.fm==null?'—':Math.round(pl.fm)+'%';
+    const ow=factOwe(v[F.id],cur);$('x_owe').innerHTML=ow==null?'—':'<span class="'+(ow>0?'late':'good')+'">'+usd(ow)+'</span>';
     $('x_won').textContent=v[F.won]||'—';
     const pre=num(cur[F.pre]),c=fn.fact?fn.costF:fn.cost;
     $('x_note').textContent=noCost()?'':(fn.fact?'Прибуток рахується від фактичної собівартості (платежі фабриці, за доставку, інше).':fn.cost!=null?'Прибуток плановий: від планової собівартості. Фактична зʼявиться, коли запишете платежі фабриці й за доставку.':'')+(pre!=null&&c!=null&&!noCost()?(pre>=c?' Передоплата покриває собівартість ✓':' Передоплата не покриває собівартість, бракує '+usd(c-pre)+'.'):'');
@@ -831,6 +892,65 @@ function viewChina(){
      (x.work.length?'<small>Перенесені робочі дні (фабрики працюють): '+x.work.map(w=>{const d=iso2d(w);return dd(d)+' ('+WD[d.getDay()]+')'}).join(', ')+'</small>':'')+'</div>'}).join('')+'</div></section>').join('');
   h+='<section class="panel"><h2>Варто памʼятати</h2><ul style="margin:0;padding-left:18px;display:grid;gap:6px">'+CN.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p class="muted" style="font-size:13px;margin:12px 0 0">Джерела: постанови Держради КНР ('+Object.entries(CN.sources).map(([y,u])=>'<a href="'+esc(safeUrl(u))+'" target="_blank" rel="noopener">'+y+'</a>').join(', ')+'). Оновлено '+esc(CN.updated)+'.</p></section>';
   $('main').innerHTML=h;
+}
+
+/* ---------- Виробництво: статус кожного товару ---------- */
+const PROD=[{n:'Замовлення',s:[0,1]},{n:'Виробництво',s:[2,3]},{n:'Склад і інспекція в Китаї',s:[4,5,6]},{n:'Дорога й Україна',s:[7,8,9]}];
+let prodSup='';
+function viewProd(){
+  const IS=DB.itemStatuses||[],its=items().filter(x=>x.v[10]!=='Скасовано'&&x.v[10]!=='Видано клієнту');
+  const sups=[...new Set(its.map(x=>String(x.v[6]||'')).filter(Boolean))].sort();
+  $('main').innerHTML='<div class="hd"><h1>Виробництво<small>Статус кожного товару в замовленнях: від замовлення на фабриці до видачі клієнту. Агент у Китаї оновлює тут статуси й дати готовності.</small></h1></div>'+cnBanner()+
+   '<div class="tools"><select id="ps"><option value="">Усі постачальники</option>'+sups.map(x=>'<option'+(x===prodSup?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><span class="muted" style="font-size:13px">Брак підсвічено червоним. Товари додаються в картці угоди.</span></div><div class="board" id="pb"></div>';
+  $('ps').onchange=e=>{prodSup=e.target.value;draw()};
+  const draw=()=>{const vis=its.filter(x=>!prodSup||String(x.v[6])===prodSup);
+    $('pb').innerHTML=PROD.map(g=>{const names=g.s.map(i=>IS[i]);const cs=vis.filter(x=>names.includes(x.v[10])||(g.s[0]===0&&!IS.includes(x.v[10])));
+      return '<section class="col"><h2>'+esc(g.n)+'<em>'+cs.length+'</em></h2><div class="cards">'+(cs.map(x=>{const v=x.v,d=deals().find(r=>r.v[F.id]===v[1]),rd=pd(v[11]),late=rd&&days(rd)<0&&IS.indexOf(v[10])<4;
+        return '<div class="ic" style="'+(v[10]==='Виявлено брак'?'border-color:var(--red);background:#fdf1f0':'')+'"><img src="/catalog/img/'+encodeURIComponent(v[2])+'.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><div><b>'+esc(v[2])+'</b> '+esc(v[3])+' × '+esc(v[5])+'<div class="muted" style="font-size:12px">'+esc(v[4]||'')+(v[6]?' · пост. '+esc(v[6]):'')+' · '+esc(v[1])+(d&&ME().role!=='agent'?' · '+esc(String(d.v[F.client]).replace(/^Приклад:\s*/,'')):'')+'</div>'+
+          '<div class="row" style="margin:6px 0 0;gap:6px"><select data-pst="'+esc(v[0])+'">'+opt(IS,v[10])+'</select><input type="date" data-prd="'+esc(v[0])+'" value="'+toIso(v[11])+'" title="Готовність (план)" style="width:140px"></div>'+(late?'<div class="late" style="font-size:12px;margin-top:4px">Термін готовності минув</div>':'')+'</div></div>'}).join('')||'<div class="empty">Порожньо</div>')+'</div></section>'}).join('');
+    const save=async(id,k,val,el)=>{const it=items().find(x=>x.v[0]===id);const nv=it.v.slice();nv[k]=val;el.disabled=true;try{const j=await office('saveItem',{item:{v:nv}});Object.assign(it,j.item);draw()}catch(e){alert(errText(e));el.disabled=false}};
+    $('pb').querySelectorAll('[data-pst]').forEach(el=>el.onchange=()=>save(el.dataset.pst,10,el.value,el));
+    $('pb').querySelectorAll('[data-prd]').forEach(el=>el.onchange=()=>save(el.dataset.prd,11,el.value,el));};
+  draw();
+  if(!its.length)$('pb').insertAdjacentHTML('beforebegin','<div class="msg">Поки немає товарів у роботі. Додайте товари в картці угоди (блок «Товари в угоді»), і вони зʼявляться тут.</div>');
+}
+
+/* ---------- Фінанси: прогноз грошей, борг фабрикам, менеджери ---------- */
+const ETA_BY={9:45,10:40,11:35,12:30,13:21,14:18,15:14,16:3,17:1};
+function viewMoney(){
+  const all=deals().filter(r=>!isEx(r)),act=all.filter(active);
+  const wk0=new Date(T0);wk0.setDate(wk0.getDate()-((wk0.getDay()+6)%7));
+  const W8=[...Array(8)].map((_,i)=>{const a=new Date(wk0);a.setDate(a.getDate()+i*7);return {a,in:0,out:0,inL:[],outL:[]}});
+  const put=(d,amt,kind,label)=>{if(!amt||amt<=0)return;let i=Math.floor((d-wk0)/(7*864e5));if(i<0)i=0;if(i>7)return;W8[i][kind]+=amt;W8[i][kind+'L'].push(label+' '+usd(amt))};
+  let owedC=0,owedF=0,est=0;const supDebt={};
+  act.forEach(r=>{const v=r.v,i=si(v[F.status]),f=fin(v),name=v[F.id]+' '+String(v[F.client]).slice(0,18);
+    if(i===8){const pre=num(v[F.pre])||(f.sum?f.sum*0.5:0);const d=pd(v[F.date])||T0;put(d,pre-f.paid,'in',name+' (передоплата)')}
+    if(i>=9&&i<=17&&f.sum){const left=f.sum-f.paid;owedC+=Math.max(0,left);let d=pd(v[F.eta]);if(!d){d=new Date(T0);d.setDate(d.getDate()+(ETA_BY[i]||30));est++}put(d,left,'in',name+' (залишок)')}
+    const ow=factOwe(v[F.id],v);if(ow&&ow>0){owedF+=ow;if(i>=9&&i<=12)put(T0,ow,'out',name+' (фабриці)');
+      const its=dealItems(v[F.id]).filter(x=>x.v[10]!=='Скасовано'),tot=itemTotals(v[F.id]).fact||1;its.forEach(x=>{const k=String(x.v[6]||'—');supDebt[k]=(supDebt[k]||0)+ow*((num(x.v[9])||0)*(num(x.v[5])||1))/tot})}});
+  const mx=Math.max(1,...W8.map(w=>Math.max(w.in,w.out)));
+  let h='<div class="hd"><h1>Фінанси<small>Скільки грошей прийде від клієнтів і скільки треба заплатити фабрикам. Рахується з угод, товарів і платежів.</small></h1></div>'+
+   '<section class="panel" style="margin-bottom:16px"><div class="money"><div><b>'+usd(owedC)+'</b>клієнти ще винні (угоди у виконанні)</div><div><b class="late">'+usd(owedF)+'</b>ми винні фабрикам</div><div><b class="good">'+usd(W8.slice(0,4).reduce((a,w)=>a+w.in,0))+'</b>очікуємо за 4 тижні</div><div><b>'+usd(W8.slice(0,4).reduce((a,w)=>a+w.out,0))+'</b>платити за 4 тижні</div></div></section>'+
+   '<div class="ov"><section class="panel"><h2>Прогноз на 8 тижнів</h2><div class="wk" style="margin-bottom:6px"><span></span><span class="muted">надійде від клієнтів</span><span class="muted" style="text-align:right">заплатити фабрикам</span></div>'+
+   W8.map(w=>'<div class="wk" title="'+esc(w.inL.concat(w.outL).join('\n'))+'" style="margin-bottom:6px"><span class="n">з '+dd(w.a)+'</span><span style="display:flex;gap:6px;align-items:center"><i class="b in" style="width:'+(w.in/mx*100)+'%"></i><span class="n">'+(w.in?usd(w.in):'')+'</span></span><span style="display:flex;gap:6px;align-items:center;justify-content:flex-end"><span class="n">'+(w.out?usd(w.out):'')+'</span><i class="b out" style="width:'+(w.out/mx*100)+'%"></i></span></div>').join('')+
+   '<p class="muted" style="font-size:13px;margin:10px 0 0">Передоплата — за датою кроку угоди «Очікуємо передоплату». Залишок — за датою «Очікуємо у Львові»'+(est?'; для '+est+' угод без цієї дати строк оцінено за етапом':'')+'. Борг фабриці — одразу, поки товар у фабрики. Наведіть на тиждень, щоб побачити угоди.</p></section>'+
+   '<section class="panel"><h2>Борг фабрикам</h2>'+(Object.keys(supDebt).length?'<table class="mini"><tbody>'+Object.entries(supDebt).sort((a,b)=>b[1]-a[1]).map(([k,x])=>{const sr=DB.suppliers&&DB.suppliers.rows.find(r=>String(r[0]).trim()===k);return '<tr><td>'+esc(k)+(sr?' · '+esc(sr[col(DB.suppliers,'Фабрика')]||sr[1]):'')+'</td><td class="n" style="text-align:right"><b>'+usd(x)+'</b></td></tr>'}).join('')+'</tbody></table>':'<p class="muted" style="margin:0">Боргів немає або в угодах ще немає товарів із ціною фабриці.</p>')+
+   '<p class="muted" style="font-size:13px;margin:10px 0 0">Борг = товари угоди за ціною фабриці мінус платежі «Фабриці» по цій угоді.</p></section></div>';
+  /* менеджери */
+  const ppl=[...new Set(all.map(r=>r.v[F.who]).filter(Boolean).concat(people()))],C=DB.comm||{};
+  const rows=ppl.map(n=>{const my=all.filter(r=>r.v[F.who]===n),won=my.filter(r=>pd(r.v[F.won])),wonM=won.filter(r=>monthKey(pd(r.v[F.won]))===THIS),lost=my.filter(r=>r.v[F.status]==='Втрачено');
+    const rev=wonM.reduce((a,r)=>a+(num(r.v[F.sum])||0),0),prof=wonM.reduce((a,r)=>{const p=planFact(r.v);return a+((p.fp!=null?p.fp:p.pp)||0)},0);
+    const c=C[n],com=c?wonM.reduce((a,r)=>{const p=planFact(r.v),base=c.base==='sum'?(num(r.v[F.sum])||0):((p.fp!=null?p.fp:p.pp)||0);return a+base*c.pct/100+(c.fix||0)},0):0;
+    const od=my.filter(r=>flags(r).has('overdue')).length,ot=tasks().filter(t=>!isDone(t)&&t.v[T.who]===n&&pd(t.v[T.due])&&days(pd(t.v[T.due]))<0).length;
+    return {n,act:my.filter(active).length,newM:my.filter(r=>monthKey(pd(r.v[F.created]))===THIS).length,wonM:wonM.length,conv:won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100):null,rev,prof,com,c,od,ot}}).filter(x=>x.act||x.newM||x.wonM||x.c);
+  h+='<section class="panel" style="margin-top:16px"><h2>Менеджери: цей місяць</h2><div class="tbl"><table><thead><tr><th>Хто</th><th>Активні</th><th>Нові</th><th>Оплачені</th><th>Конверсія</th><th>Виручка</th><th>Прибуток</th><th>Прострочено</th><th>Комісія</th></tr></thead><tbody>'+
+   (rows.map(x=>'<tr><td><b>'+esc(x.n)+'</b></td><td class="n">'+x.act+'</td><td class="n">'+x.newM+'</td><td class="n">'+x.wonM+'</td><td class="n">'+(x.conv==null?'—':x.conv+'%')+'</td><td class="n">'+usd(x.rev)+'</td><td class="n">'+usd(x.prof)+'</td><td class="n '+(x.od+x.ot?'late':'')+'">'+x.od+' угод · '+x.ot+' задач</td><td class="n"><b>'+usd(x.com)+'</b><br><span class="muted" style="font-size:12px">'+(x.c?(x.c.pct?x.c.pct+'% від '+(x.c.base==='sum'?'суми':'прибутку'):'')+(x.c.fix?(x.c.pct?' + ':'')+usd(x.c.fix)+'/угода':''):'ставку не задано')+'</span></td></tr>').join('')||'<tr><td colspan="9" class="muted">Даних ще немає.</td></tr>')+'</tbody></table></div>'+
+   '<p class="muted" style="font-size:13px">Конверсія = оплачені ÷ (оплачені + втрачені) за весь час. Прибуток — фактичний, якщо є платежі фабриці, інакше плановий. Комісія рахується з угод, оплачених цього місяця.</p>'+
+   (ME().role==='owner'?'<h2 style="margin-top:14px">Ставка комісії</h2><div class="g" style="max-width:720px"><label>Хто<select id="c_n">'+opt(people(),'')+'</select></label><label>Від чого<select id="c_b"><option value="profit">від прибутку</option><option value="sum">від суми угоди</option></select></label><label>Відсоток, %<input id="c_p" type="number" min="0" max="100" step="0.5" value="0"></label><label>Плюс фіксовано за угоду, $<input id="c_f" type="number" min="0" step="1" value="0"></label><div class="w"><button type="button" class="btn dark" id="c_s">Зберегти ставку</button> <span class="muted" id="c_m" style="font-size:13px"></span></div></div>':'')+'</section>';
+  $('main').innerHTML=h;
+  if($('c_n')){$('c_n').onchange=()=>{const c=C[$('c_n').value];$('c_b').value=c?c.base:'profit';$('c_p').value=c?c.pct:0;$('c_f').value=c?c.fix||0:0};
+    $('c_s').onclick=async()=>{const n=$('c_n').value;if(!n){$('c_m').textContent='Виберіть людину';return}$('c_s').disabled=true;
+      try{const j=await office('setComm',{comm:{n,base:$('c_b').value,pct:$('c_p').value,fix:$('c_f').value}});DB.comm=j.comm;viewMoney()}catch(e){$('c_s').disabled=false;$('c_m').innerHTML='<span class="late">'+esc(errText(e))+'</span>'}}}
 }
 
 /* ---------- події ---------- */

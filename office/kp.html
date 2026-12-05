@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Комерційна пропозиція — Accenter</title>
+<link rel="icon" href="/assets/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Комерційна пропозиція з товарів угоди. Друк → «Зберегти як PDF». Без собівартості й даних постачальників. */
+:root{--ink:#1b1a18;--mute:#6f685e;--line:#e3dbcd;--gold:#c9a063;--band:#1d1a16}
+*{box-sizing:border-box}
+body{margin:0;background:#efe9df;color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+.bar{position:sticky;top:0;background:var(--band);color:#f3ede3;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;z-index:5}
+.bar b{flex:1;font-weight:600}
+.bar button,.bar a{font:600 14px Inter,sans-serif;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;text-decoration:none}
+.bar .go{background:var(--gold);color:#1b1a18}.bar .ln{background:transparent;color:#f3ede3;border:1px solid #4a443b}
+.bar label{display:flex;align-items:center;gap:6px;font-size:13px;color:#cfc6b8}
+.bar input,.bar select{font:14px Inter,sans-serif;border-radius:8px;border:1px solid #4a443b;background:#2a2621;color:#f3ede3;padding:6px 8px;width:auto}
+.page{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:16mm 15mm;box-shadow:0 6px 30px rgba(0,0,0,.12)}
+.hd{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.logo{font:600 26px/1 Lora,Georgia,serif;letter-spacing:.12em}
+.logo small{display:block;font:500 11px Inter,sans-serif;letter-spacing:.04em;color:var(--mute);margin-top:6px}
+.meta{text-align:right;font-size:13px;color:var(--mute)}
+.meta b{display:block;font:600 18px Lora,serif;color:var(--ink)}
+h2{font:600 15px Inter,sans-serif;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:6px 4px}
+td{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td img{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;background:#f3eee6}
+.tot td{border:0;font-weight:700;font-size:16px;padding-top:12px}
+.cond{margin:6px 0 0;padding-left:18px}
+.cond li{margin:3px 0}
+.ft{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute)}
+[contenteditable]:hover{outline:1px dashed var(--gold)}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}@page{size:A4;margin:14mm}[contenteditable]:hover{outline:0}}
+@media(max-width:820px){.page{width:auto;margin:8px;padding:16px}}
+</style>
+</head><body>
+<div class="bar"><b>Комерційна пропозиція</b>
+ <label>Передоплата, % <input id="av" type="number" min="0" max="100" value="50" style="width:64px"></label>
+ <label>Дійсна, днів <input id="vd" type="number" min="1" max="60" value="7" style="width:56px"></label>
+ <label>Знижка, % <input id="ds" type="number" min="0" max="50" value="0" style="width:56px"></label>
+ <button class="go" type="button" id="pr">Зберегти PDF / друк</button><a class="ln" href="/office/#crm">До CRM</a></div>
+<div class="page" id="pg"><p>Завантажую…</p></div>
+<script>
+{
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
+let D=null,CAT=[];try{D=JSON.parse(localStorage.getItem('accKP')||'null')}catch(e){}
+const pg=document.getElementById('pg');
+if(!D){pg.innerHTML='<p>Відкрийте КП з картки угоди в офісі (кнопка «Комерційна пропозиція»).</p>'}
+else{
+  if(D.sum&&D.pre)document.getElementById('av').value=Math.round(D.pre/D.sum*100);
+  fetch('/catalog/data.json').then(r=>r.json()).then(j=>{CAT=j;draw()}).catch(()=>draw());
+  ['av','vd','ds'].forEach(id=>document.getElementById(id).oninput=draw);
+  document.getElementById('pr').onclick=()=>window.print();
+}
+function draw(){
+  const AV=Math.max(0,Math.min(100,+document.getElementById('av').value||0)),VD=+document.getElementById('vd').value||7,DS=Math.max(0,Math.min(50,+document.getElementById('ds').value||0));
+  const rows=D.items.map(x=>{const c=CAT.find(y=>y.a===x.a)||{};return {a:x.a,n:x.n||c.n||x.a,l:x.l,q:x.q,p:x.p||(c.p&&c.p[0]?c.p[0][1]:0),d:c.d||'',m:(c.m||[]).slice(0,3).join(', ')}});
+  const sub=rows.reduce((s,r)=>s+r.p*r.q,0),disc=DS?Math.round(sub*DS/100):0,total=sub-disc;
+  const till=new Date(Date.now()+VD*864e5).toLocaleDateString('uk-UA'),sea=/мор/i.test(D.ship||'');
+  pg.innerHTML='<div class="hd"><div class="logo">ACCENTER<small>Авторські меблі напряму з фабрик · accenter.agency</small></div><div class="meta"><b>Комерційна пропозиція</b>№ '+esc(D.id)+' від '+esc(D.date)+'<br>дійсна до '+till+'</div></div>'+
+   '<h2>Для: <span contenteditable="true">'+esc(D.client)+'</span></h2>'+
+   '<table><thead><tr><th></th><th>Модель</th><th class="n">К-сть</th><th class="n">Ціна</th><th class="n">Сума</th></tr></thead><tbody>'+
+   rows.map(r=>'<tr><td style="width:72px"><img src="/catalog/img/'+encodeURIComponent(r.a)+'.jpg" alt="" onerror="this.style.visibility=\'hidden\'"></td><td><b>'+esc(r.n)+'</b><br><span style="color:var(--mute);font-size:12px">'+esc(r.a)+(r.l?' · '+esc(r.l):'')+(r.m?' · '+esc(r.m):'')+'</span></td><td class="n">'+r.q+'</td><td class="n">'+usd(r.p)+'</td><td class="n">'+usd(r.p*r.q)+'</td></tr>').join('')+
+   (disc?'<tr><td></td><td colspan="3">Знижка '+DS+'%</td><td class="n">−'+usd(disc)+'</td></tr>':'')+
+   '<tr class="tot"><td></td><td colspan="3">Разом</td><td class="n">'+usd(total)+'</td></tr></tbody></table>'+
+   '<h2>Умови</h2><ul class="cond">'+
+   '<li>Ціни в доларах США з доставкою до Львова ('+(sea?'морем, 2–3 місяці':'залізницею, 30–40 днів')+'); курс фіксуємо в день оплати.</li>'+
+   '<li>Передоплата '+AV+'% — '+usd(total*AV/100)+', решта '+(100-AV)+'% — '+usd(total-total*AV/100)+' на етапі доставки.</li>'+
+   '<li>Виготовлення під замовлення: розмір, колір і оздоблення погоджуємо до запуску.</li>'+
+   '<li>Перед відправкою надсилаємо фото й відео саме вашого виробу.</li>'+
+   '<li>Фабрики перевірені за державними реєстрами Китаю.</li>'+
+   '<li>Доставка по Україні — за тарифом перевізника. Оплата в доларах, гривнях (зокрема на рахунок ФОП / ТОВ), готівкою в офісі у Львові.</li></ul>'+
+   '<div class="ft"><span>Менеджер: <span contenteditable="true">'+esc(D.mgr||'Accenter')+'</span></span><span>073 505 85 04 · Viber, Telegram · accenter.agency</span></div>';
+}
+}
+</script>
+</body></html>

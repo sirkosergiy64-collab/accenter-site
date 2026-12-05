@@ -24,5 +24,5 @@ jobs:
               j=json.load(urllib.request.urlopen(r))
               if 'error' in j: print('code ok' if code!='WRONG-CODE' else 'wrong code →', j); continue
               d=j.get('deals') or {}; s=j.get('suppliers') or {}; a=j.get('articles') or {}
-              print('who=',j.get('who',{}).get('role'),'deals=',len(d.get('rows',[])),'head=',(d.get('head') or [])[21:23],'statuses=',len((j.get('ref') or {}).get('statuses',[])),'suppliers=',len(s.get('rows',[])),'articles=',len(a.get('rows',[])),'settings=',len(j.get('settings') or {}),'tasks=',len((j.get('tasks') or {}).get('rows',[])) if 'tasks' in j else 'нема (v1)','radar=','є' if 'radar' in j else 'нема (v1)','people=',len(j.get('people') or []))
+              print('who=',j.get('who',{}).get('role'),'deals=',len(d.get('rows',[])),'head=',(d.get('head') or [])[21:23],'statuses=',len((j.get('ref') or {}).get('statuses',[])),'suppliers=',len(s.get('rows',[])),'articles=',len(a.get('rows',[])),'settings=',len(j.get('settings') or {}),'tasks=',len((j.get('tasks') or {}).get('rows',[])) if 'tasks' in j else 'нема (v1)','radar=','є' if 'radar' in j else 'нема (v1)','people=',len(j.get('people') or []),'items=',len(j.get('items') or []) if 'items' in j else 'нема (v3)','hist=','є' if 'hist' in j else 'нема (v3)')
           P
