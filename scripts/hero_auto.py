@@ -30,8 +30,17 @@ SCENES = [
     ('dining',  [('Обідній стіл', 'Обідні столи', None), ('Люстра', 'Світильники', 'lyustry'), ('Буфет', 'Буфети', None),
                  ('Картина', 'Картини', None), ('Арт-об’єкт', 'Арт-об’єкти', None), ('Бра', 'Світильники', 'bra')]),
 ]
+# Корпусні меблі: комоди, шафи, консолі, буфети — чергуються з іншими сценами
+CAB = [
+    ('living',  [('Комод', 'Комоди', None), ('Шафа-вітрина', 'Шафи й вітрини', None), ('Крісло', 'Крісла', 'dlia-vidpochynku'),
+                 ('Настільна лампа', 'Світильники', ['nastilni', 'nichnyky']), ('Картина', 'Картини', None), ('Арт-об’єкт', 'Арт-об’єкти', None)]),
+    ('living',  [('Консоль', 'Консолі', None), ('Буфет', 'Буфети', None), ('Торшер', 'Світильники', 'torshery'),
+                 ('Картина', 'Картини', None), ('Арт-об’єкт', 'Арт-об’єкти', None), ('Крісло', 'Крісла', 'dlia-vidpochynku')]),
+]
+SCENES = [x for pair in zip(SCENES, CAB + CAB) for x in pair]
 STYLES = ['living', 'classic', 'scandi', 'dark']
 n = int(datetime.date.today().strftime('%j')) // 2 + int(os.environ.get('HERO_SHIFT', '0'))
+if os.environ.get('HERO_KIND'): n = int(os.environ['HERO_KIND'])
 kind, plan = SCENES[n % len(SCENES)]
 style = 'bedroom' if kind == 'bedroom' else ('classic' if kind == 'dining' and n % 2 else STYLES[n % len(STYLES)])
 if kind == 'dining' and style == 'living': style = 'scandi'
