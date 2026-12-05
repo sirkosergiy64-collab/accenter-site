@@ -53,7 +53,7 @@ jobs:
             CID=$(curl -s "https://api.telegram.org/bot$TG_TOKEN/getUpdates" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);const c=(j.result||[]).map(u=>(u.message||{}).chat).filter(c=>c&&c.type==='private').pop();console.log(c?c.id:'')}catch(_){console.log('')}})")
             if [ -n "$CID" ]; then
               echo "::add-mask::$CID"; printf '%s' "$CID" | npx -y wrangler@4 secret put TG_CHAT
-              curl -s -o /dev/null -w "Тестове повідомлення: %{http_code}\n" -X POST "https://api.telegram.org/bot$TG_TOKEN/sendMessage" -d chat_id="$CID" --data-urlencode "text=✅ Сповіщення про нові заявки з accenter.agency підключено."
+              echo "Чат для заявок підключено (тестове повідомлення більше не надсилається при кожному розгортанні)"
             else echo "Чат не знайдено — напишіть боту /start і запустіть ще раз"; fi
           fi
       - name: Адреса Worker
