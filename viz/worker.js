@@ -79,22 +79,70 @@ async function sha(t) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+/* Команда (05.12.2026): код → KV c:<sha> = {role, n, own, nocost}; вимкнений код → rv:<sha> (не воскресає при повторному завантаженні). */
+async function member(env, code) {
+  code = String(code || '').trim().toUpperCase().slice(0, 40);
+  if (!code) return null;
+  const h = await sha(code);
+  if (await env.VIZ.get('rv:' + h)) return null;
+  const r = await env.VIZ.get('c:' + h, 'json');
+  return r ? { ...r, h } : null;
+}
+const ROLES = ['mgr', 'agent', 'partner'];
+function newCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(12));
+  let s = ''; for (let i = 0; i < 12; i++) { s += A[b[i] % A.length]; if (i === 3 || i === 7) s += '-'; }
+  return s;
+}
+async function team(body, req, env, o) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', fk = 'f:' + ip + ':' + new Date().toISOString().slice(0, 13);
+  const fails = +(await env.VIZ.get(fk) || 0);
+  if (fails >= 20) return json(o, { error: 'limit' }, 429);
+  const me = await member(env, body.code);
+  if (!me) { await kvPut(env, fk, String(fails + 1), { expirationTtl: 7200 }); return json(o, { error: 'code' }, 403); }
+  if (me.role !== 'owner') return json(o, { error: 'role' }, 403);
+  const H = /^[0-9a-f]{64}$/, act = body.act;
+  if (act === 'add') {
+    const n = clean(body.n, 40), role = ROLES.includes(body.role) ? body.role : '';
+    if (!n || !role) return json(o, { error: 'fields' }, 400);
+    const code = newCode(), h = await sha(code);
+    await env.VIZ.put('c:' + h, JSON.stringify({ role, n, own: !!body.own, nocost: !!body.nocost, t: new Date().toISOString().slice(0, 10), by: me.n || '' }));
+    return json(o, { ok: 1, code, h });
+  }
+  if (act === 'set' || act === 'del') {
+    const h = String(body.h || '');
+    if (!H.test(h) || h === me.h) return json(o, { error: 'bad' }, 400);
+    const r = await env.VIZ.get('c:' + h, 'json');
+    if (!r || r.role === 'owner') return json(o, { error: 'bad' }, 400);
+    if (act === 'del') { await env.VIZ.put('rv:' + h, '1'); await env.VIZ.delete('c:' + h); return json(o, { ok: 1 }); }
+    if (body.n !== undefined) r.n = clean(body.n, 40) || r.n;
+    if (ROLES.includes(body.role)) r.role = body.role;
+    if (body.own !== undefined) r.own = !!body.own;
+    if (body.nocost !== undefined) r.nocost = !!body.nocost;
+    await env.VIZ.put('c:' + h, JSON.stringify(r));
+    return json(o, { ok: 1 });
+  }
+  const ks = (await env.VIZ.list({ prefix: 'c:', limit: 1000 })).keys.map((k) => k.name);
+  const rows = await Promise.all(ks.map(async (k) => { const h = k.slice(2); if (await env.VIZ.get('rv:' + h)) return null; const r = await env.VIZ.get(k, 'json'); return r ? { h, n: r.n || '', role: r.role, own: !!r.own, nocost: !!r.nocost, t: r.t || '', me: h === me.h } : null; }));
+  return json(o, { ok: 1, team: rows.filter(Boolean) });
+}
 async function mgr(body, req, env, o) {
   const ip = req.headers.get('CF-Connecting-IP') || 'x', fk = 'f:' + ip + ':' + new Date().toISOString().slice(0, 13);
   const fails = +(await env.VIZ.get(fk) || 0);
   if (fails >= 20) return json(o, { error: 'limit' }, 429);
-  const code = String(body.code || '').trim().toUpperCase().slice(0, 40);
-  const role = code ? await env.VIZ.get('c:' + await sha(code), 'json') : null;
+  const role = await member(env, body.code);
   if (!role) { await kvPut(env, fk, String(fails + 1), { expirationTtl: 7200 }); return json(o, { error: 'code' }, 403); }
+  const who = { role: role.role, n: role.n, own: !!role.own, nocost: !!role.nocost };
   const a = String(body.a || '');
-  if (!a) return json(o, { role: role.role, n: role.n });
+  if (!a) return json(o, who);
   if (!ART.test(a)) return json(o, { error: 'bad' }, 400);
   let m = null;
   const sh = await env.VIZ.get('ms:' + shard(a), 'json');   // 16 шматків замість 1500 ключів (ліміт записів KV)
   if (sh) m = sh[a] || null; else m = await env.VIZ.get('m:' + a, 'json');
-  if (!m) return json(o, { role: role.role, n: role.n, none: 1 });
-  if (role.role === 'mgr') delete m.s;
-  return json(o, { role: role.role, n: role.n, ...m });
+  if (!m) return json(o, { ...who, none: 1 });
+  if (role.role === 'mgr' || role.role === 'partner') delete m.s;
+  if (role.nocost && Array.isArray(m.r)) m.r = m.r.map((x) => ({ l: x.l, pr: x.pr, psea: x.psea, w: x.w }));   // без собівартості: лише ціни клієнту
+  return json(o, { ...who, ...m });
 }
 
 /* Заявки з кошика (04.12.2026): KV lead:<час>, сповіщення в Telegram (секрети TG_TOKEN, TG_CHAT — необов'язково). */
@@ -129,8 +177,7 @@ async function lead(body, req, env, o) {
   return json(o, { ok: 1, id });
 }
 async function leads(body, req, env, o) {
-  const code = String(body.code || '').trim().toUpperCase().slice(0, 40);
-  const role = code ? await env.VIZ.get('c:' + await sha(code), 'json') : null;
+  const role = await member(env, body.code);
   if (!role) return json(o, { error: 'code' }, 403);
   if (role.role === 'agent') return json(o, { role: role.role, leads: null });   // агент у Китаї не бачить контактів клієнтів
   if (body.count) return json(o, { n: +(await env.VIZ.get('leadnew') || 0) });
@@ -160,6 +207,7 @@ export default {
     if (path === '/mgr') return mgr(body, req, env, o);
     if (path === '/lead') return lead(body, req, env, o);
     if (path === '/leads') return leads(body, req, env, o);
+    if (path === '/team') return team(body, req, env, o);
     const items = (Array.isArray(body.items) ? body.items : [])
       .filter((x) => x && ART.test(String(x.a || '')))
       .slice(0, MAX_ITEMS)
