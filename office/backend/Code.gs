@@ -24,18 +24,34 @@ const BASE_ID = '1wafc27npsacx3Sw28JZjDnPafMM7WuMr0vc6gchqe7I';
 const WORKER = 'https://accenter-viz.sirkosergiy64.workers.dev';
 const TZ = 'Europe/Kiev';
 const DEAL_SHEET = 'Угоди';
-const DATE_COL = [1, 15, 19];          // B Створено, P Дата кроку, T Очікуємо у Львові
-const NUM_COL = [9, 10, 11, 21];       // J Сума, K Передоплата, L Оплачено, V Собівартість
+const DATE_COL = [1, 15, 19, 29];      // B Створено, P Дата кроку, T Очікуємо у Львові, AD Дата передоплати
+const NUM_COL = [9, 10, 11, 21, 23, 26, 27, 28]; // J Сума, K Передоплата, L Оплачено, V План. собівартість, X Бюджет, AA Комісія %, AB Факт. собівартість, AC Оплачено фабриці
 const FORMULA_COL = 12;                // M Залишок — формула, не чіпаємо
-const EXTRA_HEAD = { 21: 'Собівартість, $', 22: 'Оновлено' };
-const WIDTH = 23;                      // A..W
+const EXTRA_HEAD = { 21: 'Собівартість, $', 22: 'Оновлено', 23: 'Бюджет клієнта, $', 24: 'Причина втрати', 25: 'Проблема', 26: 'Комісія дизайнеру, %', 27: 'Фактична собівартість, $', 28: 'Оплачено фабриці, $', 29: 'Дата передоплати' };
+const WIDTH = 30;                      // A..AD
+const COST_COLS = [21, 27, 28];        // приховуються для «без собівартості»
+const WON = 'Передоплату отримано';
+const PAY_SHEET = 'Платежі';
+const PAY_HEAD = ['ID', 'Дата', 'Угода', 'Тип', 'Сума, $', 'Сума у валюті', 'Валюта', 'Коментар', 'Хто', 'Записано'];
+const PAY_CLIENT = 'Від клієнта';
+const PAY_COST = ['Фабриці', 'Доставка', 'Інше'];
+const LOG_SHEET = 'Журнал';
+/* Автозадачі при зміні статусу: [назва задачі, через скільки днів] */
+const AUTO_TASKS = {
+  'Пропозицію надіслано': ['Звʼязатися з клієнтом щодо пропозиції', 2],
+  'Передоплату отримано': ['Передати замовлення фабриці', 1],
+  'На складі в Китаї': ['Інспекція товару, фото й відео клієнту', 2],
+  'Прибуло до Львова': ['Отримати залишок оплати й відправити клієнту', 1],
+  'Виконано': ['Попросити відгук і фото в інтерʼєрі', 7],
+  'Відкладено': ['Нагадати клієнту про пропозицію', 30]
+};
 const TASK_SHEET = 'Задачі';
 const TASK_HEAD = ['ID', 'Створено', 'Задача', 'Відповідальний', 'Термін', 'Статус', 'Угода', 'Автор', 'Коментар', 'Оновлено'];
 const RADAR_SHEET = 'Радар';
 const RADAR_HEAD = ['ID', 'Дата', 'Категорія', 'Назва', 'Фото', 'Посилання', 'Ціна, ¥', 'Продажі', 'Повторні, %', 'Фабрика', 'Реєстр', 'Маржа, $', 'Оцінка', 'Чому', 'Рішення', 'Хто вирішив', 'Коментар', 'Артикул'];
 const DEFAULT_PEOPLE = ['ШІ-менеджер', 'Менеджер', 'Сергій'];
 
-function doGet() { return out({ ok: true, app: 'Accenter office', v: 2 }); }
+function doGet() { return out({ ok: true, app: 'Accenter office', v: 3 }); }
 
 function doPost(e) {
   let q = {};
@@ -52,7 +68,7 @@ function doPost(e) {
     }
     if (q.action === 'saveSupplier') {
       if (R !== 'owner' && R !== 'agent') return out({ error: 'role' });
-      return out({ ok: true, supplier: saveSupplier(q.supplier || {}) });
+      return out({ ok: true, supplier: saveSupplier(Object.assign({}, q.supplier || {}, { who: who })) });
     }
     if (q.action === 'saveTask') {
       if (R === 'partner') return out({ error: 'role' });
@@ -61,6 +77,10 @@ function doPost(e) {
     if (q.action === 'saveRadar') {
       if (R !== 'owner') return out({ error: 'role' });
       return out({ ok: true, item: saveRadar(q.item || {}, who) });
+    }
+    if (q.action === 'savePayment') {
+      if (R !== 'owner' && R !== 'mgr') return out({ error: 'role' });
+      return out(Object.assign({ ok: true }, savePayment(q.payment || {}, who)));
     }
     if (q.action === 'setPeople') {
       if (R !== 'owner') return out({ error: 'role' });
@@ -101,13 +121,17 @@ function auth(code) {
 /* ---------- читання ---------- */
 function boot(who) {
   const R = who.role;
+  migrate();
   const res = { who: who, now: Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm'), people: getPeople() };
   if (R !== 'agent') {
     const d = readDeals();
     if (who.own && R === 'mgr') d.rows = d.rows.filter(function (r) { return String(r.v[16]).trim() === who.n; });
-    if (who.nocost) d.rows.forEach(function (r) { r.v[21] = ''; });
+    if (who.nocost) d.rows.forEach(function (r) { COST_COLS.forEach(function (j) { r.v[j] = ''; }); });
     res.deals = d; res.ref = readRef();
+    const ids = d.rows.map(function (r) { return String(r.v[0]); });
+    res.payments = readPayments().filter(function (p) { return ids.indexOf(String(p.v[2])) > -1 && (!who.nocost || p.v[3] === PAY_CLIENT); });
   }
+  if (R === 'owner') res.log = readLog(150);
   if (R === 'owner' || R === 'agent') { res.suppliers = readTable(BASE_ID, 'Постачальники'); res.articles = readTable(BASE_ID, 'Артикули Accenter'); }
   if (R !== 'partner') res.tasks = readTasks(who);
   if (R === 'owner') { radarSheet(); res.radar = readTable(BASE_ID, RADAR_SHEET); }
@@ -144,7 +168,7 @@ function readDeals() {
 }
 
 function readRef() {
-  const v = SpreadsheetApp.openById(CRM_ID).getSheetByName('Довідник').getRange('A1:F40').getDisplayValues();
+  const v = SpreadsheetApp.openById(CRM_ID).getSheetByName('Довідник').getRange('A1:F60').getDisplayValues();
   const statuses = [], lists = {};
   let cur = null;
   v.slice(1).forEach(function (r) {
@@ -213,7 +237,10 @@ function saveDeal(d, who) {
       const cur = String(sh.getRange(row, 17).getValue()).trim();
       if (cur !== who.n) throw new Error('Це угода іншого менеджера');
     }
-    if (who.nocost) v[21] = row && !d.isNew ? sh.getRange(row, 22).getValue() : '';
+    const old = !d.isNew ? sh.getRange(row, 1, 1, WIDTH).getValues()[0].map(fmt) : null;
+    if (who.nocost) COST_COLS.forEach(function (j) { v[j] = old ? old[j] : ''; });
+    if (String(v[13]).trim() === 'Втрачено' && !String(v[24]).trim()) throw new Error('Вкажіть причину втрати');
+    if (String(v[13]).trim() === WON && !String(v[29]).trim()) v[29] = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy');
     v[0] = id;
     v[22] = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm') + ' · ' + (who.n || who.role);
     const cells = v.map(function (x, j) {
@@ -224,10 +251,25 @@ function saveDeal(d, who) {
     sh.getRange(row, 1, 1, FORMULA_COL).setValues([cells.slice(0, FORMULA_COL)]);
     sh.getRange(row, FORMULA_COL + 2, 1, WIDTH - FORMULA_COL - 1).setValues([cells.slice(FORMULA_COL + 1)]);
     [2, 16, 20].forEach(function (c) { sh.getRange(row, c).setNumberFormat('dd.mm.yyyy'); });
-    [10, 11, 12, 22].forEach(function (c) { sh.getRange(row, c).setNumberFormat('$#,##0;($#,##0);"-"'); });
+    [10, 11, 12, 22, 24, 28, 29].forEach(function (c) { sh.getRange(row, c).setNumberFormat('$#,##0;($#,##0);"-"'); });
+    sh.getRange(row, 30).setNumberFormat('dd.mm.yyyy');
     SpreadsheetApp.flush();
     const back = sh.getRange(row, 1, 1, WIDTH).getValues()[0].map(fmt);
-    return { row: row, v: back };
+    const head = sh.getRange(1, 1, 1, WIDTH).getValues()[0];
+    if (!old) log(who, 'Нова угода', id, String(back[2]));
+    else {
+      const ch = [];
+      back.forEach(function (x, j) { if (j !== 22 && j !== FORMULA_COL && String(x) !== String(old[j])) ch.push(head[j] + ': ' + (old[j] === '' ? '—' : old[j]) + ' → ' + (x === '' ? '—' : x)); });
+      if (ch.length) log(who, 'Зміна угоди', id, ch.join('; '));
+    }
+    const st = String(back[13]).trim();
+    let auto = null;
+    if (AUTO_TASKS[st] && (!old || String(old[13]).trim() !== st)) {
+      const due = new Date(); due.setDate(due.getDate() + AUTO_TASKS[st][1]);
+      auto = saveTask({ isNew: true, v: ['', '', AUTO_TASKS[st][0] + ' · ' + back[2], back[16] || who.n, Utilities.formatDate(due, TZ, 'dd.MM.yyyy'), 'Відкрита', id, '', 'Створено автоматично: статус «' + st + '»', ''] }, { n: 'Офіс (авто)', role: 'owner' }, true);
+    }
+    if (who.nocost) COST_COLS.forEach(function (j) { back[j] = ''; });
+    return { row: row, v: back, autoTask: auto };
   } finally { lock.releaseLock(); }
 }
 
@@ -240,6 +282,7 @@ function saveSupplier(s) {
     if (String(v[i][0]).trim() === String(s.id || '').trim()) {
       if (cSt > -1 && s.status !== undefined) sh.getRange(i + 1, cSt + 1).setValue(String(s.status).slice(0, 200));
       if (cNo > -1 && s.notes !== undefined) sh.getRange(i + 1, cNo + 1).setValue(String(s.notes).slice(0, 5000));
+      log(s.who || {}, 'Нотатки постачальника', s.id, String(s.status || ''));
       return sh.getRange(i + 1, 1, 1, head.length).getDisplayValues()[0];
     }
   }
@@ -283,9 +326,9 @@ function readTasks(who) {
   if (who.role !== 'owner' && who.own) rows = rows.filter(function (r) { return r.v[3] === who.n || r.v[7] === who.n; });
   return { head: TASK_HEAD, rows: rows };
 }
-function saveTask(t, who) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+function saveTask(t, who, nested) {
+  const lock = nested ? null : LockService.getScriptLock();
+  if (lock) lock.waitLock(20000);
   try {
     const sh = taskSheet(), n = Math.max(sh.getLastRow(), 1);
     const ids = sh.getRange(1, 1, n, 1).getValues().map(function (r) { return String(r[0]).trim(); });
@@ -309,8 +352,9 @@ function saveTask(t, who) {
     v[9] = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm') + ' · ' + (who.n || who.role);
     sh.getRange(row, 1, 1, TASK_HEAD.length).setValues([v.map(function (x) { return x instanceof Date ? x : String(x === null || x === undefined ? '' : x).slice(0, 2000); })]);
     SpreadsheetApp.flush();
+    if (!nested) log(who, t.isNew === true ? 'Нова задача' : 'Зміна задачі', id, String(v[2]).slice(0, 200) + ' · ' + v[3] + ' · ' + v[5]);
     return { row: row, v: sh.getRange(row, 1, 1, TASK_HEAD.length).getValues()[0].map(function (x) { return x instanceof Date ? Utilities.formatDate(x, TZ, 'dd.MM.yyyy') : x; }) };
-  } finally { lock.releaseLock(); }
+  } finally { if (lock) lock.releaseLock(); }
 }
 
 /* ---------- радар новинок (заповнює щотижнева добірка, вирішує власник) ---------- */
@@ -332,8 +376,115 @@ function saveRadar(it, who) {
       if (it.decision !== undefined) sh.getRange(i + 1, cD + 1).setValue(String(it.decision).slice(0, 40));
       sh.getRange(i + 1, cW + 1).setValue((who.n || who.role) + ' · ' + Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy'));
       if (it.comment !== undefined) sh.getRange(i + 1, cC + 1).setValue(String(it.comment).slice(0, 1000));
+      log(who, 'Радар: рішення', it.id, String(it.decision || '—'));
       return sh.getRange(i + 1, 1, 1, head.length).getDisplayValues()[0];
     }
   }
   throw new Error('Модель ' + it.id + ' не знайдено в радарі');
+}
+
+/* ---------- платежі ---------- */
+function paySheet() {
+  const ss = SpreadsheetApp.openById(CRM_ID);
+  let sh = ss.getSheetByName(PAY_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(PAY_SHEET);
+    sh.getRange(1, 1, 1, PAY_HEAD.length).setValues([PAY_HEAD]).setFontWeight('bold').setBackground('#1d1a16').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.getRange('B2:B2000').setNumberFormat('dd.mm.yyyy');
+    sh.getRange('E2:E2000').setNumberFormat('$#,##0.00');
+  }
+  return sh;
+}
+function readPayments() {
+  const sh = paySheet(), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, PAY_HEAD.length).getValues()
+    .map(function (v, i) { return { row: i + 2, v: v.map(function (x) { return x instanceof Date ? Utilities.formatDate(x, TZ, 'dd.MM.yyyy') : x; }) }; })
+    .filter(function (p) { return String(p.v[0]).trim(); });
+}
+function savePayment(p, who) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const deal = String(p.deal || '').trim(), type = String(p.type || '').trim(), sum = toNum(p.sum);
+    if (!deal || sum === '' || [PAY_CLIENT].concat(PAY_COST).indexOf(type) < 0) throw new Error('Вкажіть угоду, тип і суму платежу');
+    if (who.nocost && type !== PAY_CLIENT) throw new Error('Цей тип платежу недоступний для вашої ролі');
+    const dsh = dealSheet(), n = dsh.getLastRow(), ids = dsh.getRange(1, 1, n, 17).getValues();
+    let row = 0;
+    for (let i = 1; i < ids.length; i++) if (String(ids[i][0]).trim() === deal) { row = i + 1; break; }
+    if (!row) throw new Error('Угоду ' + deal + ' не знайдено');
+    if (who.role === 'mgr' && who.own && String(ids[row - 1][16]).trim() !== who.n) throw new Error('Це угода іншого менеджера');
+    const sh = paySheet(), last = Math.max(sh.getLastRow(), 1);
+    let max = 0; sh.getRange(1, 1, last, 1).getValues().forEach(function (r) { const m = /(\d+)$/.exec(String(r[0])); if (m) max = Math.max(max, +m[1]); });
+    const id = 'P-' + String(max + 1).padStart(4, '0');
+    sh.getRange(last + 1, 1, 1, PAY_HEAD.length).setValues([[id, toDate(p.date) || new Date(), deal, type, sum, toNum(p.amount), String(p.cur || '').slice(0, 5), String(p.note || '').slice(0, 500), who.n || who.role, Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm')]]);
+    SpreadsheetApp.flush();
+    /* перерахунок угоди: L Оплачено (від клієнта), AB Фактична собівартість, AC Оплачено фабриці */
+    const all = readPayments().filter(function (x) { return String(x.v[2]) === deal; });
+    const sumOf = function (types) { return all.filter(function (x) { return types.indexOf(x.v[3]) > -1; }).reduce(function (a, x) { return a + (+x.v[4] || 0); }, 0); };
+    dsh.getRange(row, 12).setValue(sumOf([PAY_CLIENT]));
+    dsh.getRange(row, 28).setValue(sumOf(PAY_COST));
+    dsh.getRange(row, 29).setValue(sumOf(['Фабриці']));
+    SpreadsheetApp.flush();
+    log(who, 'Платіж', deal, type + ' $' + sum + (p.note ? ' · ' + p.note : ''));
+    const back = dsh.getRange(row, 1, 1, WIDTH).getValues()[0].map(fmt);
+    if (who.nocost) COST_COLS.forEach(function (j) { back[j] = ''; });
+    return { deal: { row: row, v: back }, payments: all.filter(function (x) { return !who.nocost || x.v[3] === PAY_CLIENT; }) };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- журнал дій ---------- */
+function logSheet() {
+  const ss = SpreadsheetApp.openById(CRM_ID);
+  let sh = ss.getSheetByName(LOG_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(LOG_SHEET);
+    sh.getRange(1, 1, 1, 5).setValues([['Час', 'Хто', 'Дія', 'Обʼєкт', 'Деталі']]).setFontWeight('bold').setBackground('#1d1a16').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    [130, 120, 160, 90, 600].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+  }
+  return sh;
+}
+function log(who, action, obj, details) {
+  try { logSheet().appendRow([Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm'), (who && (who.n || who.role)) || '', action, obj, String(details || '').slice(0, 3000)]); } catch (x) {}
+}
+function readLog(n) {
+  const sh = logSheet(), last = sh.getLastRow();
+  if (last < 2) return [];
+  const k = Math.min(n, last - 1);
+  return sh.getRange(last - k + 1, 1, k, 5).getDisplayValues().reverse();
+}
+
+/* ---------- одноразове оновлення таблиці під нову структуру ---------- */
+function migrate() {
+  const P = PropertiesService.getScriptProperties();
+  if (P.getProperty('mig3') === '1') return;
+  const ss = SpreadsheetApp.openById(CRM_ID);
+  paySheet(); logSheet(); taskSheet();
+  /* Воронка: 21 статус із «Довідника» */
+  const v = ss.getSheetByName('Воронка');
+  if (v) {
+    v.getRange('A1:D40').clearContent();
+    const f = [['Статус', 'Угод', 'Сума угод, $', 'Оплачено, $']];
+    for (let r = 2; r <= 22; r++) f.push(["='Довідник'!B" + r, "=COUNTIF('Угоди'!$N$2:$N,A" + r + ')', "=SUMIF('Угоди'!$N$2:$N,A" + r + ",'Угоди'!$J$2:$J)", "=SUMIF('Угоди'!$N$2:$N,A" + r + ",'Угоди'!$L$2:$L)"]);
+    f.push(['Разом', '=SUM(B2:B22)', '=SUM(C2:C22)', '=SUM(D2:D22)']);
+    f.push(['', '', '', '']);
+    f.push(['Продаж у роботі (статуси 1–9)', '=SUM(B2:B10)', '=SUM(C2:C10)', '']);
+    f.push(['Виконання замовлень (статуси 10–18)', '=SUM(B11:B19)', '=SUM(C11:C19)', '=SUM(D11:D19)']);
+    f.push(['Чекають дії Сергія (КП на погодженні)', '=B7', '', '']);
+    f.push(['Прострочені кроки (дата кроку минула)', "=COUNTIFS('Угоди'!$P$2:$P,\"<\"&TODAY(),'Угоди'!$N$2:$N,\"<>Виконано\",'Угоди'!$N$2:$N,\"<>Втрачено\",'Угоди'!$N$2:$N,\"<>Відкладено\",'Угоди'!$N$2:$N,\"<>\")", '', '']);
+    f.push(['Угоди з проблемою', "=COUNTIF('Угоди'!$Z$2:$Z,\"?*\")", '', '']);
+    v.getRange(1, 1, f.length, 4).setFormulas(f.map(function (r) { return r.map(function (x) { return String(x).charAt(0) === '=' ? x : ''; }); }));
+    f.forEach(function (r, i) { r.forEach(function (x, j) { if (x && String(x).charAt(0) !== '=') v.getRange(i + 1, j + 1).setValue(x); }); });
+    v.getRange('C2:D30').setNumberFormat('$#,##0;($#,##0);"-"');
+  }
+  /* прострочена дата кроку — червоним */
+  const d = ss.getSheetByName(DEAL_SHEET);
+  const rules = d.getConditionalFormatRules();
+  rules.unshift(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied('=AND(LEN($P2)>0,$P2<TODAY(),$N2<>"Виконано",$N2<>"Втрачено",$N2<>"Відкладено")')
+    .setBold(true).setFontColor('#c52828').setRanges([d.getRange('P2:P1000')]).build());
+  d.setConditionalFormatRules(rules);
+  P.setProperty('mig3', '1');
 }

@@ -100,8 +100,14 @@ async function team(body, req, env, o) {
   if (fails >= 20) return json(o, { error: 'limit' }, 429);
   const me = await member(env, body.code);
   if (!me) { await kvPut(env, fk, String(fails + 1), { expirationTtl: 7200 }); return json(o, { error: 'code' }, 403); }
-  if (me.role !== 'owner') return json(o, { error: 'role' }, 403);
   const H = /^[0-9a-f]{64}$/, act = body.act;
+  if (act === 'rotate') {   // будь-хто може замінити СВІЙ код: новий код, старий одразу вимикається
+    const code = newCode(), h = await sha(code), rec = await env.VIZ.get('c:' + me.h, 'json');
+    await env.VIZ.put('c:' + h, JSON.stringify({ ...rec, t: new Date().toISOString().slice(0, 10) }));
+    await env.VIZ.put('rv:' + me.h, '1'); await env.VIZ.delete('c:' + me.h);
+    return json(o, { ok: 1, code });
+  }
+  if (me.role !== 'owner') return json(o, { error: 'role' }, 403);
   if (act === 'add') {
     const n = clean(body.n, 40), role = ROLES.includes(body.role) ? body.role : '';
     if (!n || !role) return json(o, { error: 'fields' }, 400);
