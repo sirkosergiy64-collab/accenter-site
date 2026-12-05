@@ -7,9 +7,13 @@ D = json.load(open(f'{R}/catalog/data.json', encoding='utf-8'))
 F = json.load(open(f'{R}/catalog/fix.json', encoding='utf-8'))
 POOL = [w for ln in open(f'{R}/catalog/namepool.txt', encoding='utf-8') if not ln.startswith('#') for w in ln.split()]
 def model(n):
+    if '«' in n:  # назва-титул у лапках (картини, скульптури) — порівнюємо цілком
+        q = re.search(r'«([^»]+)»', n)
+        return ('«' + q.group(1)) if q else ''
     m = re.findall(r"[А-ЯІЇЄҐA-Z][^\s]*", n)
     return ' '.join(m[1:]) if len(m) > 1 else ''
 def key(m):
+    if ' ' in m.strip() or m.startswith('«'): return 'q:' + m.lower()
     k = m.lower().replace("'", '').replace('ʼ', '').replace('’', '').replace('-', '').replace(' ', '')
     k = k.replace('з', 'с').replace('ь', '').replace('ї', 'і').replace('й', 'і').replace('кья', 'шія').replace('ья', 'ія').replace('є', 'е')
     return re.sub(r'[аоеуиія]$', '', k)
@@ -28,7 +32,7 @@ for i in order:
     else:
         raise SystemExit('пул назв вичерпано — додайте назви в catalog/namepool.txt')
     used.add(key(w))
-    old = d['n']; new = old[:old.rfind(m)] + w
+    old = d['n']; i0 = old.rfind(m); new = old[:i0] + ('«' if m.startswith('«') else '') + w + old[i0 + len(m):]
     d['n'] = new
     for f in ('x', 'd'):
         if isinstance(d.get(f), str): d[f] = d[f].replace(old, new).replace(m, w)
