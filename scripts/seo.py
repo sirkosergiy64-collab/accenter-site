@@ -141,7 +141,7 @@ def page(cat, slug, h1, kw, where, sub=None):
 <header><div class="wrap">
  <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {f'<a href="/catalog/{SUBS[cat][0]}/">{cat}</a> / ' if sub else ''}{esc(h1)}</p>
  <h1>{esc(h1)}</h1>
- <p class="cnt">{len(items)} {pl(len(items))} · ціни від ${fmt(lo)} з доставкою · натисніть на фото, щоб відкрити модель · <a href="/catalog/?cat={quote(cat)}{('&sc='+sub) if sub else ''}" style="color:#94723e;font-weight:600">Фільтри, пошук і ціни в ₴ →</a></p>
+ <p class="cnt">{len(items)} {pl(len(items))} · ціни від ${fmt(lo)} з доставкою · натисніть на фото, щоб відкрити модель<a class="cfl" hidden href="/catalog/?cat={quote(cat)}{('&sc='+sub) if sub else ''}&f1=1"></a></p>
  {chips}
 </div></header>
 <main class="wrap"><div class="grid g2">
