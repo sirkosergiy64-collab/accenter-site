@@ -56,7 +56,7 @@ const RADAR_SHEET = 'Радар';
 const RADAR_HEAD = ['ID', 'Дата', 'Категорія', 'Назва', 'Фото', 'Посилання', 'Ціна, ¥', 'Продажі', 'Повторні, %', 'Фабрика', 'Реєстр', 'Маржа, $', 'Оцінка', 'Чому', 'Рішення', 'Хто вирішив', 'Коментар', 'Артикул'];
 const DEFAULT_PEOPLE = ['ШІ-менеджер', 'Менеджер', 'Сергій'];
 
-function doGet() { return out({ ok: true, app: 'Accenter office', v: 4 }); }
+function doGet() { return out({ ok: true, app: 'Accenter office', v: 5 }); }
 
 function doPost(e) {
   let q = {};
@@ -66,7 +66,8 @@ function doPost(e) {
   if (!who) return out({ error: 'code' });
   try {
     const R = who.role;
-    if (q.action === 'boot') return out(boot(who));
+    if (q.action === 'boot') return out(boot(who, !!q.lite));
+    if (q.action === 'boot2') return out(boot2(who));
     if (q.action === 'saveDeal') {
       if (R !== 'owner' && R !== 'mgr') return out({ error: 'role' });
       return out({ ok: true, deal: saveDeal(q.deal || {}, who) });
@@ -136,7 +137,7 @@ function auth(code) {
 }
 
 /* ---------- читання ---------- */
-function boot(who) {
+function boot(who, lite) {
   const R = who.role;
   migrate();
   const res = { who: who, now: Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm'), people: getPeople() };
@@ -148,19 +149,35 @@ function boot(who) {
     const ids = d.rows.map(function (r) { return String(r.v[0]); });
     res.payments = readPayments().filter(function (p) { return ids.indexOf(String(p.v[2])) > -1 && (!who.nocost || p.v[3] === PAY_CLIENT); });
   }
-  if (R === 'owner') res.log = readLog(150);
+  if (R === 'owner' && !lite) res.log = readLog(150);
   const visIds = res.deals ? res.deals.rows.map(function (r) { return String(r.v[0]); }) : null;
   res.items = readItems().filter(function (it) { return !visIds || visIds.indexOf(String(it.v[1])) > -1; });
   if (who.nocost || R === 'agent') res.items.forEach(function (it) { it.v[8] = ''; if (who.nocost) it.v[9] = ''; });
   if (R === 'agent') res.items.forEach(function (it) { it.v[7] = ''; });
-  if (visIds) res.hist = readHist().filter(function (h) { return visIds.indexOf(String(h[1])) > -1; }).slice(-1500);
+  if (visIds && !lite) res.hist = readHist().filter(function (h) { return visIds.indexOf(String(h[1])) > -1; }).slice(-1500);
   const comm = getComm();
   res.comm = R === 'owner' || R === 'partner' ? comm : (comm[who.n] ? { [who.n]: comm[who.n] } : {});
   res.itemStatuses = ITEM_ST;
-  if (R === 'owner' || R === 'agent') { res.suppliers = readTable(BASE_ID, 'Постачальники'); res.articles = readTable(BASE_ID, 'Артикули Accenter'); }
+  if (lite) res.lite = 1;
+  if (!lite && (R === 'owner' || R === 'agent')) { res.suppliers = readTable(BASE_ID, 'Постачальники'); res.articles = readTable(BASE_ID, 'Артикули Accenter'); }
   if (R !== 'partner') res.tasks = readTasks(who);
-  if (R === 'owner') { radarSheet(); res.radar = readTable(BASE_ID, RADAR_SHEET); }
+  if (R === 'owner' && !lite) { radarSheet(); res.radar = readTable(BASE_ID, RADAR_SHEET); }
   res.settings = readSettings();
+  return res;
+}
+
+/* друга хвиля: важкі таблиці вантажаться у фоні, коли офіс уже відкрито */
+function boot2(who) {
+  const R = who.role, res = {};
+  if (R === 'owner') res.log = readLog(150);
+  if (R !== 'agent') {
+    const d = readDeals();
+    if (who.own && R === 'mgr') d.rows = d.rows.filter(function (r) { return String(r.v[16]).trim() === who.n; });
+    const ids = d.rows.map(function (r) { return String(r.v[0]); });
+    res.hist = readHist().filter(function (h) { return ids.indexOf(String(h[1])) > -1; }).slice(-1500);
+  }
+  if (R === 'owner' || R === 'agent') { res.suppliers = readTable(BASE_ID, 'Постачальники'); res.articles = readTable(BASE_ID, 'Артикули Accenter'); }
+  if (R === 'owner') { radarSheet(); res.radar = readTable(BASE_ID, RADAR_SHEET); }
   return res;
 }
 
