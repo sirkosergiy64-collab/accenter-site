@@ -1,0 +1,20 @@
+name: "Telegram — інтер'єр з наших моделей"
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ops/tgscene.req']
+concurrency: tgscene
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow
+      - run: python3 scripts/tg_scene.py
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git rm -q ops/tgscene.req || true
+          git add assets/tg ops/tgscene.err 2>/dev/null || git add assets/tg || true
+          git commit -q -m "Telegram: інтер'єр для поста" || true
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done

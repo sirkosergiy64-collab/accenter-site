@@ -100,9 +100,45 @@ COMBOS = [
     ('Спальня', ['Комоди', 'Туалетні столики', 'Світильники', 'Картини']),
     ('Зона ТВ', ['ТВ-тумби', "М'які меблі", 'Світильники', 'Арт-об’єкти']),
     ('Вітальня з характером', ['Крісла', 'Журнальні столи', 'Буфети', 'Світильники']),
-    ('Ванна кімната', ['Сантехніка', 'Світильники', 'Картини']),
-    ('Тераса', ['Меблі для тераси', 'Світильники', 'Арт-об’єкти']),
 ]
+# Стиль сцени у Worker-і візуалізації (viz/worker.js STYLES)
+SCENE_STYLE = {'Вітальня': 'living', 'Їдальня': 'classic', 'Передпокій': 'classic', 'Куточок для читання': 'scandi',
+               'Спальня': 'bedroom', 'Зона ТВ': 'dark', 'Вітальня з характером': 'dark'}
+EN = {"М'які меблі": 'sofa', 'Журнальні столи': 'coffee table', 'Світильники': 'lamp', 'Картини': 'wall painting',
+      'Обідні столи': 'dining table', 'Буфети': 'sideboard', 'Консолі': 'console table', 'Арт-об’єкти': 'decorative art object',
+      'Крісла': 'armchair', 'Приставні столики': 'side table', 'Комоди': 'chest of drawers', 'Туалетні столики': 'dressing table',
+      'ТВ-тумби': 'TV stand'}
+
+def git(*a, timeout=120):
+    import subprocess
+    return subprocess.run(['git', '-C', ROOT, '-c', 'user.name=Accenter', '-c', 'user.email=accenter@users.noreply.github.com', *a],
+                          check=True, timeout=timeout, capture_output=True, text=True).stdout
+
+def gen_scene(items, title, N, sizes):
+    """Сергій 05.12: не склейка, а справжній інтер'єр з наших моделей (Nano Banana через Worker, GitHub Actions).
+    Повертає шлях assets/tg/scene-N.jpg або None."""
+    import time
+    rel = f'assets/tg/scene-{N}.jpg'
+    if os.path.exists(os.path.join(ROOT, rel)):
+        return rel
+    req = {'n': N, 'style': SCENE_STYLE.get(title, 'living'),
+           'items': [{'a': i['key'], 'n': i['name'], 'c': EN.get(i['category'], 'furniture'), 's': sz}
+                     for i, sz in zip(items, sizes)]}
+    json.dump(req, open(os.path.join(ROOT, 'ops', 'tgscene.req'), 'w', encoding='utf-8'), ensure_ascii=False)
+    try:
+        git('add', 'ops/tgscene.req'); git('commit', '-q', '-m', f'Telegram: замовити інтер\'єр №{N}', '--', 'ops/tgscene.req')
+        git('pull', '-q', '--rebase', 'origin', 'main'); git('push', '-q', 'origin', 'main')
+        for _ in range(30):  # до ~7,5 хв
+            time.sleep(15)
+            git('fetch', '-q', 'origin', 'main')
+            files = git('ls-tree', '--name-only', '-r', 'origin/main', '--', 'assets/tg', 'ops/tgscene.err')
+            if rel in files.split():
+                git('pull', '-q', '--rebase', 'origin', 'main'); return rel
+            if 'ops/tgscene.err' in files.split() and f'{N}:' in git('show', 'origin/main:ops/tgscene.err'):
+                print('scene failed:', git('show', 'origin/main:ops/tgscene.err'), file=sys.stderr); break
+    except Exception as e:
+        print('scene error:', e, file=sys.stderr)
+    return None
 GH_RAW = 'https://raw.githubusercontent.com/sirkosergiy64-collab/accenter-site/main/'
 
 def next_cat(log):
@@ -163,18 +199,27 @@ def pick_collage(D, log, N):
         if len(items) == len(cats):
             utm = 'utm_source=telegram&utm_medium=social&utm_campaign=collage'
             for i in items: i['link'] += '?' + utm
-            rel = make_collage(items, N)
-            push_file(rel)
+            sizes = []
+            for i in items:
+                d = next(x for x in D if x['a'] == i['key'])
+                sizes.append(next((r[0] for r in d['p'] if 'см' in r[0]), ''))
+            rel = gen_scene(items, title, N, sizes)
+            scene = bool(rel)
+            if not rel:  # запасний варіант — склейка фото
+                rel = make_collage(items, N); push_file(rel)
             return {'type': 'collage', 'key': title, 'cat': '', 'title': title, 'style': style,
                     'items': [{'n': j + 1, 'name': i['name'], 'category': i['category'], 'price': i['price'],
                                'link': i['link'], 'key': i['key']} for j, i in enumerate(items)],
-                    'collage_file': rel, 'photo': GH_RAW + rel,
+                    'collage_file': rel, 'photo': GH_RAW + rel, 'scene': scene,
                     'link': f'{SITE}/catalog/',
-                    'how_to': ('Перевір collage_file через Read (кожна плитка — за правилами фото; номери 1–4 наші, дозволені; '
-                               'погана плитка -> --bad <key товару> і запусти скрипт знову). Картинку скрипт уже запушив; '
+                    'how_to': ('scene=true: це згенерований інтер\'єр з наших моделей. Перевір collage_file через Read: фотореалістично, '
+                               'наші моделі впізнавані, без тексту/логотипів/спотворень (криві ніжки, зайві предмети, дивна перспектива) — '
+                               'якщо погано, видали файл, git rm і запусти скрипт ще раз (він замовить нову сцену). '
+                               'scene=false: це запасна склейка фото — перевір кожну плитку за правилами фото; номери 1–4 дозволені; '
+                               'погана плитка -> --bad <key товару> і запусти скрипт знову. Картинку скрипт уже запушив; '
                                'якщо Telegram не бере фото — sleep 30 і ще раз. Пост до 750 символів: заголовок <b>…</b> — ідея простору (title) '
-                               'і стиль (style), щоразу по-новому; 1–2 речення, як речі грають разом; список у порядку номерів: '
-                               '«1. <a href="link">name</a> — price» для кожного item (ціни тільки звідси); рядок «ціни з доставкою до Львова»; контакт. '
+                               'і стиль (style), щоразу по-новому; 1–2 речення, як речі грають разом; список товарів: '
+                               '«<a href="link">name</a> — price» для кожного item (у сцені номерів нема; у склейці — по номерах) (ціни тільки звідси); рядок «ціни з доставкою до Львова»; контакт. '
                                '--record: type collage, key = title, cat порожній.')}
     return None
 
