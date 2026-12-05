@@ -1,0 +1,40 @@
+name: Оцінка фото (нові розділи)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ops/outjobs.enc
+permissions:
+  contents: write
+concurrency: outscore
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-chi-sim > /dev/null
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -q open_clip_torch pillow pytesseract
+      - name: Decrypt
+        env:
+          IMGKEY: ${{ secrets.IMGKEY }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/outjobs.enc -out "$RUNNER_TEMP/jobs.json"
+      - name: Score
+        env:
+          OMP_THREAD_LIMIT: '1'
+        run: python scripts/out_score.py "$RUNNER_TEMP/jobs.json"
+      - name: Commit
+        run: |
+          git config user.name "accenter-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git rm -q --ignore-unmatch ops/outjobs.enc
+          git add ops/outscore.json
+          git commit -q -m "Оцінка фото (нові розділи): $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
