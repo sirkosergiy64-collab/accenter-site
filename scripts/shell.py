@@ -16,7 +16,7 @@ GROUPS = [
     ('М’які меблі', [('Дивани', 'miaki-mebli/dyvany'), ('Ліжка', 'miaki-mebli/lizhka'), ('Крісла', 'krisla')]),
     ('Світло', [('Світильники', 'svitylnyky')]),
     ('Декор і мистецтво', [('Картини', 'kartyny'), ('Декор і арт-об’єкти', 'dekor')]),
-    ('Ванна й тераса', [('Ванни й умивальники', 'santekhnika'), ('Меблі для тераси', 'terasa')]),
+    ('Ванна й тераса', [('Ванни й умивальники', 'santekhnika'), ('Меблі для тераси', 'terasa'), ('Вогонь і гриль', 'vohon-i-hryl')]),
 ]
 def menu():
     g = ''.join(f'<details><summary>{t}</summary>' + ''.join(f'<a href="/catalog/{s}/">{n}</a>' for n, s in L) + '</details>' for t, L in GROUPS)
