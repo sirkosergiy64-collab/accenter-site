@@ -15,10 +15,14 @@ jobs:
           import json,sys,urllib.request
           U=sys.argv[1]; T=json.load(open('/tmp/t.json'))
           print('GET', urllib.request.urlopen(U).read()[:200])
+          W=open('ops/viz_url.txt').read().strip()
+          r=urllib.request.Request(W+'/team',data=json.dumps({'code':T['code']}).encode(),headers={'Content-Type':'application/json','Origin':'https://accenter.agency','User-Agent':'Mozilla/5.0 (accenter-test)'})
+          try: j=json.load(urllib.request.urlopen(r)); print('team ok=',j.get('ok'),'members=',len(j.get('team') or []),'roles=',sorted(set(m['role'] for m in j.get('team') or [])))
+          except urllib.error.HTTPError as e: print('team ERR',e.code,e.read()[:100])
           for code in ('WRONG-CODE', T['code']):
               r=urllib.request.Request(U,data=json.dumps({'code':code,'action':'boot'}).encode(),headers={'Content-Type':'text/plain;charset=utf-8'})
               j=json.load(urllib.request.urlopen(r))
               if 'error' in j: print('code ok' if code!='WRONG-CODE' else 'wrong code →', j); continue
               d=j.get('deals') or {}; s=j.get('suppliers') or {}; a=j.get('articles') or {}
-              print('who=',j.get('who',{}).get('role'),'deals=',len(d.get('rows',[])),'head=',(d.get('head') or [])[21:23],'statuses=',len((j.get('ref') or {}).get('statuses',[])),'suppliers=',len(s.get('rows',[])),'articles=',len(a.get('rows',[])),'settings=',len(j.get('settings') or {}))
+              print('who=',j.get('who',{}).get('role'),'deals=',len(d.get('rows',[])),'head=',(d.get('head') or [])[21:23],'statuses=',len((j.get('ref') or {}).get('statuses',[])),'suppliers=',len(s.get('rows',[])),'articles=',len(a.get('rows',[])),'settings=',len(j.get('settings') or {}),'tasks=',len((j.get('tasks') or {}).get('rows',[])) if 'tasks' in j else 'нема (v1)','radar=','є' if 'radar' in j else 'нема (v1)','people=',len(j.get('people') or []))
           P
