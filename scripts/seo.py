@@ -97,10 +97,10 @@ def page(cat, slug, h1, kw, where, sub=None):
             f'стилі: {", ".join(stys)}. Виготовляємо під замовлення: змінимо розмір, колір чи оздоблення. '
             f'Доставка з фабрик Китаю в Україну та Європу.')
     cards = []
-    for d in items:
+    for k, d in enumerate(items):
         pr = duo(d)
         cards.append(
-            f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="lazy" width="400" height="400">'
+            f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="{"eager" if k < 6 else "lazy"}" width="400" height="400">'
             f'<div class="ti"><span class="art">{esc(d["a"])}</span><h2>{esc(d["n"])}</h2><b class="tp">{pr}</b></div></a></article>')
     ld = {
         '@context': 'https://schema.org', '@type': 'ItemList', 'name': h1,
@@ -137,11 +137,11 @@ def page(cat, slug, h1, kw, where, sub=None):
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/#cat-{i}">Фільтри й кошик</a></div></nav>
+<nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/?cat={quote(cat)}{('&sc='+sub) if sub else ''}">Фільтри й кошик</a></div></nav>
 <header><div class="wrap">
  <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {f'<a href="/catalog/{SUBS[cat][0]}/">{cat}</a> / ' if sub else ''}{esc(h1)}</p>
  <h1>{esc(h1)}</h1>
- <p class="cnt">{len(items)} {pl(len(items))} · ціни від ${fmt(lo)} з доставкою · натисніть на фото, щоб відкрити модель · <a href="/catalog/#cat-{i}" style="color:#94723e;font-weight:600">Фільтри, пошук і ціни в ₴ →</a></p>
+ <p class="cnt">{len(items)} {pl(len(items))} · ціни від ${fmt(lo)} з доставкою · натисніть на фото, щоб відкрити модель · <a href="/catalog/?cat={quote(cat)}{('&sc='+sub) if sub else ''}" style="color:#94723e;font-weight:600">Фільтри, пошук і ціни в ₴ →</a></p>
  {chips}
 </div></header>
 <main class="wrap"><div class="grid g2">
