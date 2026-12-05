@@ -182,6 +182,14 @@ async function lead(body, req, env, o) {
   L.tg = await tg(env, `🛎 Нова заявка з сайту · ${kyiv}\n${name}\n📞 ${phone}${L.via ? ' (' + L.via + ')' : ''}\n${lines || 'без моделей'}${L.tot ? '\nРазом: ' + L.tot : ''}${L.dm ? '\nДоставка: ' + L.dm : ''}${L.msg ? '\n💬 ' + L.msg : ''}\n#${id}`);
   return json(o, { ok: 1, id });
 }
+// Статистика сайту (Google Analytics) — лише власник. Дані кладе в KV ключ 'stats' той самий конвеєр, що й панель менеджера.
+async function stats(body, req, env, o) {
+  const role = await member(env, body.code);
+  if (!role) return json(o, { error: 'code' }, 403);
+  if (role.role !== 'owner') return json(o, { role: role.role, stats: null });
+  return json(o, { role: role.role, stats: await env.VIZ.get('stats', 'json') });
+}
+
 async function leads(body, req, env, o) {
   const role = await member(env, body.code);
   if (!role) return json(o, { error: 'code' }, 403);
@@ -214,6 +222,7 @@ export default {
     if (path === '/lead') return lead(body, req, env, o);
     if (path === '/leads') return leads(body, req, env, o);
     if (path === '/team') return team(body, req, env, o);
+    if (path === '/stats') return stats(body, req, env, o);
     const items = (Array.isArray(body.items) ? body.items : [])
       .filter((x) => x && ART.test(String(x.a || '')))
       .slice(0, MAX_ITEMS)

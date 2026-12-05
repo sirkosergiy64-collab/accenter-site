@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Accenter — статистика сайту</title><link rel="icon" href="/assets/logo.jpg">
+<style>
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;background:#f7f5f1;color:#1b1a18}
+.w{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font:400 28px Lora,Georgia,serif;margin:0 0 2px}.mu{color:#6f685e;font-size:13px}
+a{color:#7a5c25}.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.t{background:#fff;border:1px solid #e8e2d8;border-radius:14px;padding:14px}
+.t b{display:block;font:600 28px Inter,sans-serif;line-height:1.1}.t span{color:#6f685e;font-size:13px}
+.c{background:#fff;border:1px solid #e8e2d8;border-radius:14px;padding:16px;margin:12px 0}
+h2{font:600 16px Inter,sans-serif;margin:0 0 10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}.g .c{margin:0}
+.r{display:grid;grid-template-columns:minmax(90px,38%) 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.r i{display:block;height:10px;border-radius:5px;background:#C9A063;min-width:2px}.r em{font-style:normal;text-align:right;font-weight:600}
+.r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid #e8e2d8;padding-top:18px}
+.d div{flex:1;background:#C9A063;border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.d div u{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;text-decoration:none;color:#6f685e}
+.dx{display:flex;gap:4px;font-size:10px;color:#6f685e;margin-top:4px}.dx span{flex:1;text-align:center}
+.n{background:#fbf6ec;border:1px solid #ecdfc4;border-radius:12px;padding:12px 14px;font-size:13px;color:#5b4a2a;margin-top:12px}
+</style></head><body><div class="w">
+<div class="top"><div><h1>Статистика сайту</h1><div class="mu" id="per">Завантажую…</div></div><a href="/panel/">← до панелі</a></div>
+<div id="app"></div></div>
+<script>
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function rows(a,max){var m=max||Math.max.apply(null,a.map(function(x){return x[1]}).concat([1]));return a.map(function(x){return '<div class="r"><span title="'+esc(x[0])+'">'+esc(x[0])+'</span><i style="width:'+Math.max(2,Math.round(x[1]/m*100))+'%"></i><em>'+x[1]+'</em></div>'}).join('')}
+function draw(S){document.getElementById('per').textContent='Період: '+S.from+' — '+S.to+' · оновлено '+S.upd;
+ var T=S.tot,mx=Math.max.apply(null,S.days.map(function(d){return d[1]}).concat([1]));
+ var h='<div class="k"><div class="t"><b>'+T.u+'</b><span>відвідувачів</span></div><div class="t"><b>'+T.s+'</b><span>візитів</span></div><div class="t"><b>'+T.v+'</b><span>переглядів сторінок</span></div><div class="t"><b>'+T.e+'%</b><span>візитів із залученням</span></div></div>';
+ h+='<div class="c"><h2>Відвідувачі по днях</h2><div class="d">'+S.days.map(function(d){return '<div style="height:'+Math.round(d[1]/mx*100)+'%" title="'+d[0]+': '+d[1]+' людей, '+d[2]+' візитів"><u>'+d[1]+'</u></div>'}).join('')+'</div><div class="dx">'+S.days.map(function(d){return '<span>'+d[0].slice(0,5)+'</span>'}).join('')+'</div></div>';
+ h+='<div class="g"><div class="c"><h2>Звідки приходять (людей)</h2>'+rows(S.src)+'</div><div class="c"><h2>Міста (людей)</h2>'+rows(S.city)+'</div></div>';
+ h+='<div class="g" style="margin-top:12px"><div class="c"><h2>Розділи каталогу (людей)</h2>'+rows(S.cat)+'</div><div class="c"><h2>Моделі, які відкривали (переглядів)</h2>'+rows(S.mod)+'</div></div>';
+ if(S.note&&S.note.length)h+='<div class="n">'+S.note.map(esc).join('<br>')+'</div>';
+ document.getElementById('app').innerHTML=h}
+(function(){var S0=null;try{S0=JSON.parse(localStorage.getItem('accMgr')||'null')}catch(e){}
+ if(!S0){location.href='/panel/';return}
+ fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(u){return fetch(u.trim()+'/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:S0.code})})})
+ .then(function(r){return r.json()}).then(function(j){if(j.stats)draw(j.stats);else document.getElementById('per').textContent=j.error?'Код доступу не підійшов — увійдіть ще раз у панелі.':(j.role?'Статистику бачить лише власник.':'Даних ще немає.')})
+ .catch(function(){document.getElementById('per').textContent='Немає зв’язку з сервером.'})})();
+</script></body></html>
