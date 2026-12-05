@@ -226,6 +226,13 @@ nav.tabs{display:none}
 .ic{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .ic img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#efe9df}
 .ic select,.ic input{font-size:13px;padding:5px 6px}
+/* повернення на сайт */
+.tosite{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 12px;border-radius:10px;background:#efe4cf;color:#1b1a18;text-decoration:none;font-weight:600}
+.tosite svg{width:18px;height:18px}
+.tosite:hover{background:#fff}
+.mtop{display:none}
+nav.tabs a.tsite{color:#1b1a18;background:#efe4cf}
+@media(max-width:900px){.mtop{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:25;background:var(--band);color:#efe4cf;text-decoration:none;font:600 14px Inter,sans-serif;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}main{padding-top:16px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -259,8 +266,10 @@ nav.tabs{display:none}
   <a class="nv" href="#radar" data-r="radar"><svg><use href="#i-radar"/></svg>Радар новинок<span class="bdg" id="rb"></span></a>
   <a class="nv" href="#china" data-r="china"><svg><use href="#i-cn"/></svg>Китай: свята<span class="bdg" id="cb" style="background:var(--acc)"></span></a>
   <a class="nv" href="#team" data-r="team"><svg><use href="#i-team"/></svg>Команда</a>
+  <a class="tosite" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>На сайт</a>
   <div class="me"><b id="meName"></b><span id="meRole"></span><br><button type="button" id="rot">Змінити мій код</button><br><button type="button" id="logout">Вийти на цьому пристрої</button></div>
  </nav>
+ <a class="mtop" href="/"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>На сайт accenter.agency</a>
  <main id="main"></main>
  <nav class="tabs" aria-label="Розділи">
   <a href="#home" data-r="home"><svg><use href="#i-home"/></svg>Огляд</a>
@@ -273,6 +282,7 @@ nav.tabs{display:none}
   <a href="#china" data-r="china"><svg><use href="#i-cn"/></svg>Китай</a>
   <a href="#radar" data-r="radar"><svg><use href="#i-radar"/></svg>Радар</a>
   <a href="#team" data-r="team"><svg><use href="#i-team"/></svg>Команда</a>
+  <a href="/" class="tsite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>Сайт</a>
  </nav>
 </div>
 <div id="dlg" hidden></div>
