@@ -95,6 +95,22 @@ def max_rect(free):
     return best[1]
 
 
+def trim(im):
+    """Обрізає однотонні поля й заокруглені «панелі» з білими кутами."""
+    g = np.asarray(im.convert('L'), dtype=np.float32); H, W = g.shape
+    def flat(v): return v.std() < 6
+    t, b, l, r = 0, H, 0, W
+    while t < H // 4 and flat(g[t, l:r]): t += 1
+    while b > 3 * H // 4 and flat(g[b - 1, l:r]): b -= 1
+    while l < W // 4 and flat(g[t:b, l]): l += 1
+    while r > 3 * W // 4 and flat(g[t:b, r - 1]): r -= 1
+    g2 = g[t:b, l:r]; h, w = g2.shape
+    k = max(6, int(min(h, w) * 0.05))
+    cs = [g2[:k, :k], g2[:k, -k:], g2[-k:, :k], g2[-k:, -k:]]
+    if all(c.std() < 10 for c in cs) and abs(np.mean([c.mean() for c in cs]) - g2[k:-k, k:-k].mean()) > 25:
+        m = int(min(h, w) * 0.045); t, b, l, r = t + m, b - m, l + m, r - m
+    return im.crop((l, t, r, b)) if (r - l) * (b - t) < W * H * 0.995 else im
+
 model, _, prep = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k'); model.eval()
 tok = open_clip.get_tokenizer('ViT-B-32')
 P = ['a photo of the whole furniture or lamp in a beautiful real interior or terrace',      # 0 сцена
@@ -115,6 +131,12 @@ def clip(im):
     with torch.no_grad():
         e = model.encode_image(prep(s).unsqueeze(0)); e = e / e.norm(dim=-1, keepdim=True)
         return (100 * e @ T.T).softmax(-1)[0].numpy()
+
+
+def emb(im):
+    s = im.copy(); s.thumbnail((448, 448))
+    with torch.no_grad():
+        e = model.encode_image(prep(s).unsqueeze(0)); return (e / e.norm(dim=-1, keepdim=True))[0].numpy()
 
 
 def dhash(im, n=16):
@@ -139,6 +161,11 @@ def upscale(im):
 
 def card(art, urls):
     with ThreadPoolExecutor(8) as ex: raw = list(ex.map(get, urls))
+    REF = []
+    for b in raw[:3]:
+        try:
+            if b: REF.append(emb(Image.open(io.BytesIO(b)).convert('RGB')))
+        except Exception: pass
     segs = []
     for i, b in enumerate(raw):
         if not b: continue
@@ -146,13 +173,13 @@ def card(art, urls):
         except Exception: continue
         if min(im.size) < 300: continue
         for box in segments(im):
-            seg = im.crop(box)
+            seg = trim(im.crop(box))
             if min(seg.size) < 380: continue
             p = clip(seg)
             if p[3] + p[4] + p[5] + p[6] + p[7] + p[8] > 0.75: continue      # явна інфографіка/колаж — без OCR
             segs.append((i, seg))
     def ocr_crop(item):
-        i, seg = item
+        i, seg = item; A0 = seg.width * seg.height
         m, nt = text_mask(seg)
         if nt:
             r = max_rect(~m)
@@ -162,28 +189,33 @@ def card(art, urls):
             box = (int(c0 * cw), int(r0 * ch), int(c1 * cw), int(r1 * ch))
             bw, bh = box[2] - box[0], box[3] - box[1]
             if bw * bh < 0.4 * seg.width * seg.height or min(bw, bh) < 420 or not 0.5 <= bw / max(1, bh) <= 2.2: return None
-            seg = seg.crop(box)
+            seg = trim(seg.crop(box))
         if min(seg.size) < 420 or not 0.45 <= seg.width / seg.height <= 2.3: return None
-        return i, seg
+        return i, seg, seg.width * seg.height / A0
     with ThreadPoolExecutor(4) as ex: okl = [x for x in ex.map(ocr_crop, segs) if x]
     cands = []
-    for i, seg in okl:
+    for i, seg, cov in okl:
         p = clip(seg)
         bad = p[3] + p[4] + p[5] + p[6] + p[7] + p[8]
         if bad > 0.35: continue
         cls = int(np.argmax(p[:3]))
         score = p[0] * 1.0 + p[1] * 0.55 + p[2] * 0.45 - bad + min(1, min(seg.size) / 1000) * 0.3
-        cands.append([score, cls, i, seg, dhash(seg), p[0]])
+        sim = max([float(emb(seg) @ r) for r in REF] or [1.0])
+        if sim < float(os.environ.get('SIM', '0.62')): continue
+        cands.append([score + 0.4 * sim, cls, i, seg, dhash(seg), p[0] * (0.5 + 0.5 * cov) * (1 if 0.7 <= seg.width / seg.height <= 1.7 else 0.7), sim, cov])
     cands.sort(key=lambda c: -c[0]); keep = []
+    per = {}
     for c in cands:
         if any((c[4] != k[4]).sum() <= 40 for k in keep): continue
+        if per.get(c[2], 0) >= 2: continue
+        per[c[2]] = per.get(c[2], 0) + 1
         keep.append(c)
     # головне: найкраща сцена (не деталь), далі сцени, предметні, деталі
     scenes = [c for c in keep if c[1] == 0]; rest = [c for c in keep if c[1] != 0]
     order = sorted(scenes, key=lambda c: -c[5]) + sorted(rest, key=lambda c: (c[1], -c[0]))
     order = order[:MAXN]
     d = f'{OUT}/{art}'; os.makedirs(d, exist_ok=True); meta = []; UPS = [0]
-    for n, (score, cls, i, seg, _, ps) in enumerate(order, 1):
+    for n, (score, cls, i, seg, _, ps, sim, cov) in enumerate(order, 1):
         im = seg
         if max(im.size) < 820 and UPS[0] < int(os.environ.get('MAXUP', '4')): im = upscale(im); UPS[0] += 1
         elif max(im.size) < 1400:
@@ -191,7 +223,7 @@ def card(art, urls):
             k = 1400 / max(im.size); im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 60, 2))
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(f'{d}/{n}.webp', 'WEBP', quality=82, method=5)
-        meta.append([n, i, im.width, im.height, cls, round(float(score), 3)])
+        meta.append([n, i, im.width, im.height, cls, round(float(score), 3), round(sim, 3), round(cov, 2)])
     json.dump(meta, open(f'{d}/meta.json', 'w'))
     return art, len(meta)
 

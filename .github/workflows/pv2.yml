@@ -24,7 +24,7 @@ jobs:
         env: { IMGKEY: "${{ secrets.IMGKEY }}" }
         run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/pv2jobs.enc -out "$RUNNER_TEMP/jobs.json"
       - name: Process
-        env: { OMP_THREAD_LIMIT: '1' }
+        env: { OMP_THREAD_LIMIT: '1', SIM: '0.5' }
         run: python scripts/photo_v2.py "$RUNNER_TEMP/jobs.json" "$RUNNER_TEMP/out"
       - name: Commit
         run: |
