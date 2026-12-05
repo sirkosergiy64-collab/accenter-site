@@ -129,41 +129,51 @@ def upscale(im):
         if SR is None:
             import spandrel
             SR = spandrel.ModelLoader().load_from_file('/tmp/sr/RealESRGAN_x4plus.pth').eval()
-        x = torch.from_numpy(np.asarray(im, dtype=np.float32) / 255).permute(2, 0, 1)[None]
+        im0 = im.copy(); im0.thumbnail((600, 600)); x = torch.from_numpy(np.asarray(im0, dtype=np.float32) / 255).permute(2, 0, 1)[None]
         with torch.no_grad(): y = SR(x)[0].clamp(0, 1).permute(1, 2, 0).numpy()
         out = Image.fromarray((y * 255).astype(np.uint8))
-        return out.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+        k = 1400 / max(out.size); return out.resize((int(out.width * k), int(out.height * k)), Image.LANCZOS)
     except Exception as e:
-        print('sr fail', e); return im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+        print('sr fail', e); k = 1400 / max(im.size); return im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
 
 
 def card(art, urls):
     with ThreadPoolExecutor(8) as ex: raw = list(ex.map(get, urls))
-    cands = []
+    segs = []
     for i, b in enumerate(raw):
         if not b: continue
         try: im = Image.open(io.BytesIO(b)).convert('RGB')
         except Exception: continue
         if min(im.size) < 300: continue
-        for (x0, y0, x1, y1) in segments(im):
-            seg = im.crop((x0, y0, x1, y1))
-            m, nt = text_mask(seg)
-            if nt:
-                r = max_rect(~m)
-                if not r: continue
-                G = m.shape[0]; c0, r0, c1, r1 = r
-                cw, ch = seg.width / G, seg.height / G
-                box = (int(c0 * cw), int(r0 * ch), int(c1 * cw), int(r1 * ch))
-                bw, bh = box[2] - box[0], box[3] - box[1]
-                if bw * bh < 0.4 * seg.width * seg.height or min(bw, bh) < 420 or not 0.5 <= bw / max(1, bh) <= 2.2: continue
-                seg = seg.crop(box)
-            if min(seg.size) < 420 or not 0.45 <= seg.width / seg.height <= 2.3: continue
+        for box in segments(im):
+            seg = im.crop(box)
+            if min(seg.size) < 380: continue
             p = clip(seg)
-            bad = p[3] + p[4] + p[5] + p[6] + p[7] + p[8]
-            if bad > 0.35: continue
-            cls = int(np.argmax(p[:3]))
-            score = p[0] * 1.0 + p[1] * 0.55 + p[2] * 0.45 - bad + min(1, min(seg.size) / 1000) * 0.3
-            cands.append([score, cls, i, seg, dhash(seg), p[0]])
+            if p[3] + p[4] + p[5] + p[6] + p[7] + p[8] > 0.75: continue      # явна інфографіка/колаж — без OCR
+            segs.append((i, seg))
+    def ocr_crop(item):
+        i, seg = item
+        m, nt = text_mask(seg)
+        if nt:
+            r = max_rect(~m)
+            if not r: return None
+            G = m.shape[0]; c0, r0, c1, r1 = r
+            cw, ch = seg.width / G, seg.height / G
+            box = (int(c0 * cw), int(r0 * ch), int(c1 * cw), int(r1 * ch))
+            bw, bh = box[2] - box[0], box[3] - box[1]
+            if bw * bh < 0.4 * seg.width * seg.height or min(bw, bh) < 420 or not 0.5 <= bw / max(1, bh) <= 2.2: return None
+            seg = seg.crop(box)
+        if min(seg.size) < 420 or not 0.45 <= seg.width / seg.height <= 2.3: return None
+        return i, seg
+    with ThreadPoolExecutor(4) as ex: okl = [x for x in ex.map(ocr_crop, segs) if x]
+    cands = []
+    for i, seg in okl:
+        p = clip(seg)
+        bad = p[3] + p[4] + p[5] + p[6] + p[7] + p[8]
+        if bad > 0.35: continue
+        cls = int(np.argmax(p[:3]))
+        score = p[0] * 1.0 + p[1] * 0.55 + p[2] * 0.45 - bad + min(1, min(seg.size) / 1000) * 0.3
+        cands.append([score, cls, i, seg, dhash(seg), p[0]])
     cands.sort(key=lambda c: -c[0]); keep = []
     for c in cands:
         if any((c[4] != k[4]).sum() <= 40 for k in keep): continue
@@ -172,10 +182,13 @@ def card(art, urls):
     scenes = [c for c in keep if c[1] == 0]; rest = [c for c in keep if c[1] != 0]
     order = sorted(scenes, key=lambda c: -c[5]) + sorted(rest, key=lambda c: (c[1], -c[0]))
     order = order[:MAXN]
-    d = f'{OUT}/{art}'; os.makedirs(d, exist_ok=True); meta = []
+    d = f'{OUT}/{art}'; os.makedirs(d, exist_ok=True); meta = []; UPS = [0]
     for n, (score, cls, i, seg, _, ps) in enumerate(order, 1):
         im = seg
-        if max(im.size) < 1100: im = upscale(im)
+        if max(im.size) < 820 and UPS[0] < int(os.environ.get('MAXUP', '4')): im = upscale(im); UPS[0] += 1
+        elif max(im.size) < 1400:
+            from PIL import ImageFilter
+            k = 1400 / max(im.size); im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 60, 2))
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(f'{d}/{n}.webp', 'WEBP', quality=82, method=5)
         meta.append([n, i, im.width, im.height, cls, round(float(score), 3)])
