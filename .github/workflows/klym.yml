@@ -1,0 +1,23 @@
+name: "Клим — ШІ-менеджер: синхронізація з офісом"
+on:
+  workflow_dispatch:
+  push: { paths: ['ops/klym/act.enc'] }
+permissions: { contents: write }
+concurrency: { group: klym, cancel-in-progress: false }
+jobs:
+  k:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\nops/klym\nops/viz_url.txt\nops/office_url.txt", sparse-checkout-cone-mode: false }
+      - name: Робочий цикл
+        env: { AI_CODE: "${{ secrets.AI_CODE }}", IMGKEY: "${{ secrets.IMGKEY }}" }
+        run: |
+          [ -n "$AI_CODE" ] || { echo "Немає секрету AI_CODE"; exit 1; }
+          if [ -f ops/klym/act.enc ]; then openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/klym/act.enc -out "$RUNNER_TEMP/act.json"; git rm -q ops/klym/act.enc; fi
+          python scripts/klym.py
+      - run: |
+          git config user.name "Клим (ШІ-менеджер)"; git config user.email "actions@users.noreply.github.com"
+          git add -A ops/klym && git commit -q -m "Клим: зріз офісу" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin main && break; sleep 7; done
