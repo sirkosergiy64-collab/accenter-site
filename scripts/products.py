@@ -169,11 +169,15 @@ lb.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[
 const G=[...document.querySelectorAll('.gs img')],GL=G.map(x=>x.src);G.forEach((x,k)=>x.addEventListener('click',()=>show(GL,k)));
 const R=[...document.querySelectorAll('.rg a.lbr')],RL=R.map(x=>x.href);R.forEach((x,k)=>x.addEventListener('click',e=>{e.preventDefault();show(RL,k)}));})()</script>'''
 
+R2B = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/g/'
+def gsrc(d, i):
+    return f'{R2B}{d["a"]}/{i}.webp' if d.get('gr') else f'/catalog/img/g/{d["a"]}/{i}.jpg?v={d.get("iv","")}'
+
 def gallery(d):
     a, n, k = d['a'], d['n'], d.get('g')
     if not k:
         return f'<img src="/catalog/img/{a}.jpg?v={d.get("iv","")}" alt="{esc(n)}" width="400" height="400">'
-    srcs = [f'/catalog/img/g/{a}/{i}.jpg?v={d.get("iv","")}' for i in range(1, k + 1)]
+    srcs = [gsrc(d, i) for i in range(1, k + 1)]
     big = ''.join(f'<img src="{s}" alt="{esc(n)} — фото {i}" width="800" height="800"{"" if i == 1 else " loading=\"lazy\""}>' for i, s in enumerate(srcs, 1))
     th = ''.join(f'<img src="{s}" alt="" loading="lazy"{" class=\"on\"" if i == 1 else ""}>' for i, s in enumerate(srcs, 1))
     return f'<div class="gal"><div class="gs">{big}</div><span class="gn">1 / {k}</span><button class="gb l" aria-label="Попереднє фото">‹</button><button class="gb r" aria-label="Наступне фото">›</button></div><div class="gt">{th}</div>{GJS}'
@@ -213,7 +217,7 @@ c.querySelector('.wp').onclick=()=>go(false);c.querySelector('.np').onclick=()=>
 
 def spec_block(d):
     a, n, k = d['a'], d['n'], d.get('g') or 0
-    srcs = [f'/catalog/img/g/{a}/{i}.jpg?v={d.get("iv","")}' for i in range(1, min(k, 3) + 1)] or [f'/catalog/img/{a}.jpg?v={d.get("iv","")}']
+    srcs = [gsrc(d, i) for i in range(1, min(k, 3) + 1)] or [f'/catalog/img/{a}.jpg?v={d.get("iv","")}']
     cls = {1: ' s1', 2: ' s2'}.get(len(srcs), '')
     imgs = ''.join(f'<img data-src="{u}" alt="">' for u in srcs)
     sp = ''.join(f'<tr><td>{esc(kk)}</td><td>{esc(v)}</td></tr>' for kk, v in (d.get('sp') or []))
