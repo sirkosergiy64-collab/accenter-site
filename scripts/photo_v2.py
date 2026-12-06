@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 import pytesseract, torch, open_clip
 
+FAST = os.environ.get('FAST') == '1'   # швидкий режим: без OCR і апскейлу — фінальний відбір робить Gemini
 JOBS = json.load(open(sys.argv[1], encoding='utf-8'))
 if os.environ.get('SHARDS'):
     N, I = int(os.environ['SHARDS']), int(os.environ['SHARD'])
@@ -206,6 +207,8 @@ def card(art, urls):
             segs.append((i, seg))
     def ocr_crop(item):
         i, seg = item; A0 = seg.width * seg.height
+        if FAST:
+            return (i, seg, 1.0) if min(seg.size) >= 480 and 0.5 <= seg.width / seg.height <= 2.0 else None
         m, nt = text_mask(seg)
         if nt:
             r = max_rect(~m)
@@ -240,8 +243,10 @@ def card(art, urls):
     # головне: найкраща сцена (не деталь), далі сцени, предметні, деталі
     scenes = [c for c in keep if c[1] == 0]; rest = [c for c in keep if c[1] != 0]
     order = sorted(scenes, key=lambda c: -c[5]) + sorted(rest, key=lambda c: (c[1], -c[0]))
-    with ThreadPoolExecutor(4) as ex: tx = list(ex.map(lambda c: has_text(c[3]), order[:MAXN + 6]))
-    order = [c for c, t in zip(order, tx) if not t][:MAXN]
+    if FAST: order = order[:MAXN]
+    else:
+        with ThreadPoolExecutor(4) as ex: tx = list(ex.map(lambda c: has_text(c[3]), order[:MAXN + 6]))
+        order = [c for c, t in zip(order, tx) if not t][:MAXN]
     d = f'{OUT}/{art}'; os.makedirs(d, exist_ok=True); meta = []; UPS = [0]
     for n, (score, cls, i, seg, _, ps, sim, cov) in enumerate(order, 1):
         im = seg
@@ -262,5 +267,13 @@ def card(art, urls):
     return art, len(meta)
 
 
+DONE = set(os.path.basename(f)[:-5] for f in __import__('glob').glob('ops/pv2r2/meta/*.json'))
+k = 0
 for a, u in JOBS.items():
-    t = time.time(); r = card(a, u); print(r, round(time.time() - t), 's', flush=True)
+    if a in DONE: continue
+    t = time.time()
+    try: r = card(a, u)
+    except Exception as e: r = (a, 'err ' + str(e)[:80])
+    print(r, round(time.time() - t), 's', flush=True); k += 1
+    if os.environ.get('FLUSH') and k % 12 == 0: os.system(os.environ['FLUSH'])
+if os.environ.get('FLUSH'): os.system(os.environ['FLUSH'])

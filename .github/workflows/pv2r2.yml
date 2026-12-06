@@ -2,7 +2,7 @@ name: "Фото v2 → R2 (паралельно)"
 on:
   workflow_dispatch:
     inputs:
-      shards: { description: 'кількість паралельних частин', default: '10' }
+      shards: { description: 'кількість паралельних частин', default: '40' }
   push:
     paths: ['ops/pv2r2.enc']
 permissions: { contents: write }
@@ -20,44 +20,38 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    strategy: { fail-fast: false, max-parallel: 20, matrix: { shard: "${{ fromJson(needs.plan.outputs.idx) }}" } }
+    strategy: { fail-fast: false, max-parallel: 16, matrix: { shard: "${{ fromJson(needs.plan.outputs.idx) }}" } }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "scripts\nops/pv2r2.enc", sparse-checkout-cone-mode: false }
+        with: { sparse-checkout: "scripts\nops/pv2r2\nops/pv2r2.enc", sparse-checkout-cone-mode: false }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Install
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-chi-sim > /dev/null
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
-          pip install -q open_clip_torch pytesseract pillow numpy spandrel
-          mkdir -p /tmp/sr && curl -sL -o /tmp/sr/RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+          pip install -q open_clip_torch pytesseract pillow numpy
       - name: Decrypt
         env: { IMGKEY: "${{ secrets.IMGKEY }}" }
         run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/pv2r2.enc -out "$RUNNER_TEMP/jobs.json"
-      - name: Process
-        env: { OMP_THREAD_LIMIT: '1', SIM: '0.58', SHARDS: "${{ needs.plan.outputs.n }}", SHARD: "${{ matrix.shard }}", PREV: "${{ runner.temp }}/prev" }
-        run: python scripts/photo_v2.py "$RUNNER_TEMP/jobs.json" "$RUNNER_TEMP/out"; rm -f "$RUNNER_TEMP/jobs.json"
-      - name: Upload to R2
+      - name: Process + upload (incremental)
         env:
+          OMP_THREAD_LIMIT: '1'
+          SIM: '0.55'
+          FAST: '1'
+          MAXN: '12'
+          MAXUP: '0'
+          SHARDS: "${{ needs.plan.outputs.n }}"
+          SHARD: "${{ matrix.shard }}"
+          PREV: "${{ runner.temp }}/prev"
+          OUT: "${{ runner.temp }}/out"
+          FLUSH: bash scripts/pv2flush.sh
           K1: ${{ secrets.R2_ACCESS_KEY_ID }}
           K2: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          ACC: ${{ secrets.R2_ACCOUNT_ID }}
+          ACC0: ${{ secrets.R2_ACCOUNT_ID }}
           AWS_DEFAULT_REGION: auto
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
-          export AWS_ACCESS_KEY_ID=$(printf %s "$K1" | tr -d '[:space:]') AWS_SECRET_ACCESS_KEY=$(printf %s "$K2" | tr -d '[:space:]') ACC=$(printf %s "$ACC" | tr -d '[:space:]')
-          [ -d "$RUNNER_TEMP/out" ] || exit 0
-          aws s3 cp "$RUNNER_TEMP/out" s3://accenter-img/g/ --recursive --exclude "*" --include "*.webp" --content-type image/webp --cache-control "public, max-age=31536000" --endpoint-url "https://$ACC.r2.cloudflarestorage.com" --only-show-errors
-      - name: Commit meta + previews
-        run: |
-          [ -d "$RUNNER_TEMP/out" ] || exit 0
+          export AWS_ACCESS_KEY_ID=$(printf %s "$K1" | tr -d '[:space:]') AWS_SECRET_ACCESS_KEY=$(printf %s "$K2" | tr -d '[:space:]') ACC=$(printf %s "$ACC0" | tr -d '[:space:]')
           git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
-          git sparse-checkout disable
-          mkdir -p ops/pv2r2/meta ops/pv2r2/prev
-          mkdir -p ops/pv2r2/main
-          for d in "$RUNNER_TEMP"/out/*/; do a=$(basename "$d"); cp "$d/meta.json" "ops/pv2r2/meta/$a.json"; [ -f "$d/1.webp" ] && python3 -c "from PIL import Image;import sys;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((800,800));i.save(sys.argv[2],quality=85)" "$d/1.webp" "ops/pv2r2/main/$a.jpg"; done
-          cp "$RUNNER_TEMP"/prev/*.jpg ops/pv2r2/prev/ 2>/dev/null || true
-          git add ops/pv2r2 && git commit -q -m "Фото v2→R2: частина ${{ matrix.shard }}"
-          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin main && break; sleep $((RANDOM % 20 + 5)); done
+          python scripts/photo_v2.py "$RUNNER_TEMP/jobs.json" "$OUT"; rm -f "$RUNNER_TEMP/jobs.json"
