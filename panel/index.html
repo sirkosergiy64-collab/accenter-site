@@ -43,5 +43,5 @@ fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).
 document.getElementById('ld').addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(b)loadLeads({done:b.dataset.id,st:b.dataset.st})});
 document.getElementById('lr').onclick=function(){loadLeads()};
 var _show=show;show=function(s){_show(s);var l=document.getElementById('stl');if(l)l.hidden=!(s&&s.role==='owner');if(s)loadLeads()};show(S);
-</script><script src="/assets/chat.js?v=2" async></script>
+</script><script src="/assets/chat.js?v=3" async></script>
 </body></html>

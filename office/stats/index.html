@@ -50,5 +50,5 @@ try{var _k=sessionStorage.getItem('stP');if(_k&&PN[_k])PK=_k}catch(e){}
  fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(u){return fetch(u.trim()+'/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:S0.code})})})
  .then(function(r){return r.json()}).then(function(j){if(j.stats)draw(j.stats);else document.getElementById('per').textContent=j.error?'Код доступу не підійшов — увійдіть ще раз у панелі.':(j.role?'Статистику бачить лише власник.':'Даних ще немає.')})
  .catch(function(){document.getElementById('per').textContent='Немає зв’язку з сервером.'})})();
-</script><script src="/assets/chat.js?v=2" async></script>
+</script><script src="/assets/chat.js?v=3" async></script>
 </body></html>

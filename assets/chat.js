@@ -3,6 +3,7 @@
    замість неї — своя кнопка чату; привітання й питання видно лише всередині відкритого чату. */
 var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
 (function () {
+  if (/^\/(office|panel)(\/|$)/.test(location.pathname)) return;   // внутрішній офіс: чат заважає нижньому меню
   var ready = false, want = false;
   var css = document.createElement('style');
   css.textContent = '.achat{position:fixed;right:14px;bottom:18px;z-index:60;width:56px;height:56px;border-radius:50%;border:0;background:#C9A063;box-shadow:0 8px 24px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;padding:0}' +
