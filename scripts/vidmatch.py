@@ -31,7 +31,7 @@ for q in Q:
         print(cats, len(arts), flush=True)
     arts, E = cache[tuple(cats)]
     src = f'/tmp/v/{q["src"]}.mp4'
-    if not os.path.exists(src): urllib.request.urlretrieve(f'{R2B}/rev/src/{q["src"]}.mp4', src)
+    if not os.path.exists(src): subprocess.run(['curl', '-sSfL', '-A', 'Mozilla/5.0', '-o', src, f'{R2B}/rev/src/{q["src"]}.mp4'], check=True)
     fr = []
     for t in q['t']:
         p = f'/tmp/v/{q["id"]}_{t}.jpg'
