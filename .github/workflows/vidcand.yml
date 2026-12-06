@@ -1,0 +1,26 @@
+name: "Відео відгуків: кандидати"
+on:
+  push: { paths: ['ops/vidcand.enc'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\nops/rev\nops/vidcand.enc", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -q open_clip_torch pillow
+      - env: { IMGKEY: "${{ secrets.IMGKEY }}" }
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/vidcand.enc -out "$RUNNER_TEMP/job.json"
+          python scripts/vidcand.py "$RUNNER_TEMP/job.json"
+      - run: |
+          git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
+          git add ops/rev && git commit -q -m "Відео відгуків: кандидати" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin main && break; sleep 7; done
