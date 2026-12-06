@@ -13,11 +13,11 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "scripts\nops/pv2r2/meta\nops/pv2r2/gem\ncatalog/data.json", sparse-checkout-cone-mode: false }
+        with: { sparse-checkout: "scripts\nops/pv2r2/meta\nops/pv2r2/gem\nops/pv2r2/main\ncatalog/data.json", sparse-checkout-cone-mode: false }
       - run: pip install -q pillow
       - env: { K: "${{ secrets.GEMINI_API_KEY }}", GEM_MODEL: "${{ github.event.inputs.model || 'gemini-3.5-flash-lite' }}", LIMIT: "${{ github.event.inputs.limit || '230' }}" }
         run: python scripts/gemini_review.py
       - run: |
           git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
-          git sparse-checkout disable; git add ops/pv2r2/gem && git commit -q -m "Gemini: перевірка фото $(date -u +%F_%H%M)" || exit 0
+          git add ops/pv2r2/gem ops/pv2r2/main && git commit -q -m "Gemini: перевірка фото $(date -u +%F_%H%M)" || exit 0
           for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin main && break; sleep 9; done

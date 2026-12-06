@@ -57,7 +57,16 @@ for a in arts:
         for x in res: x['file'] = cands[x['i'] - 1][0] if 1 <= x['i'] <= len(cands) else None
     except Exception as e:
         print('parse', a, e); continue
-    json.dump(res, open(f'ops/pv2r2/gem/{a}.json', 'w')); done += 1
-    print(a, sum(1 for x in res if x.get('same') and not x.get('text') and not x.get('fragment') and x.get('quality', 0) >= 3), '/', len(res), flush=True)
+    ok = [x for x in res if x.get('file') and x.get('same') and not x.get('text') and not x.get('fragment') and x.get('quality', 0) >= 3]
+    ok.sort(key=lambda x: (not x.get('scene'), -x.get('quality', 0)))
+    keep = [x['file'] for x in ok]
+    if keep:   # головне фото 800 px — найкраща сцена
+        try:
+            b = urllib.request.urlopen(f'{R2}{urllib.request.quote(a)}/{keep[0]}.webp', timeout=30).read()
+            im = Image.open(io.BytesIO(b)).convert('RGB'); im.thumbnail((800, 800)); os.makedirs('ops/pv2r2/main', exist_ok=True)
+            im.save(f'ops/pv2r2/main/{a}.jpg', quality=85)
+        except Exception as e: print('main', a, e)
+    json.dump({'res': res, 'keep': keep}, open(f'ops/pv2r2/gem/{a}.json', 'w')); done += 1
+    print(a, len(keep), '/', len(res), flush=True)
     time.sleep(GAP)
 print('done', done)
