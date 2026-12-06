@@ -3,7 +3,7 @@
 import json, os, io, base64, time, sys, urllib.request, urllib.error
 from PIL import Image
 sys.path.insert(0, 'scripts'); from styles import STYLES, COLORS
-K = os.environ['K'].strip(); M = os.environ.get('GEM_MODEL', 'gemini-2.5-flash-lite')
+K = os.environ['K'].strip(); M = os.environ.get('GEM_MODEL', 'gemini-3.5-flash-lite')
 LIM = int(os.environ.get('LIMIT', '200')); B = 8
 D = [d for d in json.load(open('catalog/data.json', encoding='utf-8'))]
 try: T = json.load(open('ops/tags.json', encoding='utf-8'))

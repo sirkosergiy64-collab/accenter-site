@@ -3,7 +3,7 @@
 Без 1688-посилань. Зупиняється на денному ліміті (429) — наступний запуск продовжить."""
 import json, os, glob, base64, io, time, urllib.request, urllib.error, sys
 from PIL import Image
-K = os.environ['K'].strip(); M = os.environ.get('GEM_MODEL', 'gemini-2.5-flash')
+K = os.environ['K'].strip(); M = os.environ.get('GEM_MODEL', 'gemini-3.5-flash-lite')
 R2 = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/g/'
 SITE = 'https://accenter.agency/catalog/img/'
 LIM = int(os.environ.get('LIMIT', '230')); GAP = float(os.environ.get('GAP', '7'))

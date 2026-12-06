@@ -2,7 +2,7 @@ name: "Gemini: перевірка фото"
 on:
   workflow_dispatch:
     inputs:
-      model: { default: 'gemini-2.5-flash' }
+      model: { default: 'gemini-3.5-flash-lite' }
       limit: { default: '230' }
   schedule: [{ cron: '17 */6 * * *' }]
 concurrency: { group: gemrev, cancel-in-progress: false }
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "scripts\nops/pv2r2/meta\nops/pv2r2/gem\ncatalog/data.json", sparse-checkout-cone-mode: false }
       - run: pip install -q pillow
-      - env: { K: "${{ secrets.GEMINI_API_KEY }}", GEM_MODEL: "${{ github.event.inputs.model || 'gemini-2.5-flash' }}", LIMIT: "${{ github.event.inputs.limit || '230' }}" }
+      - env: { K: "${{ secrets.GEMINI_API_KEY }}", GEM_MODEL: "${{ github.event.inputs.model || 'gemini-3.5-flash-lite' }}", LIMIT: "${{ github.event.inputs.limit || '230' }}" }
         run: python scripts/gemini_review.py
       - run: |
           git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
