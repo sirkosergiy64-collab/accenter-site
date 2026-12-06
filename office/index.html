@@ -297,7 +297,7 @@ nav.tabs a.tsite{color:#1b1a18;background:#efe4cf}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||'').trim())?String(u).trim():'';
-const ROLE={owner:'власник',mgr:'менеджер (Україна)',agent:'агент (Китай)',partner:'партнер (перегляд)'};
+const ROLE={ai:'ШІ-менеджер',owner:'власник',mgr:'менеджер (Україна)',agent:'агент (Китай)',partner:'партнер (перегляд)'};
 const num=v=>{if(typeof v==='number')return v;const t=String(v??'').replace(/[^\d.,-]/g,'').replace(/\s/g,'').replace(',','.');return t&&t!=='-'&&!isNaN(+t)?+t:null};
 const usd=v=>v==null||isNaN(v)?'—':(v<0?'−':'')+'$'+Math.round(Math.abs(v)).toLocaleString('en-US');
 const pd=s=>{const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(String(s||'').trim());return m?new Date(+m[3],m[2]-1,+m[1]):null};
@@ -325,7 +325,7 @@ function gate(){
   $('gate').innerHTML='<div class="panel"><h1>Офіс Accenter</h1><p class="muted">Введіть код доступу команди (той самий, що для панелі менеджера).</p><input id="k" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn dark" id="go" style="width:100%;margin-top:12px">Увійти</button><div class="e" id="ge"></div></div>';
   const go=async()=>{const c=$('k').value.trim().toUpperCase(),e=$('ge');if(!c)return;e.textContent='Перевіряю…';
     try{const {status,j}=await worker('/mgr',{code:c});
-      if(j.role){S={code:c,role:j.role,n:j.n};try{localStorage.setItem('accMgr',JSON.stringify(S))}catch(x){}e.textContent='';start()}
+      if(j.role){S={code:c,role:j.role,n:j.n,ai:j.ai?1:0};try{localStorage.setItem('accMgr',JSON.stringify(S))}catch(x){}e.textContent='';start()}
       else e.textContent=status===429?'Забагато спроб, спробуйте за годину':'Невірний код'}catch(x){e.textContent='Немає звʼязку з сервером'}};
   $('go').onclick=go;$('k').onkeydown=ev=>{if(ev.key==='Enter')go()};
 }
@@ -348,7 +348,7 @@ function logout(){try{localStorage.removeItem('accMgr');localStorage.removeItem(
 /* ---------- старт ---------- */
 async function start(){
   if(!S||!S.code)return gate();
-  $('gate').hidden=true;$('app').hidden=false;$('meName').textContent=S.n||'Команда';$('meRole').textContent=ROLE[S.role]||S.role;
+  $('gate').hidden=true;$('app').hidden=false;$('meName').textContent=S.n||'Команда';$('meRole').textContent=S.ai?ROLE.ai:(ROLE[S.role]||S.role);
   $('logout').onclick=logout;$('rot').onclick=rotateCode;
   let cached=null;try{const c=JSON.parse(localStorage.getItem('accOfficeDB')||'null');if(c&&c.k===S.code)cached=c.db}catch(e){}
   const t0=Date.now();const tick=setInterval(()=>{const m=$('ldm');if(m)m.textContent='Завантажую дані з таблиць… '+Math.round((Date.now()-t0)/1000)+' с'+(Date.now()-t0>8000?' · Google Таблиці «прокидаються» після паузи, це до 20–30 с':'')},1000);
@@ -362,7 +362,7 @@ async function start(){
     if(fresh.lite)office('boot2').then(x=>{Object.assign(DB,x);delete DB.lite;save();const r=(location.hash.slice(1)||'home').split('/')[0];if(['home','suppliers','cost','radar','team'].includes(r)&&!document.querySelector('dialog[open]'))route()}).catch(()=>{});
     const u=$('upd');if(u)u.remove();if(cached){if(DB.ref)applyRef(DB.ref);route();return}}catch(e){clearInterval(tick);const u=$('upd');if(u){u.textContent='Не вдалося оновити — показано збережені дані';setTimeout(()=>u.remove(),5000)}if(cached&&e.code!=='code')return;if(e.code==='nourl')return setupScreen();if(e.code==='code')return logout();$('main').innerHTML='<div class="msg err">'+esc(errText(e))+' <button class="btn line" onclick="location.reload()">Спробувати ще</button></div>';return}
   if(DB.ref)applyRef(DB.ref);
-  if(DB.who){$('meName').textContent=DB.who.n||S.n||'Команда';$('meRole').textContent=(ROLE[DB.who.role]||DB.who.role)+(DB.who.own?' · свої угоди':'')+(DB.who.nocost?' · без собівартості':'')}
+  if(DB.who){$('meName').textContent=DB.who.n||S.n||'Команда';$('meRole').textContent=(S.ai?ROLE.ai:(ROLE[DB.who.role]||DB.who.role))+(DB.who.own?' · свої угоди':'')+(DB.who.nocost?' · без собівартості':'')}
   route();
 }
 window.addEventListener('hashchange',route);
@@ -824,7 +824,7 @@ async function viewTeam(){
   let res;try{res=await worker('/team',{code:S.code})}catch(e){$('tml').innerHTML='<div class="msg err">Немає звʼязку з сервером Accenter.</div>';return}
   if(!res.j.team){$('tml').innerHTML='<div class="msg err">'+esc(res.j.error==='role'?'Керувати командою може лише власник.':'Сервер ще не оновлено. Спробуйте за кілька хвилин.')+'</div>';return}
   TEAM=res.j.team;
-  const desc=m=>m.role==='owner'?'усе':m.role==='mgr'?(m.own?'лише свої угоди':'усі угоди')+(m.nocost?', без собівартості':', із собівартістю')+', задачі':m.role==='agent'?'постачальники, собівартість, задачі; без клієнтів':'перегляд CRM і грошей'+(m.nocost?' без собівартості':'')+'; без постачальників';
+  const desc=m=>m.role==='owner'?'усе':m.role==='ai'?'усе, крім керування командою: заявки, угоди, розрахунки, КП, гроші й маржа, постачальники; працює як окремий менеджер':m.role==='mgr'?(m.own?'лише свої угоди':'усі угоди')+(m.nocost?', без собівартості':', із собівартістю')+', задачі':m.role==='agent'?'постачальники, собівартість, задачі; без клієнтів':'перегляд CRM і грошей'+(m.nocost?' без собівартості':'')+'; без постачальників';
   $('tml').innerHTML='<div class="tm">'+TEAM.sort((a,b)=>(a.role==='owner'?-1:0)-(b.role==='owner'?-1:0)).map(m=>'<div class="tmc"><div class="t"><b>'+esc(m.n||'Без імені')+(m.me?' (ви)':'')+'</b><span class="chip">'+esc(ROLE[m.role]||m.role)+'</span></div><div class="muted" style="font-size:13px">Бачить: '+esc(desc(m))+(m.t?' · з '+esc(m.t):'')+'</div>'+(m.role==='owner'?'':'<div class="row" style="margin:0"><button type="button" class="btn line" data-mem="'+esc(m.h)+'">Змінити</button></div>')+'</div>').join('')+'</div>'+
    '<p class="muted" style="font-size:13px;margin-top:14px">Код показується лише один раз, коли ви додаєте людину. Загубили код? Вимкніть старий і додайте людину заново. Свій код можна змінити кнопкою «Змінити мій код» зліва внизу.</p>'+
    (DB.log?'<h2 style="margin-top:26px">Журнал дій</h2><div class="tbl"><table><thead><tr><th>Час</th><th>Хто</th><th>Дія</th><th>Обʼєкт</th><th>Деталі</th></tr></thead><tbody>'+DB.log.slice(0,100).map(l=>'<tr><td class="n">'+esc(l[0])+'</td><td>'+esc(l[1])+'</td><td>'+esc(l[2])+'</td><td class="n">'+esc(l[3])+'</td><td style="font-size:13px">'+esc(l[4])+'</td></tr>').join('')+'</tbody></table></div>'+(DB.log.length?'':'<p class="muted">Поки порожньо.</p>'):'');
@@ -834,7 +834,7 @@ let TEAM=[];
 function openMember(m){
   drawer(m?m.n:'Нова людина',m?'Права можна змінити будь-коли':'Після збереження зʼявиться код входу',
    '<form id="mf"><fieldset><div class="g"><label class="w">Імʼя (так його буде видно у «Відповідальний»)<input id="mn" maxlength="40" value="'+esc(m?m.n:'')+'"></label>'+
-   '<label class="w">Роль<select id="mr"><option value="mgr">Менеджер (Україна): клієнти й угоди</option><option value="agent">Агент (Китай): постачальники, без клієнтів</option><option value="partner">Партнер: перегляд CRM і грошей</option></select></label>'+
+   '<label class="w">Роль<select id="mr"><option value="mgr">Менеджер (Україна): клієнти й угоди</option><option value="agent">Агент (Китай): постачальники, без клієнтів</option><option value="partner">Партнер: перегляд CRM і грошей</option><option value="ai">ШІ-менеджер (Claude): усе, крім команди</option></select></label>'+
    '<label class="sw w" id="mow"><input type="checkbox" id="mo"> Бачить лише свої угоди (де він відповідальний)</label>'+
    '<label class="sw w"><input type="checkbox" id="mc"> Приховати собівартість і заробіток</label></div></fieldset></form><div id="mcode"></div>',
    '<span class="st" id="sv"></span>'+(m?'<button type="button" class="btn line" id="mDel" style="color:var(--red)">Вимкнути доступ</button>':'<button type="button" class="btn line" data-close>Скасувати</button>')+'<button type="button" class="btn gold" id="mSave">'+(m?'Зберегти':'Створити код')+'</button>');

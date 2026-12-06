@@ -116,9 +116,10 @@ async function member(env, code) {
   const h = await sha(code);
   if (await env.VIZ.get('rv:' + h)) return null;
   const r = await env.VIZ.get('c:' + h, 'json');
+  if (r && r.role === 'ai') return { ...r, role: 'owner', ai: 1, h };   // ШІ-менеджер (06.12): права власника на дані, але не керує командою
   return r ? { ...r, h } : null;
 }
-const ROLES = ['mgr', 'agent', 'partner'];
+const ROLES = ['mgr', 'agent', 'partner', 'ai'];
 function newCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(12));
   let s = ''; for (let i = 0; i < 12; i++) { s += A[b[i] % A.length]; if (i === 3 || i === 7) s += '-'; }
@@ -137,7 +138,7 @@ async function team(body, req, env, o) {
     await env.VIZ.put('rv:' + me.h, '1'); await env.VIZ.delete('c:' + me.h);
     return json(o, { ok: 1, code });
   }
-  if (me.role !== 'owner') return json(o, { error: 'role' }, 403);
+  if (me.role !== 'owner' || (me.ai && act)) return json(o, { error: 'role' }, 403);
   if (act === 'add') {
     const n = clean(body.n, 40), role = ROLES.includes(body.role) ? body.role : '';
     if (!n || !role) return json(o, { error: 'fields' }, 400);
@@ -168,7 +169,7 @@ async function mgr(body, req, env, o) {
   if (fails >= 20) return json(o, { error: 'limit' }, 429);
   const role = await member(env, body.code);
   if (!role) { await kvPut(env, fk, String(fails + 1), { expirationTtl: 7200 }); return json(o, { error: 'code' }, 403); }
-  const who = { role: role.role, n: role.n, own: !!role.own, nocost: !!role.nocost };
+  const who = { role: role.role, n: role.n, own: !!role.own, nocost: !!role.nocost, ...(role.ai ? { ai: 1 } : {}) };
   const a = String(body.a || '');
   if (!a) return json(o, who);
   if (!ART.test(a)) return json(o, { error: 'bad' }, 400);
