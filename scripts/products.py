@@ -196,7 +196,7 @@ try: RV = json.load(open('ops/reviews.json', encoding='utf-8'))
 except Exception: RV = []
 R2V = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/rev/out/'
 def review_block(d):
-    hits = [(r, it) for r in RV for it in r.get('items', []) if it['a'] == d['a']]
+    hits = [(r, it) for r in RV for it in r.get('items', []) if it.get('a') == d['a']]
     if not hits: return ''
     h = ''
     for r, it in hits:
@@ -314,7 +314,7 @@ def page(d, rel):
   <div class="pi">
    <span class="art">{esc(a)}</span>
    <h1>{esc(n)}</h1>
-   {'<a href="#vidguk" style="display:inline-block;margin:0 0 12px;padding:6px 12px;border-radius:99px;background:#1d1a16;color:#EEE8DC;font:600 13px Inter,sans-serif;text-decoration:none">▶ Відео-відгук: модель уже в інтер’єрі</a>' if any(it['a'] == a for r in RV for it in r.get('items', [])) else ''}
+   {'<a href="#vidguk" style="display:inline-block;margin:0 0 12px;padding:6px 12px;border-radius:99px;background:#1d1a16;color:#EEE8DC;font:600 13px Inter,sans-serif;text-decoration:none">▶ Відео-відгук: модель уже в інтер’єрі</a>' if any(it.get('a') == a for r in RV for it in r.get('items', [])) else ''}
    {f'<p class="ds">{esc(d["d"])}</p>' if d.get('d') else ''}
    {f'<p style="margin:0 0 16px;line-height:1.6;color:#4a453e">{esc(d["x"])}</p>' if d.get('x') else ''}
    {'<p class="dlv"><span><b>Морем</b> — дешевше, 2–3 місяці</span><span><b>Залізницею</b> — швидше, 30–40 днів</span></p>' if sea else ''}<table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else ('<th>Залізницею<br><small>30–40 днів</small></th><th>Морем<br><small>2–3 місяці</small></th>' if sea else '<th>Ціна з доставкою в Україну</th>')}</tr></thead><tbody>{rows}</tbody></table>
