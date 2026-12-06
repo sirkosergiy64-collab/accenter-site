@@ -25,8 +25,8 @@ def tiles(url):
     except Exception: return []
     w, h = im.size
     if w < 200 or h < 120: return []
-    if w > 768: im = im.resize((768, int(h * 768 / w))); w, h = im.size
-    return [b64(im.crop((0, y, w, min(h, y + 1000)))) for y in range(0, h, 1000) if min(h, y + 1000) - y > 80]
+    if w > 640: im = im.resize((640, int(h * 640 / w))); w, h = im.size
+    return [b64(im.crop((0, y, w, min(h, y + 900))), 72) for y in range(0, h, 900) if min(h, y + 900) - y > 80]
 def ask(parts, maxtok=4000):
     global spent
     body = json.dumps({'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': maxtok,
@@ -77,8 +77,8 @@ for a in ORDER:
     if not os.path.exists(f'ops/pv2r2/gem/{a}.json') and os.path.exists(f'ops/pv2r2/meta/{a}.json'):
         meta = json.load(open(f'ops/pv2r2/meta/{a}.json'))
         if meta:
-            ref = thumb(SITE + urllib.request.quote(a) + '.jpg', 512)
-            with cf.ThreadPoolExecutor(8) as ex: cands = list(zip([m[0] for m in meta], ex.map(lambda m: thumb(f'{R2}{urllib.request.quote(a)}/{m[0]}.webp'), meta)))
+            ref = thumb(SITE + urllib.request.quote(a) + '.jpg', 448)
+            with cf.ThreadPoolExecutor(8) as ex: cands = list(zip([m[0] for m in meta], ex.map(lambda m: thumb(f'{R2}{urllib.request.quote(a)}/{m[0]}.webp', 448), meta)))
             parts = [{'type': 'text', 'text': PHOTO.format(cat=D[a]['c'], name=D[a]['n'], n=len(cands))}]
             if ref: parts += [{'type': 'text', 'text': 'Image 0:'}, {'type': 'image_url', 'image_url': {'url': ref}}]
             for k, (n, b) in enumerate(cands, 1):
@@ -98,7 +98,7 @@ for a in ORDER:
     # 2) опис
     it = ITEMS.get(a)
     if it and not os.path.exists(f'ops/deep/spec/{a}.json'):
-        with cf.ThreadPoolExecutor(8) as ex: tl = [t for ts in ex.map(tiles, it.get('desc', [])[:30]) for t in ts][:32]
+        with cf.ThreadPoolExecutor(8) as ex: tl = [t for ts in ex.map(tiles, it.get('desc', [])[:30]) for t in ts][:26]
         if tl:
             d = D[a]; cur = d.get('sp') or []
             parts = [{'type': 'text', 'text': SPEC.format(cat=d['c'], name=d['n'], d=d.get('d', ''), attrs=json.dumps(it.get('attrs') or {}, ensure_ascii=False)[:2500],
