@@ -1,0 +1,1 @@
+{"res": [{"i": 1, "same": true, "text": false, "fragment": false, "scene": true, "detail": false, "quality": 4, "file": 1}, {"i": 2, "same": true, "text": false, "fragment": false, "scene": false, "detail": true, "quality": 4, "file": 2}], "keep": [1, 2], "by": "or"}
