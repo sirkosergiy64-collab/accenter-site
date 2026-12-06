@@ -13,7 +13,7 @@ jobs:
     steps:
       - id: m
         run: |
-          N=${{ github.event.inputs.shards || '25' }}
+          N=${{ github.event.inputs.shards || '40' }}
           echo "n=$N" >> $GITHUB_OUTPUT
           echo "idx=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> $GITHUB_OUTPUT
   run:
