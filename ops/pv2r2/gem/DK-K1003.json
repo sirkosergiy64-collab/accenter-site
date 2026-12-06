@@ -1,0 +1,1 @@
+[{"i": 1, "same": false, "text": false, "fragment": true, "scene": false, "quality": 2, "file": 1}, {"i": 2, "same": false, "text": false, "fragment": false, "scene": false, "quality": 3, "file": 2}, {"i": 3, "same": true, "text": false, "fragment": false, "scene": true, "quality": 4, "file": 3}]
