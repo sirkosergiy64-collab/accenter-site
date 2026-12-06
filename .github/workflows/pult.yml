@@ -1,0 +1,26 @@
+name: "Пульт — облік робіт і витрат"
+on:
+  workflow_dispatch:
+  push: { paths: ['ops/pult.enc'] }
+concurrency: { group: pult, cancel-in-progress: true }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      IMGKEY: ${{ secrets.IMGKEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "ops/pult.enc\nviz", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Дані в KV
+        working-directory: viz
+        run: |
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          [ -n "$ID" ] || { echo "KV не знайдено"; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ../ops/pult.enc -out "$RUNNER_TEMP/p.json"
+          npx -y wrangler@4 kv key put pult --path "$RUNNER_TEMP/p.json" --namespace-id "$ID" --remote 2>&1 | tail -2
+          rm -f "$RUNNER_TEMP/p.json"

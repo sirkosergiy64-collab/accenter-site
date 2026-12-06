@@ -267,6 +267,7 @@ nav.tabs a.tsite{color:#1b1a18;background:#efe4cf}
   <a class="nv" href="#tasks" data-r="tasks"><svg><use href="#i-task"/></svg>Задачі<span class="bdg" id="tb"></span></a>
   <a class="nv" href="#radar" data-r="radar"><svg><use href="#i-radar"/></svg>Радар новинок<span class="bdg" id="rb"></span></a>
   <a class="nv" href="/office/stats/"><svg><use href="#i-radar"/></svg>Статистика сайту</a>
+  <a class="nv" id="pultnv" hidden href="/office/pult/"><svg><use href="#i-task"/></svg>Пульт: роботи й витрати</a>
   <a class="nv" href="#china" data-r="china"><svg><use href="#i-cn"/></svg>Китай: свята<span class="bdg" id="cb" style="background:var(--acc)"></span></a>
   <a class="nv" href="#team" data-r="team"><svg><use href="#i-team"/></svg>Команда</a>
   <a class="tosite" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>На сайт</a>
@@ -282,6 +283,7 @@ nav.tabs a.tsite{color:#1b1a18;background:#efe4cf}
   <a href="#money" data-r="money"><svg><use href="#i-money"/></svg>Фінанси</a>
   <a href="#tasks" data-r="tasks"><svg><use href="#i-task"/></svg>Задачі</a>
   <a href="/office/stats/"><svg><use href="#i-radar"/></svg>Стат.</a>
+  <a href="/office/pult/" id="pulttb" hidden><svg><use href="#i-task"/></svg>Пульт</a>
   <a href="#cost" data-r="cost"><svg><use href="#i-cost"/></svg>Рахунок</a>
   <a href="#china" data-r="china"><svg><use href="#i-cn"/></svg>Китай</a>
   <a href="#radar" data-r="radar"><svg><use href="#i-radar"/></svg>Радар</a>
@@ -348,7 +350,7 @@ function logout(){try{localStorage.removeItem('accMgr');localStorage.removeItem(
 /* ---------- старт ---------- */
 async function start(){
   if(!S||!S.code)return gate();
-  $('gate').hidden=true;$('app').hidden=false;$('meName').textContent=S.n||'Команда';$('meRole').textContent=S.ai?ROLE.ai:(ROLE[S.role]||S.role);
+  $('gate').hidden=true;$('app').hidden=false;{const po=S.role==='owner'&&!S.ai;$('pultnv').hidden=!po;$('pulttb').hidden=!po}$('meName').textContent=S.n||'Команда';$('meRole').textContent=S.ai?ROLE.ai:(ROLE[S.role]||S.role);
   $('logout').onclick=logout;$('rot').onclick=rotateCode;
   let cached=null;try{const c=JSON.parse(localStorage.getItem('accOfficeDB')||'null');if(c&&c.k===S.code)cached=c.db}catch(e){}
   const t0=Date.now();const tick=setInterval(()=>{const m=$('ldm');if(m)m.textContent='Завантажую дані з таблиць… '+Math.round((Date.now()-t0)/1000)+' с'+(Date.now()-t0>8000?' · Google Таблиці «прокидаються» після паузи, це до 20–30 с':'')},1000);
