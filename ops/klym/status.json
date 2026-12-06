@@ -1,0 +1,22 @@
+{
+ "t": "2026-12-06T17:00:28.239262Z",
+ "who": {
+  "n": "Клим ШІ-асистент",
+  "role": "owner",
+  "ai": 1
+ },
+ "whoerr": null,
+ "leads": 0,
+ "leads_new": 0,
+ "leaderr": null,
+ "office_err": null,
+ "office": {
+  "people": 7,
+  "payments": 0,
+  "log": 0,
+  "items": 0,
+  "hist": 0,
+  "itemStatuses": 11
+ },
+ "done": []
+}
