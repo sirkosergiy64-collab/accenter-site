@@ -21,7 +21,7 @@ GROUPS = [
 def menu():
     g = ''.join(f'<details><summary>{t}</summary>' + ''.join(f'<a href="/catalog/{s}/">{n}</a>' for n, s in L) + '</details>' for t, L in GROUPS)
     return ('<a href="/">Головна</a><a class="gold" href="/catalog/">Увесь каталог</a>' + g +
-            '<a href="/interier/">✨ Інтер’єр зі ШІ</a><a href="/catalog/?fav">🛍 Кошик</a><div class="sep"></div>'
+            '<a href="/interier/">✨ Інтер’єр зі ШІ</a><a href="/vidguky/">⭐ Відгуки й відео</a><a href="/catalog/?fav">🛍 Кошик</a><div class="sep"></div>'
             '<a href="/pro-nas/">Про нас і як ми працюємо</a><a href="/fabryky/">Чому напряму з фабрик</a><a href="/perevirka/">Перевірка фабрик</a><a href="/dostavka/">Доставка й оплата</a>'
             '<a href="/faq/">Питання й відповіді</a><a href="/designers/">Дизайнерам і агенціям</a><a href="https://t.me/accentr_home">Telegram-канал з новинками</a><a href="/privacy/">Політика конфіденційності</a>'
             '<div class="sep"></div><div class="ct">'

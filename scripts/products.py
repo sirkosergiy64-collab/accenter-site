@@ -192,6 +192,23 @@ def buyer(d):
             f'<div class="bpg">{im}</div></section><style>.bpx{{margin:18px 0 0}}.bpx h3{{font:500 20px Lora,serif;margin:0 0 2px}}.bpx p{{margin:0 0 10px;font-size:14px;color:#8f877b}}'
             '.bpg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.bpg::-webkit-scrollbar{display:none}.bpg img{height:180px;width:auto;border-radius:10px;display:block}</style>')
 
+try: RV = json.load(open('ops/reviews.json', encoding='utf-8'))
+except Exception: RV = []
+R2V = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/rev/out/'
+def review_block(d):
+    hits = [(r, it) for r in RV for it in r.get('items', []) if it['a'] == d['a']]
+    if not hits: return ''
+    h = ''
+    for r, it in hits:
+        h += (f'<figure class="rvf"><video controls playsinline muted preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
+              f'<figcaption><b>{esc(r["title"])}</b><span class="rvl">{esc(r["who"])}</span>{esc(it.get("t") or r["text"])}</figcaption></figure>')
+    return ('<section class="rvx" id="vidguk"><h2>Відгук: ця модель уже в інтер’єрі</h2>'
+            '<p class="rvs">Реальне відео після доставки й монтажу — не рендер і не фото з фабрики. <a href="/vidguky/">Усі відгуки →</a></p>'
+            f'{h}</section><style>.rvx{{margin:26px 0 0}}.rvx h2{{font:500 24px Lora,serif;margin:0 0 4px}}.rvs{{margin:0 0 12px;color:#8f877b;font-size:14px}}'
+            '.rvf{margin:0 0 14px;display:grid;gap:14px;align-items:start}@media(min-width:760px){.rvf{grid-template-columns:minmax(0,340px) 1fr}}'
+            '.rvf video{width:100%;max-height:70vh;border-radius:14px;background:#111;display:block}.rvf figcaption{font-size:15px;line-height:1.6;color:#4a453e}'
+            '.rvf b{display:block;font:500 19px Lora,serif;color:#1b1a18;margin:0 0 4px}.rvl{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:99px;background:#efe4cf;color:#7a5c25;font-size:12px;font-weight:600}</style>')
+
 def fk(a):  # справжня фабрика (поле fb з приватних даних); невідома — без групування
     return FB.get(a) or ('_' + a)
 FB = {x['a']: x['fb'] for x in json.load(open('catalog/data.json', encoding='utf-8')) if x.get('fb')}
@@ -297,6 +314,7 @@ def page(d, rel):
   <div class="pi">
    <span class="art">{esc(a)}</span>
    <h1>{esc(n)}</h1>
+   {'<a href="#vidguk" style="display:inline-block;margin:0 0 12px;padding:6px 12px;border-radius:99px;background:#1d1a16;color:#EEE8DC;font:600 13px Inter,sans-serif;text-decoration:none">▶ Відео-відгук: модель уже в інтер’єрі</a>' if any(it['a'] == a for r in RV for it in r.get('items', [])) else ''}
    {f'<p class="ds">{esc(d["d"])}</p>' if d.get('d') else ''}
    {f'<p style="margin:0 0 16px;line-height:1.6;color:#4a453e">{esc(d["x"])}</p>' if d.get('x') else ''}
    {'<p class="dlv"><span><b>Морем</b> — дешевше, 2–3 місяці</span><span><b>Залізницею</b> — швидше, 30–40 днів</span></p>' if sea else ''}<table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else ('<th>Залізницею<br><small>30–40 днів</small></th><th>Морем<br><small>2–3 місяці</small></th>' if sea else '<th>Ціна з доставкою в Україну</th>')}</tr></thead><tbody>{rows}</tbody></table>
@@ -306,6 +324,7 @@ def page(d, rel):
    <ul class="trust"><li>Виготовлення під замовлення: розмір, колір, оздоблення</li><li>Фото й відео саме вашого товару зі складу в Гуанчжоу перед відправкою</li><li>Передоплата {d.get('adv', 50)}%, решта — на етапі доставки</li><li>Оплата в гривнях: на рахунок ФОП / ТОВ або в офісі у Львові</li><li><a href="/perevirka/" style="color:#94723e;font-weight:600">Фабрика перевірена за державними реєстрами Китаю →</a></li></ul><div id="mgr" data-a="{a}" hidden></div><script>try{{if(localStorage.getItem('accMgr')){{document.getElementById('mgr').hidden=false;var _m=document.createElement('script');_m.src='/assets/mgr.js?v=6';document.head.appendChild(_m)}}}}catch(e){{}}</script>
   </div>
  </div>
+ {review_block(d)}
  {spec_block(d)}{PDFJS}
  {fab_block(d)}
  {real_block(d)}
