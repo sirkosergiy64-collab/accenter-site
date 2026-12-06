@@ -74,3 +74,13 @@ if __name__ == '__main__':
         D = apply(json.load(open(f, encoding='utf-8')))
         json.dump(D, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print(os.path.basename(f), sum(1 for d in D if d.get('g')), 'галерей,', sum(1 for d in D if d.get('rp')), 'з фото покупців,', sum(1 for d in D if d.get('sp')), 'з характеристиками')
+
+# фото покупців (catalog/img/b/АРТ/N.jpg) → d['bp'] = кількість
+try:
+    _BP = json.load(open('ops/bp.json', encoding='utf-8'))
+    _D = json.load(open('catalog/data.json', encoding='utf-8'))
+    for _d in _D:
+        if _BP.get(_d['a']): _d['bp'] = _BP[_d['a']]
+        else: _d.pop('bp', None)
+    json.dump(_D, open('catalog/data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+except FileNotFoundError: pass

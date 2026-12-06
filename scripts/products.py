@@ -182,6 +182,14 @@ def gallery(d):
     th = ''.join(f'<img src="{s}" alt="" loading="lazy"{" class=\"on\"" if i == 1 else ""}>' for i, s in enumerate(srcs, 1))
     return f'<div class="gal"><div class="gs">{big}</div><span class="gn">1 / {k}</span><button class="gb l" aria-label="Попереднє фото">‹</button><button class="gb r" aria-label="Наступне фото">›</button></div><div class="gt">{th}</div>{GJS}'
 
+def buyer(d):
+    k = d.get('bp')
+    if not k: return ''
+    im = ''.join(f'<a href="/catalog/img/b/{esc(d["a"])}/{i}.jpg" target="_blank" rel="noopener"><img src="/catalog/img/b/{esc(d["a"])}/{i}.jpg" alt="{esc(d["n"])} — фото покупця {i}" loading="lazy"></a>' for i in range(1, k + 1))
+    return ('<section class="bpx"><h3>Фото покупців</h3><p>Реальні фото від покупців фабрики — без обробки, як модель виглядає вживу.</p>'
+            f'<div class="bpg">{im}</div></section><style>.bpx{{margin:18px 0 0}}.bpx h3{{font:500 20px Lora,serif;margin:0 0 2px}}.bpx p{{margin:0 0 10px;font-size:14px;color:#8f877b}}'
+            '.bpg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.bpg::-webkit-scrollbar{display:none}.bpg img{height:180px;width:auto;border-radius:10px;display:block}</style>')
+
 def fk(a):  # справжня фабрика (поле fb з приватних даних); невідома — без групування
     return FB.get(a) or ('_' + a)
 FB = {x['a']: x['fb'] for x in json.load(open('catalog/data.json', encoding='utf-8')) if x.get('fb')}
@@ -283,7 +291,7 @@ def page(d, rel):
 <main class="wrap">
  <p class="crumbs" style="margin-top:16px">{crumbs}</p>
  <div class="pp">
-  <div class="ph">{gallery(d)}</div>
+  <div class="ph">{gallery(d)}{buyer(d)}</div>
   <div class="pi">
    <span class="art">{esc(a)}</span>
    <h1>{esc(n)}</h1>
