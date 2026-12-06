@@ -133,6 +133,23 @@ body.favv .hlp,body.favv .up{display:none!important}
 .fp{flex:1 1 100%;padding:12px 0 4px;border-top:1px solid #2e2a24;margin-top:4px}
 .fp[hidden]{display:none}
 .fg{margin-bottom:12px}.fl{font-size:12.5px;font-weight:600;color:var(--gold);margin-bottom:6px}
+.vb{max-width:1240px;margin:14px auto 0;padding:0 max(4vw,16px)}.vb[hidden]{display:none}
+.vin{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.vr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}.vr::-webkit-scrollbar{display:none}
+.vrm{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.vl{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);margin:8px 0 4px}.vl span{font-weight:400;letter-spacing:0;text-transform:none;color:var(--mute);margin-left:6px}
+.vc{flex:none;display:inline-flex;align-items:center;gap:6px;font:500 14px Inter,sans-serif;min-height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.vc.on{background:var(--band);border-color:var(--band);color:var(--cream)}
+.vrm .vc{font-weight:600}
+.vsw{flex:none;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px}.vsw .vc{border:0;padding-right:6px}.vsw .vc.on{border-radius:99px}
+.vi{width:22px;height:22px;margin-right:6px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mute);font:600 11px Georgia,serif;cursor:pointer}
+.vtip{margin:4px 0 2px;font-size:14px;color:var(--mute);line-height:1.45}.vtip b{color:var(--ink)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none}
+.vrow2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.vph{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:99px;border:1px dashed var(--gold);background:none;color:var(--gold2);font:600 14px Inter,sans-serif;cursor:pointer}.vph svg{width:18px;height:18px}
+.vclr{min-height:38px;padding:0 12px;border-radius:99px;border:0;background:none;color:var(--mute);font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+.vmsg{font-size:13px;color:var(--mute)}
+.chip .dot{margin-right:6px;vertical-align:-2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:500 14px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #3a352e;background:transparent;color:var(--cream);cursor:pointer}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#1d1a16}
@@ -237,6 +254,7 @@ img.ti{background:#ece6db}#favbtn{display:none!important}
   </div>
   <p class="curnote" id="curnote" hidden></p>
  </div></div>
+<section class="vb" id="vb" aria-label="Підбір за стилем"></section>
 <div class="banner" id="banner" hidden></div>
 <main id="main"><p class="empty">Завантаження каталогу…</p></main>
 <footer>Accenter · авторські меблі · 073 505 85 04 · t.me/accentr_home</footer>
@@ -289,9 +307,10 @@ const MTF={'Метал':['Метал'],'Дерево':['Дерево'],'Ткан
 const matsOf=d=>d._mf||(d._mf=(()=>{const it=(d.m||[]).map(x=>x.toLowerCase());let r=MATS.filter(([,re])=>it.some(x=>re.test(x))).map(([n])=>n);const fm=(d.mt||[]).flatMap(x=>MTF[x]||[]);if(!r.length)r=[...new Set(fm)];else fm.forEach(v=>{if(v!=='Камінь'&&v!=='Метал'&&!r.includes(v))r.push(v)});return r})());
 const SZ=[['до 60 см',0,60],['60–100 см',60,100],['100–150 см',100,150],['150–200 см',150,200],['понад 200 см',200,1e9]];
 const sizesOf=d=>d._sz||(d._sz=(d.p||[]).map(r=>{const n=(String(r[0]).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>=15&&x<=600);return n.length?Math.max(...n):null}).filter(x=>x!=null));
-const ROOMS={'Вітальня':["М'які меблі",'Картини','Арт-об’єкти','Килими','Журнальні столи','Крісла','ТВ-тумби','Приставні столики','Консолі','Буфети'],'Їдальня':['Обідні столи','Буфети','Шафи й вітрини','Консолі'],'Спальня':["М'які меблі",'Картини','Килими','Комоди','Туалетні столики','Приставні столики'],'Передпокій':['Консолі','Картини','Комоди','Шафи й вітрини'],'Кабінет':['Крісла','Інше','Шафи й вітрини','Приставні столики','Світильники'],'Світло':['Світильники'],'Ванна кімната':['Сантехніка'],'Тераса й сад':['Меблі для тераси','Вогонь і гриль']};
-const COLORS=[['Білий',/біл|молочн|снігов/],['Кремовий / бежевий',/крем|беж|слонов|пісочн|вершк/],['Сірий',/сір|графіт/],['Чорний',/чорн/],['Дерево / горіх',/горіх|коричн|тик|кавов|шоколад|вишн|дуб|натурал|ясен/],['Золото / латунь',/золот|латун|шампан|бронз/],['Зелений',/зелен|смараг|олив/],['Синій',/син|блак/]];
-const colorsOf=d=>d._cl||(d._cl=(t=>COLORS.filter(([,re])=>re.test(t)).map(([n])=>n))([...(d.o||[]),d.n,d.d||'',...(d.m||[])].join(' ').toLowerCase()));
+const VIZ='https://accenter-viz.sirkosergiy64.workers.dev';
+/*TAXO*/const ROOMS={"Вітальня": ["М'які меблі", "Журнальні столи", "Приставні столики", "Крісла", "ТВ-тумби", "Консолі", "Буфети", "Світильники", "Картини", "Арт-об’єкти"], "Спальня": ["М'які меблі", "Комоди", "Туалетні столики", "Приставні столики", "Світильники", "Картини"], "Їдальня й кухня": ["Обідні столи", "Буфети", "Шафи й вітрини", "Світильники"], "Передпокій": ["Консолі", "Комоди", "Шафи й вітрини", "Картини"], "Кабінет": ["Крісла", "Шафи й вітрини", "Світильники", "Інше"], "Ванна кімната": ["Сантехніка"], "Тераса й сад": ["Меблі для тераси", "Вогонь і гриль"]},COLORS=[["Білий","#f5f2ec",/біл|молочн|снігов/],["Бежевий","#d8c6a5",/крем|беж|слонов|пісочн|вершк|айвор|кам\'ян/],["Сірий","#9b9b98",/сір|графіт|антрацит/],["Чорний","#1f1d1b",/чорн/],["Коричневий","#6e4a2f",/горіх|коричн|кавов|шоколад|вишн|венге|темне дерево/],["Натуральне дерево","#c39a6b",/дуб|ясен|тик|натурал|клен|бук|світле дерево|ротанг/],["Зелений","#55745a",/зелен|смараг|олив|шавл/],["Синій","#2f5a86",/син|блак|морськ/],["Теракотовий","#b8613d",/теракот|помаранч|оранж|цегл|руд/],["Рожевий","#d8a0a8",/рожев|пудр/],["Червоний","#8c2a32",/червон|бордо|вишнев|винн/],["Жовтий","#d4a838",/жовт|гірчич|охр/],["Золото","#c9a063",/золот|латун|шампан|бронз/],["Срібло","#c3c6ca",/срібл|хром|нержав|сталь/]],STY=[["Сучасний", "Чисті лінії, спокійні кольори, поєднання каменю, металу й м’яких тканин."], ["Мінімалізм", "Мінімум деталей, прості геометричні форми, приховані ручки."], ["Скандинавський", "Світле дерево, білий і сірий, затишок і функціональність."], ["Джапанді", "Японська стриманість + скандинавський затишок: дерево, льон, низькі форми."], ["Ваби-сабі", "Натуральні фактури й природні відтінки, краса недосконалості."], ["Мід-сенчурі", "Стиль 1950–60-х: горіх, тонкі ніжки-конуси, плавні лінії."], ["Ар-деко", "Геометрія, латунь і золото, оксамит, контрастні кольори."], ["Глем", "Сучасна розкіш: мармур, золотий метал, глянець і шкіра."], ["Неокласика", "Класичні пропорції без надлишку: молдинги, вигнуті ніжки, світлі тони."], ["Класика", "Традиційні форми, різьблення, натуральне дерево й шкіра."], ["Лофт", "Метал, грубе дерево, бетон, відкриті конструкції."], ["Бохо", "Ротанг, плетіння, натуральні тканини й теплі кольори."], ["Східний", "Мотиви Сходу в сучасному виконанні: темне дерево, лаконічні силуети."]];/*/TAXO*/
+const colorsOf=d=>d.cl&&d.cl.length?d.cl:(d._cl||(d._cl=(t=>COLORS.filter(([,,re])=>re.test(t)).map(([n])=>n))([...(d.o||[]),d.n,d.d||'',...(d.m||[])].join(' ').toLowerCase())));
+const stylesOf=d=>d.st||[];
 const PR=[['до $500',0,500],['$500–1 000',500,1000],['$1 000–2 000',1000,2000],['від $2 000',2000,1e9]];
 const heart='<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 8V7a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1 11a1 1 0 0 1-1 1.1H4.4a1 1 0 0 1-1-1.1l1-11a1 1 0 0 1 1-.9zm2 0h4V7a2 2 0 0 0-4 0z"/></svg>';
 const fab=d=>d.fb||('_'+d.a);let FABN={};
@@ -325,7 +344,7 @@ function filtered(){
     if(VIEW&&!VIEW.set.has(d.a))return false;
     if(VIEW&&VIEW.kind==='fav')return true;
     if(f&&!(d.a+' '+d.n+' '+(d.d||'')+' '+d.c+' '+d.m.join(' ')).toLowerCase().includes(f))return false;
-    if(F.s.size&&!d.s.some(x=>F.s.has(x)))return false;
+    if(F.s.size&&!stylesOf(d).some(x=>F.s.has(x)))return false;
     if(F.mt.size&&!matsOf(d).some(x=>F.mt.has(x)))return false;
     if(F.sz.size&&!sizesOf(d).some(v=>[...F.sz].some(i=>v>=SZ[i][1]&&v<SZ[i][2])))return false;
     if(F.r.size&&![...F.r].some(r=>ROOMS[r].includes(d.c)))return false;
@@ -560,15 +579,41 @@ $('fdone').onclick=()=>{$('fp').hidden=true;document.body.classList.remove('fope
 $('freset').onclick=()=>{F.s.clear();F.mt.clear();F.r.clear();F.cl.clear();F.sz.clear();F.pr=null;chips();render()};
 function chips(){
   const cnt=(k,v)=>DATA.filter(d=>d[k].includes(v)).length;
-  const st=[...new Set(DATA.flatMap(d=>d.s))].sort((a,b)=>cnt('s',b)-cnt('s',a));
+  const sc={};DATA.forEach(d=>stylesOf(d).forEach(v=>sc[v]=(sc[v]||0)+1));const st=STY.map(x=>x[0]).filter(v=>sc[v]);
   const mc={};DATA.forEach(d=>matsOf(d).forEach(v=>mc[v]=(mc[v]||0)+1));const mt=MATS.map(([n])=>n).filter(n=>mc[n]>=3);
   $('fs').innerHTML=st.map(v=>`<button class="chip${F.s.has(v)?' on':''}" data-g="s" data-v="${esc(v)}">${esc(v)}</button>`).join('');
   $('fm').innerHTML=mt.map(v=>`<button class="chip${F.mt.has(v)?' on':''}" data-g="mt" data-v="${esc(v)}">${esc(v)}</button>`).join('');
   $('fr').innerHTML=Object.keys(ROOMS).map(v=>`<button class="chip${F.r.has(v)?' on':''}" data-g="r" data-v="${esc(v)}">${esc(v)}</button>`).join('');
-  $('fc').innerHTML=COLORS.map(([v])=>`<button class="chip${F.cl.has(v)?' on':''}" data-g="cl" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+  $('fc').innerHTML=COLORS.map(([v,h])=>`<button class="chip${F.cl.has(v)?' on':''}" data-g="cl" data-v="${esc(v)}"><i class="dot" style="background:${h}"></i>${esc(v)}</button>`).join('');
+  vbar(st,mt);
   $('fsz').innerHTML=SZ.map((r,i)=>`<button class="chip${F.sz.has(String(i))?' on':''}" data-g="sz" data-v="${i}">${esc(r[0])}</button>`).join('');
   $('fpr').innerHTML=PR.map((r,i)=>`<button class="chip${F.pr===i?' on':''}" data-g="pr" data-v="${i}">${esc(r[0])}</button>`).join('');
 }
+function vbar(st,mt){const v=$('vb');if(!v)return;
+  if(VIEW&&VIEW.kind==='fav'){v.hidden=true;return}v.hidden=false;
+  const cb=(g,x,lab)=>`<button class="vc${F[g].has(x)?' on':''}" data-g="${g}" data-v="${esc(x)}">${lab||esc(x)}</button>`;
+  v.innerHTML=`<div class="vin">
+  <div class="vr vrm">${Object.keys(ROOMS).map(x=>cb('r',x)).join('')}</div>
+  <div class="vl">Стиль <span>оберіть стиль — підберемо меблі</span></div>
+  <div class="vr">${st.map(x=>{const t=(STY.find(y=>y[0]===x)||[])[1]||'';return `<span class="vsw">${cb('s',x)}<button class="vi" data-tip="${esc(x)}" aria-label="Що таке ${esc(x)}">i</button></span>`}).join('')}</div>
+  <p class="vtip" id="vtip" hidden></p>
+  <div class="vl">Колір</div>
+  <div class="vr">${COLORS.map(([x,h])=>cb('cl',x,`<i class="dot" style="background:${h}"></i>${esc(x)}`)).join('')}</div>
+  <div class="vl">Матеріал</div>
+  <div class="vr">${mt.map(x=>cb('mt',x)).join('')}</div>
+  <div class="vrow2"><button class="vph" id="vph" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Підібрати за фото інтер’єру</button><input type="file" id="vfile" accept="image/*" hidden>${(F.s.size+F.cl.size+F.mt.size+F.r.size)?'<button class="vclr" id="vclr" type="button">Скинути ×</button>':''}<span class="vmsg" id="vmsg"></span></div></div>`}
+$('vb').addEventListener('click',e=>{const i=e.target.closest('.vi');if(i){const t=$('vtip'),x=i.dataset.tip,d=(STY.find(y=>y[0]===x)||[])[1]||'';if(!t.hidden&&t.dataset.x===x){t.hidden=true;return}t.dataset.x=x;t.innerHTML='<b>'+esc(x)+'.</b> '+esc(d);t.hidden=false;return}
+  if(e.target.closest('#vclr')){F.s.clear();F.mt.clear();F.r.clear();F.cl.clear();chips();render();return}
+  if(e.target.closest('#vph')){$('vfile').click();return}
+  const b=e.target.closest('.vc');if(!b)return;const g=b.dataset.g,v=b.dataset.v;F[g].has(v)?F[g].delete(v):F[g].add(v);chips();render();
+  const u=new URL(location.href);['s','cl','mt','r'].forEach(k=>{u.searchParams.delete(k);F[k].forEach(x=>u.searchParams.append(k,x))});history.replaceState(null,'',u)});
+$('vb').addEventListener('change',async e=>{if(e.target.id!=='vfile'||!e.target.files[0])return;const m=$('vmsg');m.textContent='Аналізуємо фото…';
+  try{const f=e.target.files[0];const bm=await createImageBitmap(f);const k=Math.min(1,640/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+   const img=c.toDataURL('image/jpeg',.82);const r=await fetch(VIZ+'/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({img,styles:STY.map(x=>x[0]),colors:COLORS.map(x=>x[0]),cats:CATS})});
+   const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+   F.s.clear();F.cl.clear();F.r.clear();F.mt.clear();(j.st||[]).forEach(x=>STY.some(y=>y[0]===x)&&F.s.add(x));(j.cl||[]).forEach(x=>COLORS.some(y=>y[0]===x)&&F.cl.add(x));
+   chips();render();const mm=$('vmsg');if(mm)mm.textContent='Підібрано за вашим фото: '+[...F.s,...F.cl].join(', ').toLowerCase();scrollTo({top:$('vb').offsetTop+$('vb').offsetHeight-80,behavior:'smooth'})}
+  catch(err){m.textContent=String(err.message)==='limit'?'Ліміт на сьогодні вичерпано — спробуйте завтра':'Не вдалося проаналізувати фото, спробуйте інше'}});
 $('fp').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const g=b.dataset.g,v=b.dataset.v;
   if(g==='pr'){F.pr=F.pr===Number(v)?null:Number(v)}else{F[g].has(v)?F[g].delete(v):F[g].add(v)}chips();render()});
 document.querySelector('.cur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CUR=b.dataset.c;ls.set('accCur',CUR);curUI();render()});

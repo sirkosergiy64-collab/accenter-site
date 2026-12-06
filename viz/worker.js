@@ -71,6 +71,36 @@ async function locate(body, req, env, o) {
 }
 
 
+/* Підбір меблів за фото інтер'єру клієнта: стиль(і) і кольори з наших списків. Фото ≤ 640 px, не зберігаємо. */
+async function match(body, req, env, o) {
+  const img = String(body.img || '');
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 400000) return json(o, { error: 'img' }, 400);
+  const styles = (Array.isArray(body.styles) ? body.styles : []).slice(0, 20).map((x) => String(x).slice(0, 30));
+  const colors = (Array.isArray(body.colors) ? body.colors : []).slice(0, 20).map((x) => String(x).slice(0, 30));
+  if (!styles.length || !env.OPENROUTER_API_KEY) return json(o, { error: 'bad' }, 400);
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', k = 'm:' + ip + ':' + new Date().toISOString().slice(0, 10);
+  const n = +(await env.VIZ.get(k) || 0);
+  if (n >= 20) return json(o, { error: 'limit' }, 429);
+  await kvPut(env, k, String(n + 1), { expirationTtl: 2 * 86400 });
+  const prompt = `You are an interior designer. Look at this interior photo and pick:\n"st": 1-2 interior styles that best describe it, ONLY from: ${styles.join(', ')}\n"cl": 2-3 dominant colors of the furniture and textiles, ONLY from: ${colors.join(', ')}\nReply ONLY with JSON: {"st":[...],"cl":[...]}`;
+  const models = (env.LOC_MODEL ? [env.LOC_MODEL] : []).concat(['google/gemini-3-flash-preview', 'google/gemini-omni-1.2-flash', 'google/gemini-2.5-flash']);
+  let r;
+  for (const model of models) {
+    r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY, 'HTTP-Referer': SITE, 'X-Title': 'Accenter' },
+      body: JSON.stringify({ model, temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }] }),
+    });
+    if (r.status !== 404 && r.status !== 400) break;
+  }
+  if (!r.ok) return json(o, { error: 'ai', status: r.status }, 502);
+  const j = await r.json();
+  const t = String(j.choices?.[0]?.message?.content || '');
+  const m = t.match(/\{[\s\S]*\}/);
+  let v = {}; try { v = JSON.parse(m ? m[0] : '{}'); } catch (_) {}
+  return json(o, { st: (v.st || []).filter((x) => styles.includes(x)).slice(0, 2), cl: (v.cl || []).filter((x) => colors.includes(x)).slice(0, 3) });
+}
+
 /* Панель менеджера й агента (02.12.2026). Дані в KV: m:<артикул>, коди — лише sha256-хеш у c:<хеш>.
    Ролі: owner і agent бачать постачальника (посилання 1688, фабрика), mgr — тільки ціни й собівартість. */
 function shard(a) { let n = 0; for (const ch of a) n += ch.charCodeAt(0); return n % 16; }
@@ -218,6 +248,7 @@ export default {
     let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
     const path = new URL(req.url).pathname;
     if (path === '/locate') { try { return await locate(body, req, env, o); } catch (e) { return json(o, { error: 'locate', detail: String(e && e.message || e).slice(0, 300) }, 500); } }
+    if (path === '/match') { try { return await match(body, req, env, o); } catch (e) { return json(o, { error: 'match' }, 500); } }
     if (path === '/mgr') return mgr(body, req, env, o);
     if (path === '/lead') return lead(body, req, env, o);
     if (path === '/leads') return leads(body, req, env, o);

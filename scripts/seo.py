@@ -31,6 +31,14 @@ PAGES = [  # категорія, slug, H1, ключова фраза для titl
     ('Світильники', 'svitylnyky', 'Дизайнерські світильники', 'Дизайнерські світильники: люстри, бра, настільні лампи', 'у вітальню, спальню й їдальню'),
 ]
 esc = lambda s: html.escape(str(s), quote=True)
+import sys as _sys; _sys.path.insert(0, 'scripts')
+try:
+    import seo_styles as _ss; _CMB = _ss.combos(_ss.load()); _IN = _ss.IN
+except Exception: _CMB, _IN = [], {}
+def style_links(cat, sub):
+    L = [(n, sl, g) for n, sl, g, k in _CMB if g[0][0] == cat and (sub is None or g[0][1] in (sub, None))]
+    if not L: return ''
+    return '<section class="wrap more"><h2>За стилем</h2><div class="links">' + ''.join(f'<a href="/stil/{sl}/{g[1]}/">{esc(g[2])} {esc(_IN.get(n, n))}</a>' for n, sl, g in L) + '<a href="/stil/">Усі стилі →</a></div></section>'
 fmt = lambda n: f'{n:,}'.replace(',', ' ')
 RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
 SHIP = {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': 0, 'currency': 'USD'},
@@ -153,7 +161,7 @@ def page(cat, slug, h1, kw, where, sub=None):
  <p class="note">Ціни під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–3 місяці (дешевше). Оплата в гривнях: безготівково на рахунок ФОП чи ТОВ або в офісі у Львові.</p>
  <div class="mgr-cta"><a class="m1" href="https://t.me/accentrua" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
 </section>
-<section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
+{style_links(cat, sub)}<section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
 <span><a href="https://t.me/accentrua">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a> · <a href="https://t.me/accentr_home">канал</a></span></div></footer>
 <script src="/assets/fav.js?v=2" defer></script>
@@ -169,7 +177,7 @@ for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
     for _k, _n, _h in _SUB:
         _s = page(_c, f'{_b}/{_k}', _h, f'{_h}: ціни, фото, доставка в Україну', 'у вітальню, спальню й кабінет', _k)
         if _s: slugs.append(_s)
-urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/faq/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
+urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/faq/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + '</urlset>\n')
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')

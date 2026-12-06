@@ -95,6 +95,13 @@ if __name__ == '__main__':
     D = json.load(open('catalog/data.json', encoding='utf-8'))
     apply(D, TAGS)
     json.dump(D, open('catalog/data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # таксономія в каталог (JS)
+    js = ('const ROOMS=' + json.dumps({n: c for n, _, c in ROOMS}, ensure_ascii=False) + ',COLORS=['
+          + ','.join(f'[{json.dumps(n, ensure_ascii=False)},"{h}",/{rx}/]' for n, h, rx in COLORS) + '],STY='
+          + json.dumps([[n, tip] for n, _, _, tip, _ in STYLES], ensure_ascii=False) + ';')
+    f = 'catalog/index.html'; h = open(f, encoding='utf-8').read()
+    h = re.sub(r'/\*TAXO\*/.*?/\*/TAXO\*/', lambda m: '/*TAXO*/' + js + '/*/TAXO*/', h, flags=re.S)
+    open(f, 'w', encoding='utf-8').write(h)
     import collections
     print('styles', collections.Counter(x for d in D for x in d.get('st', [])).most_common())
     print('colors', collections.Counter(x for d in D for x in d.get('cl', [])).most_common())
