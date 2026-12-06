@@ -17,7 +17,12 @@ for name, fid in J.get('src', {}).items():
     if not os.path.exists(mez):
         sh(f'curl -sL -o "{raw}" "https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t"')
         print(name, os.path.getsize(raw), flush=True)
-        sh(f'ffmpeg -v error -y -i "{raw}" -vf "scale=\'if(gt(iw,ih),-2,1080)\':\'if(gt(iw,ih),1080,-2)\',fps=30" -c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 128k -movflags +faststart "{mez}"')
+        SC = "scale='if(gt(iw,ih),-2,1080)':'if(gt(iw,ih),1080,-2)',fps=30"
+        TM = 'zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p'
+        hdr = 'arib-std-b67' in subprocess.run(f'ffprobe -v error -select_streams v:0 -show_entries stream=color_transfer -of csv=p=0 "{raw}"', shell=True, capture_output=True, text=True).stdout
+        cmd = lambda vf: f'ffmpeg -v error -y -i "{raw}" -vf "{vf}" -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "{mez}"'
+        try: sh(cmd((TM + ',' + SC) if hdr else SC))
+        except Exception: sh(cmd(SC + ',format=yuv420p'))
         os.remove(raw); s3(mez, f'rev/src/{name}.mp4', 'video/mp4')
     dur = float(subprocess.run(f'ffprobe -v error -show_entries format=duration -of csv=p=0 "{mez}"', shell=True, capture_output=True, text=True).stdout)
     fr = f'{T}/fr_{name}'; os.makedirs(fr, exist_ok=True)
@@ -40,7 +45,7 @@ for c in J.get('cuts', []):
     if c.get('speed'): vf.append(f'setpts=PTS/{c["speed"]}')
     af = f'-af atempo={c["speed"]}' if c.get('speed') else ''
     aud = '-an' if c.get('mute') else f'-c:a aac -b:a 128k {af}'
-    sh(f'ffmpeg -v error -y -ss {c["ss"]} -to {c["to"]} -i "{mez}" -vf "{",".join(vf)}" -c:v libx264 -preset veryfast -crf {23 if c["kind"] == "site" else 20} {aud} -movflags +faststart "{out}"')
+    sh(f'ffmpeg -v error -y -ss {c["ss"]} -to {c["to"]} -i "{mez}" -vf "{",".join(vf)}" -c:v libx264 -preset veryfast -crf {23 if c["kind"] == "site" else 20} -pix_fmt yuv420p {aud} -movflags +faststart "{out}"')
     s3(out, f'rev/out/{c["out"]}.mp4', 'video/mp4')
     sh(f'ffmpeg -v error -y -ss 0.5 -i "{out}" -frames:v 1 -vf scale=-2:720 "ops/rev/{c["out"]}.jpg"')
     print('cut', c['out'], os.path.getsize(out), flush=True)
