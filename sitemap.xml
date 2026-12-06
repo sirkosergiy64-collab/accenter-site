@@ -57,11 +57,15 @@
   <url><loc>https://accenter.agency/stil/suchasnyi/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/minimalizm/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/stil/dzhapandi/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/vabi-sabi/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/glem/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/neoklasyka/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/klasyka/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/stil/loft/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://accenter.agency/stil/boho/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/skhidnyi/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://accenter.agency/stil/suchasnyi/dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/suchasnyi/kutovi-dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
@@ -100,25 +104,26 @@
   <url><loc>https://accenter.agency/stil/minimalizm/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/minimalizm/kartyny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/minimalizm/terasa/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/minimalizm/vanny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/kutovi-dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/lizhka/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/krisla/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/zhurnalni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/skandynavskyi/prystavni-stolyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/skandynavskyi/obidni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/torshery/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/kartyny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skandynavskyi/terasa/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/vabi-sabi/dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/vabi-sabi/kutovi-dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/vabi-sabi/lizhka/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/dzhapandi/dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/dzhapandi/zhurnalni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/dzhapandi/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/dzhapandi/torshery/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/dzhapandi/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/vabi-sabi/zhurnalni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/vabi-sabi/obidni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/vabi-sabi/prystavni-stolyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/vabi-sabi/konsoli/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/vabi-sabi/bufety/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/vabi-sabi/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/vabi-sabi/torshery/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/vabi-sabi/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
@@ -131,22 +136,26 @@
   <url><loc>https://accenter.agency/stil/mid-senchuri/krisla/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/zhurnalni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/obidni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/mid-senchuri/prystavni-stolyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/mid-senchuri/konsoli/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/bufety/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/komody/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/tv-tumby/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/mid-senchuri/tualetni-stolyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/mid-senchuri/shafy-vitryny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/torshery/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/mid-senchuri/kartyny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/mid-senchuri/terasa/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/lizhka/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/zhurnalni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/obidni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/prystavni-stolyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/konsoli/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/bufety/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/komody/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/ar-deko/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/kutovi-dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/lizhka/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/glem/krisla/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/zhurnalni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/obidni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/prystavni-stolyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
@@ -157,24 +166,29 @@
   <url><loc>https://accenter.agency/stil/glem/tualetni-stolyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/shafy-vitryny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/glem/torshery/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/glem/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/glem/terasa/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/glem/vanny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/neoklasyka/dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/neoklasyka/lizhka/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/neoklasyka/obidni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/neoklasyka/zhurnalni-stoly/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/neoklasyka/konsoli/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/neoklasyka/bufety/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
-  <url><loc>https://accenter.agency/stil/neoklasyka/tualetni-stolyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/neoklasyka/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/neoklasyka/torshery/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/neoklasyka/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/neoklasyka/kartyny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/klasyka/lizhka/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/klasyka/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/klasyka/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/loft/dyvany/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/loft/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/boho/lizhka/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/boho/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/boho/torshery/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/boho/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/boho/terasa/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skhidnyi/konsoli/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skhidnyi/komody/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/skhidnyi/shafy-vitryny/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://accenter.agency/stil/skhidnyi/lyustry/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/stil/skhidnyi/svitylnyky/</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://accenter.agency/catalog/m/SB-01001/</loc><lastmod>2026-12-06</lastmod><priority>0.6</priority></url>
   <url><loc>https://accenter.agency/catalog/m/SB-01002/</loc><lastmod>2026-12-06</lastmod><priority>0.6</priority></url>

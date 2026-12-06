@@ -81,6 +81,9 @@ def apply(D, tags):
     for d in D:
         g = tags.get(d['a']) or {}
         st = [s for s in g.get('st', []) if s in SNAMES]
+        # Gemini плутає китайську «світлу розкіш» (золото + мармур) з ар-деко: такі моделі — Глем
+        if 'Ар-деко' in st and 'Світла розкіш' in d.get('s', []): st = list(dict.fromkeys('Глем' if x == 'Ар-деко' else x for x in st))
+        st = st[:2]
         if not st: st = list(dict.fromkeys(x for s in d.get('s', []) for x in OLD.get(s, [])))
         cl = [c for c in g.get('cl', []) if c in CNAMES] or text_colors(d)
         if st: d['st'] = st[:3]
