@@ -47,7 +47,8 @@ def ask(parts, maxtok=4000):
     try: return json.loads(txt)
     except Exception:
         try: return json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
-        except Exception: print('parse fail'); return None
+        except Exception:
+            print('parse fail', r['choices'][0].get('finish_reason'), (r.get('usage') or {}).get('completion_tokens'), repr(txt[:400]), '...', repr(txt[-200:])); return None
 
 PHOTO = """You check product photos for a premium furniture shop catalog.
 Product: {cat} — {name}. Image 0 is the current reference photo of THIS product (may be imperfect). Images 1..{n} are candidates.
@@ -103,7 +104,8 @@ for a in ORDER:
             parts = [{'type': 'text', 'text': SPEC.format(cat=d['c'], name=d['n'], d=d.get('d', ''), attrs=json.dumps(it.get('attrs') or {}, ensure_ascii=False)[:2500],
                                                          sku=json.dumps(it.get('sku') or [], ensure_ascii=False)[:1500], cur=json.dumps(cur, ensure_ascii=False)[:2000])}]
             parts += [{'type': 'image_url', 'image_url': {'url': t}} for t in tl]
-            r = ask(parts, 3500)
+            r = ask(parts, 8000)
+            if r and not (isinstance(r.get('sp'), list) and len(r['sp']) >= 4): print('spec bad', a, json.dumps(r, ensure_ascii=False)[:400])
             if r and isinstance(r.get('sp'), list) and len(r['sp']) >= 4:
                 json.dump({'d': r.get('d'), 'x': r.get('x'), 'm': r.get('m'), 'sp': r['sp'], 'n_img': len(tl)}, open(f'ops/deep/spec/{a}.json', 'w'), ensure_ascii=False, indent=0); did = True
     if did:
