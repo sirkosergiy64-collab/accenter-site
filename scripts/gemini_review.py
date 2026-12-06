@@ -48,7 +48,7 @@ for a in arts:
             r = json.load(urllib.request.urlopen(rq, timeout=120)); break
         except urllib.error.HTTPError as e:
             msg = e.read().decode()[:300]
-            if e.code == 429 and ('PerDay' in msg or 'per day' in msg.lower()): print('daily limit', a); sys.exit(0)
+            if e.code == 429 and ('PerDay' in msg or 'per day' in msg.lower() or 'quota' in msg.lower()): print('daily limit', a); sys.exit(0)
             print('http', e.code, msg[:160]); time.sleep(30 * (t + 1)); r = None
         except Exception as e: print('err', e); time.sleep(10); r = None
     if not r: continue

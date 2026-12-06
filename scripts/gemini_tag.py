@@ -40,7 +40,7 @@ for k in range(0, len(todo), B):
         try: r = json.load(urllib.request.urlopen(rq, timeout=120)); break
         except urllib.error.HTTPError as e:
             msg = e.read().decode()[:400]; print('http', e.code, msg[:200], flush=True)
-            if e.code == 429 and 'day' in msg.lower(): r = 'STOP'; break
+            if e.code == 429 and ('day' in msg.lower() or 'quota' in msg.lower()): r = 'STOP'; break
             if e.code in (400, 403, 404): r = 'STOP'; break
             time.sleep(30 * (t + 1))
         except Exception as e: print('err', e); time.sleep(10)
