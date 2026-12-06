@@ -35,17 +35,25 @@ for name, fid in J.get('src', {}).items():
             x, y = (k % 8) * (w + 4), (k // 8) * (h + 4); W.paste(im, (x, y)); d.text((x + 6, y + 4), f'{p + k}s', fill='yellow', font=F)
         W.save(f'ops/rev/{name}_sheet{p // per + 1}.jpg', quality=70)
     json.dump({'dur': dur}, open(f'ops/rev/{name}.json', 'w'))
+R2P = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev'
+def mezz(src):
+    m = f'{T}/{src}.mp4'
+    if not os.path.exists(m): sh(f'curl -sSfL -A Mozilla/5.0 -o "{m}" "{R2P}/rev/src/{src}.mp4"')
+    return m
 for c in J.get('cuts', []):
-    mez = f'{T}/{c["src"]}.mp4'
-    if not os.path.exists(mez): sh(f'curl -sL -o "{mez}" "https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/rev/src/{c["src"]}.mp4"')
+    parts = c.get('parts') or [[c['src'], c['ss'], c['to']]]
     out = f'{T}/{c["out"]}.mp4'; vf = []
     if c.get('crop'): vf.append('crop=' + c['crop'])
     if c['kind'] in ('reel', 'story'): vf.append('scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920')
     else: vf.append("scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)'")
+    vf.append('setsar=1,fps=30')
     if c.get('speed'): vf.append(f'setpts=PTS/{c["speed"]}')
-    af = f'-af atempo={c["speed"]}' if c.get('speed') else ''
-    aud = '-an' if c.get('mute') else f'-c:a aac -b:a 128k {af}'
-    sh(f'ffmpeg -v error -y -ss {c["ss"]} -to {c["to"]} -i "{mez}" -vf "{",".join(vf)}" -c:v libx264 -preset veryfast -crf {23 if c["kind"] == "site" else 20} -pix_fmt yuv420p {aud} -movflags +faststart "{out}"')
+    ins = ' '.join(f'-ss {a} -to {b} -i "{mezz(sr)}"' for sr, a, b in parts)
+    n = len(parts); mute = c.get('mute', True)
+    fc = ''.join(f'[{i}:v]{",".join(vf)}[v{i}];' for i in range(n))
+    if mute: fc += ''.join(f'[v{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=0[v]'; mp = '-map "[v]" -an'
+    else: fc += ''.join(f'[v{i}][{i}:a]' for i in range(n)) + f'concat=n={n}:v=1:a=1[v][a]'; mp = '-map "[v]" -map "[a]" -c:a aac -b:a 128k'
+    sh(f'ffmpeg -v error -y {ins} -filter_complex "{fc}" {mp} -c:v libx264 -preset veryfast -crf {23 if c["kind"] == "site" else 20} -pix_fmt yuv420p -movflags +faststart "{out}"')
     s3(out, f'rev/out/{c["out"]}.mp4', 'video/mp4')
-    sh(f'ffmpeg -v error -y -ss 0.5 -i "{out}" -frames:v 1 -vf scale=-2:720 "ops/rev/{c["out"]}.jpg"')
+    sh(f'ffmpeg -v error -y -ss {c.get("poster", 0.5)} -i "{out}" -frames:v 1 -vf scale=-2:960 -q:v 3 "ops/rev/{c["out"]}.jpg"')
     print('cut', c['out'], os.path.getsize(out), flush=True)
