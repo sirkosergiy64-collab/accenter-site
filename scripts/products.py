@@ -182,8 +182,10 @@ def gallery(d):
     th = ''.join(f'<img src="{s}" alt="" loading="lazy"{" class=\"on\"" if i == 1 else ""}>' for i, s in enumerate(srcs, 1))
     return f'<div class="gal"><div class="gs">{big}</div><span class="gn">1 / {k}</span><button class="gb l" aria-label="Попереднє фото">‹</button><button class="gb r" aria-label="Наступне фото">›</button></div><div class="gt">{th}</div>{GJS}'
 
+try: BP = json.load(open('ops/bp.json', encoding='utf-8'))
+except Exception: BP = {}
 def buyer(d):
-    k = d.get('bp')
+    k = BP.get(d['a'])
     if not k: return ''
     im = ''.join(f'<a href="/catalog/img/b/{esc(d["a"])}/{i}.jpg" target="_blank" rel="noopener"><img src="/catalog/img/b/{esc(d["a"])}/{i}.jpg" alt="{esc(d["n"])} — фото покупця {i}" loading="lazy"></a>' for i in range(1, k + 1))
     return ('<section class="bpx"><h3>Фото покупців</h3><p>Реальні фото від покупців фабрики — без обробки, як модель виглядає вживу.</p>'
