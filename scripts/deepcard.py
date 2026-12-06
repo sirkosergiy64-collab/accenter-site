@@ -62,13 +62,33 @@ Product category: {cat}. Current shop name: {name}. Current short line: {d}.
 Sources: (1) seller attributes: {attrs}; (2) variants: {sku}; (3) the attached images = the full product description page of the factory (Chinese text on images is the main source: materials, board/core, thickness, E0/E1 and formaldehyde, veneer species, coating/paint layers, hardware brand-free description, drawers/doors, rails, soft-close, push-open, mechanisms, legs, tabletop, back panel, weight, packaging, tests, certificates, dimensions of every size, lighting: power W, lumen, colour temperature K, dimming, IP, cable length, bulb base; sofas: frame, springs, foam density, fabric, removable covers; bathtubs: material, volume, drain).
 Current shop spec (may be thin or partly wrong): {cur}.
 Write in UKRAINIAN. Use ONLY facts visible in the sources — never invent; if two sources conflict prefer the images; estimates only with "≈". Translate all Chinese.
-FORBIDDEN: the word "масив" (write "натуральне дерево" / "фанера з натурального дерева"), brand names, designer names, factory/shop names, prices, 1688, any URLs, marketing hype.
+FORBIDDEN: the word "масив" (write "натуральне дерево" / "фанера з натурального дерева"); ANY Chinese characters in the output (translate everything, no originals in brackets); brand names, designer names, factory/shop names, prices, 1688, URLs, marketing hype.
+NEVER include the seller's service terms — our shop has its own: no delivery/shipping, lifting to the floor, installation/assembly service, warranty/guarantee, after-sales, payment, MOQ, "for whom", room/space, style, product type rows.
+Glossary: 岩板 = керамограніт; 实木 = натуральне дерево; 多层板/多层实木板 = багатошарова фанера з натурального дерева; 颗粒板 = ДСП; 密度板 = МДФ; 欧松板 = OSB; 烤漆 = емаль з запіканням; 钢琴烤漆 = глянцева емаль; 钢化玻璃 = загартоване скло; 不锈钢 = нержавіюча сталь; 碳钢 = вуглецева сталь; 铝合金 = алюміній; 黄铜 = латунь; 科技布 = технотканина; 雪尼尔 = шеніл; 头层牛皮 = натуральна шкіра; 海绵 = піна; 乳胶 = латекс; 阻尼 = з доводчиком; 反弹 = натиском (push-open).
+Write correct Ukrainian (Cyrillic only, no Latin letters inside Ukrainian words; units: см, мм, кг, Вт, лм, K).
 Return JSON: {{"d": short subtitle ≤ 70 chars (key features, lowercase start),
 "x": ONE dry sentence ≤ 160 chars describing what it is and its key material,
 "m": [main materials, 1-4 short items],
 "sp": [[label, value], ...] — as many rows as the sources support (target 12-25), labels like Розміри/Довжина/Глибина/Висота/Допуск розмірів/Корпус/Серцевина плити/Товщина плити/Клас плити/Облицювання/Покриття/Фасади/Шухляди/Двері/Напрямні/Відкривання/Ніжки/Стільниця/Задня стінка/Фурнітура/Механізм/Каркас/Наповнення/Оббивка/Потужність/Світловий потік/Колірна температура/Димування/Захист IP/Цоколь/Висота підвісу/Матеріал/Об'єм/Вага/Пакування/Екологічність/Сертифікати/Колір/Варіанти; values concise, all sizes listed}}"""
 
+import re
+CJK = re.compile(r'\s*[（(][^)）]*[\u3400-\u9fff][^)）]*[)）]|[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]+')
+BADL = re.compile(r'^(тип|простір|приміщення|стиль|для кого|призначення|гарантія|доставка|встановлення|монтаж|збирання|оплата|ціна|сервіс|післяпродаж|обслуговування|мінімальне замовлення)', re.I)
+BADV = re.compile(r'доставк|на поверх|гаранті|безкоштовн|монтаж включ|встановлення включ|післяпродаж|1688|淘宝', re.I)
+def cl(t): return re.sub(r'\s{2,}', ' ', CJK.sub('', str(t or ''))).strip(' ;,')
+def clean(r):
+    sp = []
+    for row in r.get('sp') or []:
+        if not (isinstance(row, list) and len(row) == 2): continue
+        k, v = cl(row[0]), cl(row[1])
+        if not k or not v or BADL.search(k) or BADV.search(v): continue
+        v = re.sub(r'(?i)\bмасив\w*', 'натуральне дерево', v); sp.append([k, v])
+    r['sp'] = sp; r['d'] = cl(r.get('d')); r['x'] = re.sub(r'(?i)\bмасив\w*', 'натуральне дерево', cl(r.get('x')))
+    r['m'] = [cl(x) for x in (r.get('m') or []) if cl(x)][:4]
+    return r
 done = 0; t0 = time.time()
+SH = int(os.environ.get('SHARD', '0')); NSH = int(os.environ.get('SHARDS', '1'))
+ORDER = [a for i, a in enumerate(ORDER) if i % NSH == SH]
 for a in ORDER:
     if done >= LIM or spent >= BUDGET: break
     if a not in D: continue
@@ -107,9 +127,10 @@ for a in ORDER:
             r = ask(parts, 8000)
             if r and not (isinstance(r.get('sp'), list) and len(r['sp']) >= 4): print('spec bad', a, json.dumps(r, ensure_ascii=False)[:400])
             if r and isinstance(r.get('sp'), list) and len(r['sp']) >= 4:
+                r = clean(r)
                 json.dump({'d': r.get('d'), 'x': r.get('x'), 'm': r.get('m'), 'sp': r['sp'], 'n_img': len(tl)}, open(f'ops/deep/spec/{a}.json', 'w'), ensure_ascii=False, indent=0); did = True
     if did:
         done += 1; print(a, f'${spent:.3f}', f'{time.time() - t0:.0f}s', flush=True)
     if TEST and done >= int(TEST): break
-json.dump({'spent': round(spent, 4), 'done': done, 'model': MODEL}, open('ops/deep/last_run.json', 'w'))
+os.makedirs('ops/deep/spec', exist_ok=True); json.dump({'spent': round(spent, 4), 'done': done, 'model': MODEL}, open(f'ops/deep/spec/_run{SH}.json', 'w'))
 print('DONE', done, 'spent', round(spent, 3))
