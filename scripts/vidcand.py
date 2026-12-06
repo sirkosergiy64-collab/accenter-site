@@ -5,8 +5,7 @@ import torch, open_clip
 from PIL import Image, ImageDraw
 J = json.load(open(sys.argv[1])); T = os.environ.get('RUNNER_TEMP', '/tmp')
 R2B = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev'
-url = f'https://api.apify.com/v2/datasets/{J["ds"]}/items?clean=1&fields=offerId,sourceKeyword,images,price,saledCount,title'
-items = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})))
+items = J['items']
 print('items', len(items), flush=True)
 model, _, prep = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k'); model.eval()
 def emb(ims):
