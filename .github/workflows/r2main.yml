@@ -1,0 +1,17 @@
+name: "R2: головні фото для карток"
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "ops/pv2r2/meta", sparse-checkout-cone-mode: false }
+      - run: |
+          pip install -q pillow
+          mkdir -p ops/pv2r2/main
+          for f in ops/pv2r2/meta/*.json; do a=$(basename "$f" .json); [ -f "ops/pv2r2/main/$a.jpg" ] && continue
+            curl -sf -o /tmp/x.webp "https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/g/$a/1.webp" && python3 -c "from PIL import Image;import sys;i=Image.open('/tmp/x.webp').convert('RGB');i.thumbnail((800,800));i.save(sys.argv[1],quality=85)" "ops/pv2r2/main/$a.jpg"; done
+          git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
+          git sparse-checkout disable; git add ops/pv2r2/main && git commit -q -m "R2: головні фото" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin main && break; sleep 7; done

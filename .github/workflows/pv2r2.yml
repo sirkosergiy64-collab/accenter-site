@@ -56,7 +56,8 @@ jobs:
           git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
           git sparse-checkout disable
           mkdir -p ops/pv2r2/meta ops/pv2r2/prev
-          for d in "$RUNNER_TEMP"/out/*/; do a=$(basename "$d"); cp "$d/meta.json" "ops/pv2r2/meta/$a.json"; done
+          mkdir -p ops/pv2r2/main
+          for d in "$RUNNER_TEMP"/out/*/; do a=$(basename "$d"); cp "$d/meta.json" "ops/pv2r2/meta/$a.json"; [ -f "$d/1.webp" ] && python3 -c "from PIL import Image;import sys;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((800,800));i.save(sys.argv[2],quality=85)" "$d/1.webp" "ops/pv2r2/main/$a.jpg"; done
           cp "$RUNNER_TEMP"/prev/*.jpg ops/pv2r2/prev/ 2>/dev/null || true
           git add ops/pv2r2 && git commit -q -m "Фото v2→R2: частина ${{ matrix.shard }}"
           for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin main && break; sleep $((RANDOM % 20 + 5)); done
