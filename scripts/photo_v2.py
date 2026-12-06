@@ -9,6 +9,9 @@ from PIL import Image
 import pytesseract, torch, open_clip
 
 JOBS = json.load(open(sys.argv[1], encoding='utf-8'))
+if os.environ.get('SHARDS'):
+    N, I = int(os.environ['SHARDS']), int(os.environ['SHARD'])
+    JOBS = {a: u for k, (a, u) in enumerate(sorted(JOBS.items())) if k % N == I}
 OUT = sys.argv[2]
 MAXN = int(os.environ.get('MAXN', '10'))
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
@@ -79,6 +82,23 @@ def text_mask(im, G=24):
     return m, n
 
 
+CJK = re.compile(r'[㐀-鿿]')
+def has_text(im):
+    """Сувора перевірка готового кадру: 2+ китайські ієрогліфи або слово латиницею з 4+ літер → брак."""
+    s = im.convert('L'); s.thumbnail((1400, 1400))
+    n = 0
+    for psm in ('11', '6'):
+        d = pytesseract.image_to_data(s, lang='chi_sim+eng', config='--psm ' + psm, output_type=pytesseract.Output.DICT)
+        for t, c in zip(d['text'], d['conf']):
+            try: c = float(c)
+            except Exception: continue
+            t = (t or '').strip()
+            if c >= 30 and CJK.search(t): n += len(CJK.findall(t))
+            if c >= 60 and re.search(r'[A-Za-z]{4,}', t): n += 2
+        if n >= 2: return True
+    return False
+
+
 def max_rect(free):
     """Найбільший прямокутник з вільних клітинок (гістограмний алгоритм)."""
     G = free.shape[0]; h = np.zeros(free.shape[1], int); best = (0, None)
@@ -121,7 +141,8 @@ P = ['a photo of the whole furniture or lamp in a beautiful real interior or ter
      'a factory, workshop, warehouse, certificate or packaging boxes',                        # 5 фабрика
      'a size chart or technical drawing with measurements',                                   # 6 креслення
      'a color swatch palette or fabric samples chart',                                        # 7 палітра
-     'a photo with a large semi-transparent watermark logo over it']                          # 8 знак
+     'a photo with a large semi-transparent watermark logo over it',                          # 8 знак
+     'an advertising banner with Chinese characters, a brand name or slogan printed over the photo']  # 9 текст
 with torch.no_grad():
     T = model.encode_text(tok(P)); T = T / T.norm(dim=-1, keepdim=True)
 
@@ -176,7 +197,7 @@ def card(art, urls):
             seg = trim(im.crop(box))
             if min(seg.size) < 380: continue
             p = clip(seg)
-            if p[3] + p[4] + p[5] + p[6] + p[7] + p[8] > 0.75: continue      # явна інфографіка/колаж — без OCR
+            if p[3] + p[4] + p[5] + p[6] + p[7] + p[8] + p[9] > 0.75: continue      # явна інфографіка/колаж — без OCR
             segs.append((i, seg))
     def ocr_crop(item):
         i, seg = item; A0 = seg.width * seg.height
@@ -196,7 +217,7 @@ def card(art, urls):
     cands = []
     for i, seg, cov in okl:
         p = clip(seg)
-        bad = p[3] + p[4] + p[5] + p[6] + p[7] + p[8]
+        bad = p[3] + p[4] + p[5] + p[6] + p[7] + p[8] + p[9]
         if bad > 0.35: continue
         cls = int(np.argmax(p[:3]))
         score = p[0] * 1.0 + p[1] * 0.55 + p[2] * 0.45 - bad + min(1, min(seg.size) / 1000) * 0.3
@@ -213,7 +234,8 @@ def card(art, urls):
     # головне: найкраща сцена (не деталь), далі сцени, предметні, деталі
     scenes = [c for c in keep if c[1] == 0]; rest = [c for c in keep if c[1] != 0]
     order = sorted(scenes, key=lambda c: -c[5]) + sorted(rest, key=lambda c: (c[1], -c[0]))
-    order = order[:MAXN]
+    with ThreadPoolExecutor(4) as ex: tx = list(ex.map(lambda c: has_text(c[3]), order[:MAXN + 6]))
+    order = [c for c, t in zip(order, tx) if not t][:MAXN]
     d = f'{OUT}/{art}'; os.makedirs(d, exist_ok=True); meta = []; UPS = [0]
     for n, (score, cls, i, seg, _, ps, sim, cov) in enumerate(order, 1):
         im = seg
@@ -225,6 +247,12 @@ def card(art, urls):
         im.save(f'{d}/{n}.webp', 'WEBP', quality=82, method=5)
         meta.append([n, i, im.width, im.height, cls, round(float(score), 3), round(sim, 3), round(cov, 2)])
     json.dump(meta, open(f'{d}/meta.json', 'w'))
+    if os.environ.get('PREV') and meta:
+        os.makedirs(os.environ['PREV'], exist_ok=True)
+        W = Image.new('RGB', (5 * 230, ((len(meta) + 4) // 5) * 230), 'white')
+        for j in range(len(meta)):
+            t = Image.open(f'{d}/{j + 1}.webp').convert('RGB'); t.thumbnail((224, 224)); W.paste(t, ((j % 5) * 230, (j // 5) * 230))
+        W.save(f"{os.environ['PREV']}/{art}.jpg", quality=70)
     return art, len(meta)
 
 
