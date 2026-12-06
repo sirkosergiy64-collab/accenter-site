@@ -1,0 +1,29 @@
+name: "Картки за стандартом Мілано (фото + опис)"
+on:
+  workflow_dispatch:
+    inputs:
+      budget: { description: "Ліміт $ на запуск", default: "1" }
+      limit: { description: "Макс. карток", default: "150" }
+      test: { description: "Тест: N карток", default: "" }
+      model: { description: "Модель OpenRouter", default: "google/gemini-4-hydrogen" }
+permissions: { contents: write }
+concurrency: { group: deep, cancel-in-progress: false }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\ncatalog/data.json\nops/pv2r2/meta\nops/pv2r2/gem\nops/pv2r2/main\nops/deep\nops/deepjob.enc", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q pillow
+      - env: { K: "${{ secrets.OPENROUTER_API_KEY }}", IMGKEY: "${{ secrets.IMGKEY }}", BUDGET: "${{ inputs.budget }}", LIMIT: "${{ inputs.limit }}", TEST: "${{ inputs.test }}", MODEL: "${{ inputs.model }}" }
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/deepjob.enc -out "$RUNNER_TEMP/job.json"
+          python scripts/deepcard.py "$RUNNER_TEMP/job.json"
+      - if: always()
+        run: |
+          git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A ops/pv2r2/gem ops/pv2r2/main ops/deep && git commit -q -m "Картки Мілано: фото й описи" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin main && break; sleep 7; done
