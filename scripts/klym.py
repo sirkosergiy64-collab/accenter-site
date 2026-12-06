@@ -14,6 +14,7 @@ def post(url, body, ct='application/json'):
         try: return json.loads(e.read().decode())
         except Exception: return {'error': 'http', 'status': e.code}
 def office(action, extra=None): return post(OURL, {'code': CODE, 'action': action, **(extra or {})}, 'text/plain;charset=utf-8')
+os.makedirs('ops/klym', exist_ok=True)
 done = []
 act_p = f'{T}/act.json'
 if os.path.exists(act_p):
