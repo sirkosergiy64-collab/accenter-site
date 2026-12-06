@@ -5,6 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          pip install -q pillow
           curl -s -o /tmp/i.jpg https://accenter.agency/catalog/img/SF-01041.jpg
           python3 -c "
           from PIL import Image;import base64,io,json
