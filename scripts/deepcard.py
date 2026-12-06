@@ -42,7 +42,9 @@ def ask(parts, maxtok=4000):
         except Exception as e: print('err', e); time.sleep(10); r = None
     if not r: return None
     spent += float((r.get('usage') or {}).get('cost') or 0)
-    txt = r['choices'][0]['message']['content'].strip()
+    try: txt = (r['choices'][0]['message'].get('content') or '').strip()
+    except Exception: txt = ''
+    if not txt: print('empty reply'); return None
     if txt.startswith('```'): txt = txt.strip('`').split('\n', 1)[1].rsplit('```', 1)[0]
     try: return json.loads(txt)
     except Exception:
