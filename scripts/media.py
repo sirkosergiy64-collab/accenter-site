@@ -53,8 +53,11 @@ def apply(D):
         m = G.get(d['a'], {})
         if m.get('g', 0) >= 2: d['g'] = m['g']
         else: d.pop('g', None)                 # галерею прибрали або в ній лишилось одне фото
-        if m.get('r2') and d.get('g'): d['gr'] = 1   # галерея в R2 (webp 1400 px)
-        else: d.pop('gr', None)
+        if m.get('r2') and d.get('g'):
+            d['gr'] = 1                         # галерея в R2 (webp 1400 px)
+            if m.get('gi') and m['gi'] != list(range(1, d['g'] + 1)): d['gi'] = m['gi']
+            else: d.pop('gi', None)
+        else: d.pop('gr', None); d.pop('gi', None)
         if m.get('rp'): d['rp'] = m['rp']
         else: d.pop('rp', None)
         if m.get('vd'): d['vd'] = m['vd']

@@ -171,7 +171,7 @@ const R=[...document.querySelectorAll('.rg a.lbr')],RL=R.map(x=>x.href);R.forEac
 
 R2B = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/g/'
 def gsrc(d, i):
-    return f'{R2B}{d["a"]}/{i}.webp' if d.get('gr') else f'/catalog/img/g/{d["a"]}/{i}.jpg?v={d.get("iv","")}'
+    return f'{R2B}{d["a"]}/{(d.get("gi") or [])[i - 1] if d.get("gi") else i}.webp' if d.get('gr') else f'/catalog/img/g/{d["a"]}/{i}.jpg?v={d.get("iv","")}'
 
 def gallery(d):
     a, n, k = d['a'], d['n'], d.get('g')

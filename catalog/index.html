@@ -513,7 +513,7 @@ main.addEventListener('click',e=>{
   if(e.target.closest('.askb')){const link=SITE+'?m='+encodeURIComponent(d.a);const txt=`Добрий день! Цікавить модель ${d.a} — ${d.n}. ${link}`;
     openSheet('Запитати про модель',`${d.a} · ${d.n}`,[['Telegram · @accentrua','#2AABEE','https://t.me/accentrua'],['Viber','#7360F2','viber://chat?number=%2B'+PHONE],['Подзвонити · 073 505 85 04','#C9A063','tel:+'+PHONE]],txt,'Текст запиту скопійовано — вставте його в чат. Якщо Viber не відкривається з Instagram, відкрийте сайт у браузері (⋯ → «Відкрити в браузері»)');return}
   const im=e.target.closest('.c img:not(.ti)');
-  if(im){const l=$('lbx');if(d.g){l.innerHTML='<div class="lg">'+Array.from({length:d.g},(_,i)=>'<img src="'+(d.gr?'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/g/'+encodeURIComponent(d.a)+'/'+(i+1)+'.webp':'img/g/'+encodeURIComponent(d.a)+'/'+(i+1)+'.jpg?v='+(d.iv||''))+'" alt="" loading="lazy">').join('')+'</div><span class="lgn">Гортайте →</span>'}else{l.innerHTML='<img alt="" src="'+im.src+'">'}l.classList.add('show')}
+  if(im){const l=$('lbx');if(d.g){l.innerHTML='<div class="lg">'+Array.from({length:d.g},(_,i)=>'<img src="'+(d.gr?'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/g/'+encodeURIComponent(d.a)+'/'+(d.gi?d.gi[i]:i+1)+'.webp':'img/g/'+encodeURIComponent(d.a)+'/'+(i+1)+'.jpg?v='+(d.iv||''))+'" alt="" loading="lazy">').join('')+'</div><span class="lgn">Гортайте →</span>'}else{l.innerHTML='<img alt="" src="'+im.src+'">'}l.classList.add('show')}
 });
 
 const SHIP={lo:300,hi:450,pad:10};
