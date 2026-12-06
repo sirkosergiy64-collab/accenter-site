@@ -1,0 +1,13 @@
+name: matchtest
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -o /tmp/i.jpg https://accenter.agency/catalog/img/SF-01041.jpg
+          python3 -c "
+          from PIL import Image;import base64,io,json
+          im=Image.open('/tmp/i.jpg').convert('RGB');im.thumbnail((640,640));o=io.BytesIO();im.save(o,'JPEG',quality=80)
+          json.dump({'img':'data:image/jpeg;base64,'+base64.b64encode(o.getvalue()).decode(),'styles':['Сучасний','Мінімалізм','Скандинавський','Джапанді','Ваби-сабі','Мід-сенчурі','Глем'],'colors':['Білий','Бежевий','Сірий','Чорний','Коричневий','Натуральне дерево']},open('/tmp/m.json','w'),ensure_ascii=False)"
+          curl -s -m 60 -X POST https://accenter-viz.sirkosergiy64.workers.dev/match -H "Origin: https://accenter.agency" -H "Content-Type: application/json" --data @/tmp/m.json; echo
