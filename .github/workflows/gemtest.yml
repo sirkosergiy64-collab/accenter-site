@@ -1,0 +1,12 @@
+name: gemtest
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { K: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          K=$(printf %s "$K" | tr -d '[:space:]'); echo "len=${#K} prefix=${K:0:3}"
+          curl -s "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" -H "x-goog-api-key: $K" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('error') or [m['name'] for m in d.get('models',[]) if 'flash' in m['name']])"
+          for M in gemini-2.5-flash-lite gemini-2.5-flash gemini-3.1-flash-lite gemini-3.5-flash-lite; do
+            echo "== $M"; curl -s "https://generativelanguage.googleapis.com/v1beta/models/$M:generateContent" -H "x-goog-api-key: $K" -H 'Content-Type: application/json' -d '{"contents":[{"parts":[{"text":"Say OK"}]}]}' | head -c 300; echo; done
