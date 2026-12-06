@@ -96,6 +96,11 @@ def has_text(im):
             if c >= 30 and CJK.search(t): n += len(CJK.findall(t))
             if c >= 60 and re.search(r'[A-Za-z]{4,}', t): n += 2
         if n >= 2: return True
+    W, H = s.size
+    for box in ((0, 0, W, int(H * .18)), (0, int(H * .82), W, H)):
+        b = s.crop(box); b = b.resize((b.width * 5 // 2, b.height * 5 // 2), Image.LANCZOS)
+        t = pytesseract.image_to_string(b, lang='chi_sim+eng', config='--psm 6')
+        if len(CJK.findall(t)) >= 3 or re.search(r'[A-Za-z]{5,}', t): return True
     return False
 
 
@@ -209,9 +214,9 @@ def card(art, urls):
             cw, ch = seg.width / G, seg.height / G
             box = (int(c0 * cw), int(r0 * ch), int(c1 * cw), int(r1 * ch))
             bw, bh = box[2] - box[0], box[3] - box[1]
-            if bw * bh < 0.4 * seg.width * seg.height or min(bw, bh) < 420 or not 0.5 <= bw / max(1, bh) <= 2.2: return None
+            if bw * bh < 0.55 * seg.width * seg.height or min(bw, bh) < 480 or not 0.6 <= bw / max(1, bh) <= 1.9: return None
             seg = trim(seg.crop(box))
-        if min(seg.size) < 420 or not 0.45 <= seg.width / seg.height <= 2.3: return None
+        if min(seg.size) < 480 or not 0.55 <= seg.width / seg.height <= 2.0: return None
         return i, seg, seg.width * seg.height / A0
     with ThreadPoolExecutor(4) as ex: okl = [x for x in ex.map(ocr_crop, segs) if x]
     cands = []
@@ -222,7 +227,8 @@ def card(art, urls):
         cls = int(np.argmax(p[:3]))
         score = p[0] * 1.0 + p[1] * 0.55 + p[2] * 0.45 - bad + min(1, min(seg.size) / 1000) * 0.3
         sim = max([float(emb(seg) @ r) for r in REF] or [1.0])
-        if sim < float(os.environ.get('SIM', '0.62')): continue
+        if sim < float(os.environ.get('SIM', '0.62')) + (0.08 if cov < 0.9 else 0): continue
+        if p[0] + p[1] + p[2] < 0.55: continue
         cands.append([score + 0.4 * sim, cls, i, seg, dhash(seg), p[0] * (0.5 + 0.5 * cov) * (1 if 0.7 <= seg.width / seg.height <= 1.7 else 0.7), sim, cov])
     cands.sort(key=lambda c: -c[0]); keep = []
     per = {}

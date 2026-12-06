@@ -13,7 +13,7 @@ jobs:
     steps:
       - id: m
         run: |
-          N=${{ github.event.inputs.shards || '10' }}
+          N=${{ github.event.inputs.shards || '25' }}
           echo "n=$N" >> $GITHUB_OUTPUT
           echo "idx=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> $GITHUB_OUTPUT
   run:
@@ -36,7 +36,7 @@ jobs:
         env: { IMGKEY: "${{ secrets.IMGKEY }}" }
         run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/pv2r2.enc -out "$RUNNER_TEMP/jobs.json"
       - name: Process
-        env: { OMP_THREAD_LIMIT: '1', SIM: '0.5', SHARDS: "${{ needs.plan.outputs.n }}", SHARD: "${{ matrix.shard }}", PREV: "${{ runner.temp }}/prev" }
+        env: { OMP_THREAD_LIMIT: '1', SIM: '0.58', SHARDS: "${{ needs.plan.outputs.n }}", SHARD: "${{ matrix.shard }}", PREV: "${{ runner.temp }}/prev" }
         run: python scripts/photo_v2.py "$RUNNER_TEMP/jobs.json" "$RUNNER_TEMP/out"; rm -f "$RUNNER_TEMP/jobs.json"
       - name: Upload to R2
         env:
