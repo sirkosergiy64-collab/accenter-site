@@ -1,0 +1,46 @@
+"""Обробка відео відгуків на GitHub. job.json:
+ {"src": {"name": "drive_file_id", ...},
+  "cuts": [{"out": "назва", "src": "name", "ss": 3.5, "to": 18.0, "kind": "site|reel|story", "crop": "x:y:w:h" (необов.)}]}
+probe: качає з Drive → mezzanine 1080p у R2 rev/src/NAME.mp4 + контактні листи ops/rev/NAME_sheetN.jpg (кадр щосекунди з часом).
+cuts: ріже з mezzanine → R2 rev/out/OUT.mp4 (+ постер ops/rev/OUT.jpg)."""
+import json, os, subprocess, sys, glob
+from PIL import Image, ImageDraw, ImageFont
+J = json.load(open(sys.argv[1])); T = os.environ.get('RUNNER_TEMP', '/tmp')
+EP = f"https://{os.environ['ACC']}.r2.cloudflarestorage.com"
+sh = lambda c: subprocess.run(c, shell=True, check=True)
+def s3(src, dst, ct): sh(f'aws s3 cp "{src}" "s3://accenter-img/{dst}" --content-type {ct} --cache-control "public, max-age=31536000" --endpoint-url {EP} --only-show-errors')
+try: F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 22)
+except Exception: F = None
+os.makedirs('ops/rev', exist_ok=True)
+for name, fid in J.get('src', {}).items():
+    raw = f'{T}/{name}.mov'; mez = f'{T}/{name}.mp4'
+    if not os.path.exists(mez):
+        sh(f'curl -sL -o "{raw}" "https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t"')
+        print(name, os.path.getsize(raw), flush=True)
+        sh(f'ffmpeg -v error -y -i "{raw}" -vf "scale=\'if(gt(iw,ih),-2,1080)\':\'if(gt(iw,ih),1080,-2)\',fps=30" -c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 128k -movflags +faststart "{mez}"')
+        os.remove(raw); s3(mez, f'rev/src/{name}.mp4', 'video/mp4')
+    dur = float(subprocess.run(f'ffprobe -v error -show_entries format=duration -of csv=p=0 "{mez}"', shell=True, capture_output=True, text=True).stdout)
+    fr = f'{T}/fr_{name}'; os.makedirs(fr, exist_ok=True)
+    sh(f'ffmpeg -v error -y -i "{mez}" -vf "fps=1,scale=-2:300" "{fr}/%04d.jpg"')
+    fs = sorted(glob.glob(f'{fr}/*.jpg')); per = 40
+    for p in range(0, len(fs), per):
+        ims = [Image.open(f) for f in fs[p:p + per]]; w = max(i.width for i in ims); h = max(i.height for i in ims)
+        W = Image.new('RGB', (8 * (w + 4), ((len(ims) + 7) // 8) * (h + 4)), 'white'); d = ImageDraw.Draw(W)
+        for k, im in enumerate(ims):
+            x, y = (k % 8) * (w + 4), (k // 8) * (h + 4); W.paste(im, (x, y)); d.text((x + 6, y + 4), f'{p + k}s', fill='yellow', font=F)
+        W.save(f'ops/rev/{name}_sheet{p // per + 1}.jpg', quality=70)
+    json.dump({'dur': dur}, open(f'ops/rev/{name}.json', 'w'))
+for c in J.get('cuts', []):
+    mez = f'{T}/{c["src"]}.mp4'
+    if not os.path.exists(mez): sh(f'curl -sL -o "{mez}" "https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/rev/src/{c["src"]}.mp4"')
+    out = f'{T}/{c["out"]}.mp4'; vf = []
+    if c.get('crop'): vf.append('crop=' + c['crop'])
+    if c['kind'] in ('reel', 'story'): vf.append('scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920')
+    else: vf.append("scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)'")
+    if c.get('speed'): vf.append(f'setpts=PTS/{c["speed"]}')
+    af = f'-af atempo={c["speed"]}' if c.get('speed') else ''
+    aud = '-an' if c.get('mute') else f'-c:a aac -b:a 128k {af}'
+    sh(f'ffmpeg -v error -y -ss {c["ss"]} -to {c["to"]} -i "{mez}" -vf "{",".join(vf)}" -c:v libx264 -preset veryfast -crf {23 if c["kind"] == "site" else 20} {aud} -movflags +faststart "{out}"')
+    s3(out, f'rev/out/{c["out"]}.mp4', 'video/mp4')
+    sh(f'ffmpeg -v error -y -ss 0.5 -i "{out}" -frames:v 1 -vf scale=-2:720 "ops/rev/{c["out"]}.jpg"')
+    print('cut', c['out'], os.path.getsize(out), flush=True)

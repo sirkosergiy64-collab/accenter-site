@@ -1,0 +1,33 @@
+name: "Відео відгуків: обробка"
+on:
+  push: { paths: ['ops/vidjob.enc'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\nops/vidjob.enc\nops/rev", sparse-checkout-cone-mode: false }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q pillow
+      - name: Decrypt job
+        env: { IMGKEY: "${{ secrets.IMGKEY }}" }
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/vidjob.enc -out "$RUNNER_TEMP/job.json"
+      - name: Process
+        env:
+          K1: ${{ secrets.R2_ACCESS_KEY_ID }}
+          K2: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          ACC0: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          export AWS_ACCESS_KEY_ID=$(printf %s "$K1" | tr -d '[:space:]') AWS_SECRET_ACCESS_KEY=$(printf %s "$K2" | tr -d '[:space:]') ACC=$(printf %s "$ACC0" | tr -d '[:space:]')
+          python scripts/vidproc.py "$RUNNER_TEMP/job.json"
+          rm -f "$RUNNER_TEMP/job.json"
+      - name: Commit
+        run: |
+          git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
+          git add ops/rev && git commit -q -m "Відео відгуків: результати" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin main && break; sleep 7; done
