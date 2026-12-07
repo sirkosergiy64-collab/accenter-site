@@ -242,6 +242,31 @@ Promise.race([Promise.all(all.map(x=>x.complete?0:new Promise(r=>{x.onload=x.one
 const off=()=>{document.body.classList.remove('pr','np');document.title=T;removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print()});c.hidden=true};
 c.querySelector('.wp').onclick=()=>go(false);c.querySelector('.np').onclick=()=>go(true)})()</script>"""
 
+# Вкладки «Доставка · Оплата · Повернення» на картці (07.12.2026, за зразком ProHouse)
+INFO_TABS = ('<section class="itb" aria-label="Доставка, оплата, повернення">'
+ '<input type="radio" name="itb" id="it1" checked><input type="radio" name="itb" id="it2"><input type="radio" name="itb" id="it3">'
+ '<div class="itn"><label for="it1">Доставка</label><label for="it2">Оплата</label><label for="it3">Повернення</label></div>'
+ '<div class="itp p1"><p>Ціна на картці — під ключ: виготовлення, доставка з Китаю до Львова, розмитнення й упаковка.</p>'
+ '<ul><li><b>Залізницею</b> — 30–40 днів у дорозі.</li><li><b>Морем</b> — 2–3 місяці, дешевше.</li>'
+ '<li>По Україні — Нова пошта або інший перевізник, за його тарифом. Підйом на поверх замовляється в перевізника окремо.</li>'
+ '<li>Термін виготовлення залежить від фабрики й моделі — називаємо його в розрахунку.</li></ul>'
+ '<a href="/dostavka/">Усе про доставку →</a></div>'
+ '<div class="itp p2"><ul><li><b>50% передоплата</b> — запускає виготовлення.</li><li><b>Решта</b> — на етапі доставки.</li>'
+ '<li>Оплата в гривнях: безготівково на рахунок ФОП або ТОВ, або готівкою в офісі у Львові.</li>'
+ '<li>Курс фіксуємо перед кожною оплатою, точну суму — в рахунку.</li></ul>'
+ '<a href="/dostavka/">Доставка й оплата →</a></div>'
+ '<div class="itp p3"><p>Перед відправкою з Китаю перевіряємо виріб і надсилаємо вам фото й відео саме вашого замовлення. Вантаж застрахований у дорозі.</p>'
+ '<ul><li>Брак, знайдений на складі в Китаї, в Україну не їде — міняємо на фабриці.</li>'
+ '<li>Якщо виявили недолік після отримання — розглядаємо відповідно до чинного законодавства України.</li>'
+ '<li>Меблі виготовляються під ваше замовлення, тож обмін і повернення товару належної якості не передбачені законом.</li></ul>'
+ '<a href="/garantiya/">Гарантія, обмін і повернення →</a></div>'
+ '</section><style>.itb{margin:26px 0 0;background:#fff;border:1px solid var(--line,#e6dfd3);border-radius:16px;padding:6px 18px 18px}'
+ '.itb>input{position:absolute;opacity:0;pointer-events:none}.itn{display:flex;gap:4px;border-bottom:1px solid #eee7da;margin:0 0 14px;overflow-x:auto}'
+ '.itn label{flex:1;text-align:center;padding:14px 8px 12px;font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8f877b;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}'
+ '#it1:checked~.itn label[for=it1],#it2:checked~.itn label[for=it2],#it3:checked~.itn label[for=it3]{color:#1d1a16;border-color:#C9A063}'
+ '.itp{display:none;font-size:15px;line-height:1.6;color:#4a453e}#it1:checked~.p1,#it2:checked~.p2,#it3:checked~.p3{display:block}'
+ '.itp p{margin:0 0 8px}.itp ul{margin:0 0 10px;padding-left:18px}.itp li{margin:0 0 6px}.itp a{font-weight:600;color:#7a5c25;text-decoration:none}</style>')
+
 def spec_block(d):
     a, n, k = d['a'], d['n'], d.get('g') or 0
     srcs = [gsrc(d, i) for i in range(1, min(k, 3) + 1)] or [f'/catalog/img/{a}.jpg?v={d.get("iv","")}']
@@ -325,6 +350,7 @@ def page(d, rel):
   </div>
  </div>
  {review_block(d)}
+ {INFO_TABS}
  {spec_block(d)}{PDFJS}
  {fab_block(d)}
  {real_block(d)}
