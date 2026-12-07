@@ -8,6 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: pip install -q pillow
       - name: Генерація 2 тестових інтер'єрів і перевірка /match, /locate
         run: |
           mkdir -p ops/viztest
@@ -40,9 +41,9 @@ jobs:
           if first:
               raw, its = first
               # зменшена копія як на сайті
-              import subprocess
-              open('/tmp/a.jpg', 'wb').write(raw)
-              subprocess.run(['convert', '/tmp/a.jpg', '-resize', '640x640', '-quality', '80', '/tmp/s.jpg'], check=True)
+              import io
+              from PIL import Image
+              im = Image.open(io.BytesIO(raw)).convert('RGB'); im.thumbnail((640, 640)); im.save('/tmp/s.jpg', quality=80)
               img = 'data:image/jpeg;base64,' + base64.b64encode(open('/tmp/s.jpg', 'rb').read()).decode()
               print('locate', *call('/locate', {'img': img, 'items': [{'n': n, 'c': c} for a, n, c in its]}))
               print('match', *call('/match', {'img': img, 'styles': ['Скандинавський', 'Мінімалізм', 'Італійський стиль', 'Класика'], 'colors': ['Білий', 'Бежевий', 'Сірий', 'Чорний', 'Дерево']}))
