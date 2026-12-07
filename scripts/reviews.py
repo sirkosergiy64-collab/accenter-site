@@ -20,12 +20,14 @@ for r in RV:
         if not d:
             its += (f'<article class="rv"><video controls playsinline preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
                     f'<div class="rvb"><h3>{esc(it.get("n", ""))}</h3><p>{esc(it.get("t", ""))}</p>'
+                    + (f'<details class="tq"><summary>Текст відгуку</summary><p>«{esc(it["q"])}»</p></details>' if it.get('q') else '') +
                     '<a class="mc" href="https://t.me/accentrua" target="_blank" rel="noopener"><span><b>Хочете таку модель?</b><i>Напишіть — підберемо й розрахуємо з доставкою →</i></span></a></div></article>')
             ld.append({'@context': 'https://schema.org', '@type': 'VideoObject', 'name': it.get('n', ''), 'description': it.get('t') or r['text'],
                        'thumbnailUrl': f'{SITE}/vidguky/img/{it["v"]}.jpg', 'contentUrl': f'{R2V}{it["v"]}.mp4', 'uploadDate': r['date']})
             continue
         its += (f'<article class="rv"><video controls playsinline preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
                 f'<div class="rvb"><h3>{esc(d["n"])}</h3><p>{esc(it.get("t", ""))}</p>'
+                + (f'<details class="tq"><summary>Текст відгуку</summary><p>«{esc(it["q"])}»</p></details>' if it.get('q') else '') +
                 f'<a class="mc" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="lazy" width="80" height="80">'
                 f'<span><small>{esc(d["a"])}</small><b>Ця модель у каталозі</b><i>{price(d)} з доставкою · розрахунок і замовлення →</i></span></a></div></article>')
         ld.append({'@context': 'https://schema.org', '@type': 'VideoObject', 'name': f'{d["n"]} — відео в інтер’єрі', 'description': it.get('t') or r['text'],
@@ -37,7 +39,7 @@ CSS = ('.rg{margin:28px 0 40px}.rg h2{font:500 28px/1.2 Lora,serif;margin:0 0 8p
        '.rv{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.rv video{width:100%;aspect-ratio:9/16;max-height:72vh;object-fit:cover;background:#111;display:block}'
        '.rvb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.rvb h3{font:500 19px Lora,serif;margin:0}.rvb p{margin:0;font-size:14px;color:#5a544b;flex:1}'
        '.mc{display:flex;gap:12px;align-items:center;text-decoration:none;padding:10px;border-radius:12px;background:#f3ede3}.mc img{width:64px;height:64px;border-radius:10px;object-fit:cover}'
-       '.mc span{display:flex;flex-direction:column}.mc small{color:#8f877b;font-size:12px}.mc b{font-size:15px}.mc i{font-style:normal;color:#7a5c25;font-size:13px;font-weight:600}')
+       '.tq summary{cursor:pointer;color:#7a5c25;font:600 13px Inter,sans-serif}.tq p{font-style:italic;margin:6px 0 0}.mc span{display:flex;flex-direction:column}.mc small{color:#8f877b;font-size:12px}.mc b{font-size:15px}.mc i{font-style:normal;color:#7a5c25;font-size:13px;font-weight:600}')
 title = 'Відгуки та відео з реальних інтер’єрів | Accenter'
 desc = 'Відео наших меблів і світильників після доставки з Китаю й монтажу: реальні інтер’єри, не рендер. Кожна модель є в каталозі з ціною під ключ.'
 bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Головна', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Відгуки', 'item': SITE + '/vidguky/'}]}
