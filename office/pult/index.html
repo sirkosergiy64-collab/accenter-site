@@ -33,7 +33,7 @@ h2{font:600 16px Inter,sans-serif;margin:0 0 10px}
 .mn em{font-style:normal;font-weight:600}.mn .pb i{background:#7a9b6a}.mn.low .pb i{background:#d9822b}.mn.out .pb i{background:#c0392b}.mn.low em,.mn.out em{color:#b23a2a}
 .fl{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}.fl button{font:600 12px Inter,sans-serif;padding:7px 12px;border-radius:999px;border:1px solid #e0d8ca;background:#fff;color:#5b4a2a;cursor:pointer}.fl button.on{background:#1d1a16;color:#fff;border-color:#1d1a16}
 .lg{font-size:13px;padding:6px 0;border-top:1px solid #f0ebe2;display:grid;grid-template-columns:92px 1fr;gap:8px}.lg:first-of-type{border-top:0}.lg span{color:#8f877b}
-.t.red b{color:#b23a2a}
+.t.red b{color:#b23a2a}.tk .dl{grid-column:2;justify-self:end;border:0;background:none;color:#b8ad9c;font:600 12px Inter,sans-serif;cursor:pointer;padding:2px 0}.tk .dl:hover{color:#b23a2a}.hd2 button{border:0;background:none;color:#7a5c25;font:600 13px Inter,sans-serif;cursor:pointer;padding:0;margin-left:8px}
 </style><div class="w">
 <div class="top"><div><h1>Пульт: роботи й витрати</h1><div class="mu" id="per">Завантажую…</div></div><a href="/office/">← до офісу</a></div>
 <div id="app"></div></div>
@@ -44,19 +44,21 @@ function setA(a){AR=a;draw(P)}
 function money(m){var pct=m.limit?Math.min(100,Math.round(m.spent/m.limit*100)):0;
  return '<div class="mn '+(m.st||'')+'"><b>'+esc(m.n)+'</b><em>'+(m.left!=null?'лишилось $'+m.left:'')+'</em>'+(m.limit?'<div class="pb"><i style="width:'+pct+'%"></i></div>':'')+'<div class="mu" style="grid-column:1/-1">'+esc(m.txt||'')+'</div></div>'}
 function task(t){var p=t.prog?'<div class="pb"><i style="width:'+Math.min(100,Math.round(t.prog[0]/Math.max(1,t.prog[1])*100))+'%"></i></div><div class="mu" style="grid-column:1/-1">'+t.prog[0]+' з '+t.prog[1]+'</div>':'';
- return '<div class="tk"><div><b>'+esc(t.t)+'</b><div class="ar">'+esc((P.areas[t.area]||t.area))+(t.cost?' · витрачено '+esc(t.cost):'')+(t.upd?' · '+esc(t.upd):'')+'</div></div><span class="st s-'+t.st+'">'+SN[t.st]+'</span>'+p+(t.note?'<div class="nt">'+esc(t.note)+'</div>':'')+'</div>'}
+ return '<div class="tk"><div><b>'+esc(t.t)+'</b><div class="ar">'+esc((P.areas[t.area]||t.area))+(t.cost?' · витрачено '+esc(t.cost):'')+(t.upd?' · '+esc(t.upd):'')+'</div></div><span class="st s-'+t.st+'">'+SN[t.st]+'</span>'+p+(t.note?'<div class="nt">'+esc(t.note)+'</div>':'')+'<button type="button" class="dl" onclick="pdel(\''+t.id+'\')">Зняти задачу ✕</button></div>'}
 function draw(D){P=D;document.getElementById('per').textContent='Оновлено '+D.upd;
  var T=D.tasks.filter(function(t){return AR=='all'||t.area==AR}),c={};D.tasks.forEach(function(t){c[t.st]=(c[t.st]||0)+1});
  var h='<div class="k"><div class="t'+(c.wait?' red':'')+'"><b>'+(c.wait||0)+'</b><span>чекає твого рішення</span></div><div class="t'+(c.stop?' red':'')+'"><b>'+(c.stop||0)+'</b><span>зупинено</span></div><div class="t"><b>'+(c.work||0)+'</b><span>в роботі</span></div><div class="t"><b>'+(c.plan||0)+'</b><span>в планах</span></div><div class="t"><b>'+(c.done||0)+'</b><span>готово</span></div><div class="t"><b>$'+esc(D.month)+'</b><span>витрачено за місяць</span></div></div>';
  h+='<div class="c"><h2>Гроші й ліміти сервісів</h2>'+D.money.map(money).join('')+'</div>';
  h+='<div class="fl"><button type="button" class="'+(AR=='all'?'on':'')+'" onclick="setA(\'all\')">Усі напрямки</button>'+Object.keys(D.areas).map(function(k){return '<button type="button" class="'+(AR==k?'on':'')+'" onclick="setA(\''+k+'\')">'+esc(D.areas[k])+'</button>'}).join('')+'</div>';
  SO.forEach(function(s){var L=T.filter(function(t){return t.st==s});if(L.length)h+='<div class="c"><h2>'+SN[s]+' · '+L.length+'</h2>'+L.map(task).join('')+'</div>'});
+ if(D.hidden&&D.hidden.length)h+='<div class="c hd2"><h2>Зняті задачі · '+D.hidden.length+'</h2>'+D.hidden.map(function(x){return '<div class="lg"><span></span><div>'+esc(x.t)+'<button type="button" onclick="pdel(\''+x.id+'\',1)">повернути</button></div></div>'}).join('')+'</div>';
  if(D.log&&D.log.length)h+='<div class="c"><h2>Журнал</h2>'+D.log.filter(function(l){return AR=='all'||l.area==AR}).slice(0,60).map(function(l){return '<div class="lg"><span>'+esc(l.t)+'</span><div>'+esc(l.x)+(l.cost?' <b>'+esc(l.cost)+'</b>':'')+'</div></div>'}).join('')+'</div>';
  document.getElementById('app').innerHTML=h}
+var URL0='',S1=null;function pdel(id,back){if(!back&&!confirm('Зняти цю задачу? Вона зникне з пульта.'))return;var b={code:S1.code};b[back?'undel':'del']=id;fetch(URL0+'/pult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(j.pult)draw(j.pult)}).catch(function(){alert('Не вдалося. Перевірте інтернет.')})}
 (function(){var S0=null;try{S0=JSON.parse(localStorage.getItem('accMgr')||'null')}catch(e){}
- if(!S0){location.href='/office/';return}
+ if(!S0){location.href='/office/';return}S1=S0;
  fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(u){
-  return fetch(u.trim()+'/pult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:S0.code})})}).then(function(r){return r.json()}).then(function(j){
+  URL0=u.trim();return fetch(URL0+'/pult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:S0.code})})}).then(function(r){return r.json()}).then(function(j){
   if(j.error){document.getElementById('per').textContent='Увійдіть в офіс знову.';return}
   if(!j.pult){document.getElementById('per').textContent=j.role==='owner'?'Пульт ще не заповнено.':'Пульт доступний лише власнику.';return}
   draw(j.pult)}).catch(function(){document.getElementById('per').textContent='Не вдалося завантажити. Перевірте інтернет.'})})();
