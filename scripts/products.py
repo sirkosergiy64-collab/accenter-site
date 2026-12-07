@@ -200,7 +200,7 @@ def review_block(d):
     if not hits: return ''
     h = ''
     for r, it in hits:
-        h += (f'<figure class="rvf"><video controls playsinline muted preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
+        h += (f'<figure class="rvf"><video controls playsinline preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
               f'<figcaption><b>{esc(r["title"])}</b><span class="rvl">{esc(r["who"])}</span>{esc(it.get("t") or r["text"])}</figcaption></figure>')
     return ('<section class="rvx" id="vidguk"><h2>Відгук: ця модель уже в інтер’єрі</h2>'
             '<p class="rvs">Реальне відео після доставки й монтажу — не рендер і не фото з фабрики. <a href="/vidguky/">Усі відгуки →</a></p>'

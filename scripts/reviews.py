@@ -18,13 +18,13 @@ for r in RV:
         if os.path.exists(f'ops/rev/{it["v"]}.jpg'): shutil.copy(f'ops/rev/{it["v"]}.jpg', f'vidguky/img/{it["v"]}.jpg')
         d = D.get(it.get('a'))
         if not d:
-            its += (f'<article class="rv"><video controls playsinline muted preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
+            its += (f'<article class="rv"><video controls playsinline preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
                     f'<div class="rvb"><h3>{esc(it.get("n", ""))}</h3><p>{esc(it.get("t", ""))}</p>'
                     '<a class="mc" href="https://t.me/accentrua" target="_blank" rel="noopener"><span><b>Хочете таку модель?</b><i>Напишіть — підберемо й розрахуємо з доставкою →</i></span></a></div></article>')
             ld.append({'@context': 'https://schema.org', '@type': 'VideoObject', 'name': it.get('n', ''), 'description': it.get('t') or r['text'],
                        'thumbnailUrl': f'{SITE}/vidguky/img/{it["v"]}.jpg', 'contentUrl': f'{R2V}{it["v"]}.mp4', 'uploadDate': r['date']})
             continue
-        its += (f'<article class="rv"><video controls playsinline muted preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
+        its += (f'<article class="rv"><video controls playsinline preload="none" poster="/vidguky/img/{esc(it["v"])}.jpg"><source src="{R2V}{esc(it["v"])}.mp4" type="video/mp4"></video>'
                 f'<div class="rvb"><h3>{esc(d["n"])}</h3><p>{esc(it.get("t", ""))}</p>'
                 f'<a class="mc" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="lazy" width="80" height="80">'
                 f'<span><small>{esc(d["a"])}</small><b>Ця модель у каталозі</b><i>{price(d)} з доставкою · розрахунок і замовлення →</i></span></a></div></article>')

@@ -45,7 +45,9 @@ if J.get('tr'):
     from faster_whisper import WhisperModel
     WM = WhisperModel(J.get('model', 'medium'), device='cpu', compute_type='int8')
     for src in J['tr']:
-        segs, info = WM.transcribe(mezz(src), language=J.get('lang', 'uk'), word_timestamps=True, vad_filter=True, beam_size=5)
+        import numpy as np
+        pcm = subprocess.run(f'ffmpeg -v error -i "{mezz(src)}" -ac 1 -ar 16000 -f f32le -', shell=True, check=True, capture_output=True).stdout
+        segs, info = WM.transcribe(np.frombuffer(pcm, np.float32), language=J.get('lang', 'uk'), word_timestamps=True, vad_filter=True, beam_size=5)
         out = {'lang': info.language, 'segs': [{'s': round(g.start, 2), 'e': round(g.end, 2), 't': g.text.strip(),
                 'w': [[round(w.start, 2), round(w.end, 2), w.word] for w in (g.words or [])]} for g in segs]}
         tmp = f'{T}/{src}_tr.json'; json.dump(out, open(tmp, 'w'), ensure_ascii=False)
