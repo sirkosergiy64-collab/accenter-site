@@ -1,0 +1,59 @@
+name: "Візуалізація — тест безкоштовної генерації"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Генерація 2 тестових інтер'єрів і перевірка /match, /locate
+        run: |
+          mkdir -p ops/viztest
+          python3 - <<'P'
+          import json, base64, time, urllib.request
+          U = open('ops/viz_url.txt').read().strip()
+          H = {'Content-Type': 'application/json', 'Origin': 'https://accenter.agency', 'User-Agent': 'Mozilla/5.0 (accenter-test)'}
+          def call(path, body):
+              t = time.time()
+              r = urllib.request.Request(U + path, data=json.dumps(body).encode(), headers=H)
+              try:
+                  return json.load(urllib.request.urlopen(r, timeout=180)), round(time.time() - t, 1)
+              except urllib.error.HTTPError as e:
+                  return {'ERR': e.code, 'body': e.read()[:400].decode('utf8', 'replace')}, round(time.time() - t, 1)
+          sets = {
+            'living': [('SF-01003', 'Диван Севезо', "М'які меблі"), ('CS-15002', 'Крісло Тремецо', 'Крісла'), ('CT-05020', 'Журнальний стіл Мурсія', 'Журнальні столи'), ('LT-20001', 'Торшер Азінара', 'Світильники')],
+            'scandi': [('DT-01003', 'Обідній стіл Мілос', 'Обідні столи'), ('CH-02011', 'Комод Сет', 'Комоди')],
+          }
+          first = None
+          for style, its in sets.items():
+              j, dt = call('/', {'style': style, 'items': [{'a': a, 'n': n, 'c': c} for a, n, c in its]})
+              if 'data' in j:
+                  raw = base64.b64decode(j['data'][0]['b64_json'])
+                  fn = f'ops/viztest/{style}.jpg'
+                  open(fn, 'wb').write(raw)
+                  print(style, 'OK', dt, 's', len(raw) // 1024, 'KB used', j.get('used'))
+                  first = first or (raw, its)
+              else:
+                  print(style, 'FAIL', dt, 's', j)
+          if first:
+              raw, its = first
+              # зменшена копія як на сайті
+              import subprocess
+              open('/tmp/a.jpg', 'wb').write(raw)
+              subprocess.run(['convert', '/tmp/a.jpg', '-resize', '640x640', '-quality', '80', '/tmp/s.jpg'], check=True)
+              img = 'data:image/jpeg;base64,' + base64.b64encode(open('/tmp/s.jpg', 'rb').read()).decode()
+              print('locate', *call('/locate', {'img': img, 'items': [{'n': n, 'c': c} for a, n, c in its]}))
+              print('match', *call('/match', {'img': img, 'styles': ['Скандинавський', 'Мінімалізм', 'Італійський стиль', 'Класика'], 'colors': ['Білий', 'Бежевий', 'Сірий', 'Чорний', 'Дерево']}))
+          P
+          python3 -c "
+          from PIL import Image
+          import glob
+          for f in glob.glob('ops/viztest/*.jpg'): print(f, Image.open(f).size)
+          " || true
+      - name: Зберегти результат
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add ops/viztest || true
+          git diff --cached --quiet || { git commit -m "Тест безкоштовної візуалізації (Workers AI)"; git pull --rebase -q && git push; }

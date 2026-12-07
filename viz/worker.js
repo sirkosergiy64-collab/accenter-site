@@ -1,6 +1,6 @@
 /* Accenter — візуалізація кошика в інтер'єрі (Cloudflare Worker → Google Gemini, Nano Banana Pro).
    Сайт надсилає лише артикули й стиль; фото моделей Worker бере з accenter.agency сам.
-   Секрети (в налаштуваннях Worker, не в коді): OPENROUTER_API_KEY (основний) або GEMINI_API_KEY.
+   Основний (з 07.12.2026, безкоштовно): Cloudflare Workers AI, binding AI. Платні запасні: OPENROUTER_API_KEY (PROVIDER=openrouter) або GEMINI_API_KEY.
    Змінні: MODEL, PER_USER (3), DAILY_CAP (40). KV: VIZ (лічильники). */
 
 const ORIGINS = ['https://accenter.agency', 'https://www.accenter.agency'];
@@ -39,12 +39,28 @@ ${list.join('\n')}
 Rules: keep each piece EXACTLY as in its reference photo — same shape, proportions, legs, colour, fabric, materials and details; do not redesign, recolour or add/remove parts. Respect realistic relative sizes. Do not add other large furniture. Small neutral decor (books, a plant, a rug) is allowed. No people, no text, no logos, no watermarks. Wide eye-level shot, magazine-quality, natural light and soft shadows.`;
 }
 
+/* Промпт для FLUX.2 klein (картинки нумеруються з 0). */
+function kleinPrompt(items, style) {
+  const list = items.map((x) => `image ${x.i}: the ${x.c.toLowerCase()} "${x.n}"${x.s ? ' (' + x.s + ')' : ''}`).join('; ');
+  return `Photorealistic interior photograph of ${STYLES[style]}. Place these exact furniture pieces from the reference images together in the room, arranged naturally by a professional interior designer: ${list}. Keep every piece identical to its reference image: same shape, proportions, legs, colour, fabric and materials; use only the main item from each reference and ignore its background. Realistic relative sizes. No other large furniture, small neutral decor allowed. No people, no text, no logos. Wide eye-level shot, magazine quality, natural daylight, soft shadows, sharp details.`;
+}
+
+/* Безкоштовний аналіз фото (07.12.2026): Workers AI, коли OpenRouter недоступний або без коштів. */
+async function cfVision(env, prompt, img) {
+  const out = await env.AI.run(env.VIS_MODEL || '@cf/meta/llama-4-scout-17b-16e-instruct', {
+    messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }],
+    max_tokens: 400, temperature: 0,
+  });
+  const r = out && (out.response ?? out.result?.response ?? out.choices?.[0]?.message?.content);
+  return typeof r === 'string' ? r : JSON.stringify(r || '');
+}
+
 /* Пошук моделей на готовій картинці (для міток із цінами). Сайт надсилає зменшену копію (≤ 640 px). */
 async function locate(body, req, env, o) {
   const img = String(body.img || '');
   if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 400000) return json(o, { error: 'img' }, 400);
   const names = (Array.isArray(body.items) ? body.items : []).slice(0, 6).map((x, i) => `${i + 1}. ${String(x.c || '').slice(0, 40)} — ${String(x.n || '').slice(0, 80)}`);
-  if (!names.length || !env.OPENROUTER_API_KEY) return json(o, { error: 'bad' }, 400);
+  if (!names.length || !(env.OPENROUTER_API_KEY || env.AI)) return json(o, { error: 'bad' }, 400);
   const ip = req.headers.get('CF-Connecting-IP') || 'x', k = 'l:' + ip + ':' + new Date().toISOString().slice(0, 10);
   const n = +(await env.VIZ.get(k) || 0);
   if (n >= 15) return json(o, { error: 'limit' }, 429);
@@ -52,7 +68,7 @@ async function locate(body, req, env, o) {
   const prompt = `This interior photo contains these furniture pieces:\n${names.join('\n')}\nFor each piece, find it in the photo and return its bounding box as [ymin, xmin, ymax, xmax] normalized to 0-1000. Reply ONLY with JSON: [{"i":1,"box":[ymin,xmin,ymax,xmax]}, ...]. Omit pieces you cannot see.`;
   const models = (env.LOC_MODEL ? [env.LOC_MODEL] : []).concat(['google/gemini-omni-1.2-flash', 'google/gemini-3-flash-preview', 'google/gemini-2.5-flash', 'google/gemini-4-neon']);
   let r;
-  for (const model of models) {
+  for (const model of (env.OPENROUTER_API_KEY && env.PROVIDER === 'openrouter' ? models : [])) {
     r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY, 'HTTP-Referer': SITE, 'X-Title': 'Accenter' },
@@ -60,9 +76,10 @@ async function locate(body, req, env, o) {
     });
     if (r.status !== 404 && r.status !== 400) break;
   }
-  if (!r.ok) return json(o, { error: 'ai', status: r.status, detail: (await r.text()).slice(0, 200) }, 502);
-  const j = await r.json();
-  const t = String(j.choices?.[0]?.message?.content || '');
+  let t;
+  if (r && r.ok) t = String((await r.json()).choices?.[0]?.message?.content || '');
+  else if (env.AI) t = await cfVision(env, prompt, img);
+  else return json(o, { error: 'ai', status: r && r.status }, 502);
   const m = t.match(/\[[\s\S]*\]/);
   let arr = []; try { arr = JSON.parse(m ? m[0] : '[]'); } catch (_) {}
   const boxes = arr.filter((x) => x && Number.isInteger(x.i) && Array.isArray(x.box) && x.box.length === 4 && x.box.every((v) => typeof v === 'number'))
@@ -77,7 +94,7 @@ async function match(body, req, env, o) {
   if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 400000) return json(o, { error: 'img' }, 400);
   const styles = (Array.isArray(body.styles) ? body.styles : []).slice(0, 20).map((x) => String(x).slice(0, 30));
   const colors = (Array.isArray(body.colors) ? body.colors : []).slice(0, 20).map((x) => String(x).slice(0, 30));
-  if (!styles.length || !env.OPENROUTER_API_KEY) return json(o, { error: 'bad' }, 400);
+  if (!styles.length || !(env.OPENROUTER_API_KEY || env.AI)) return json(o, { error: 'bad' }, 400);
   const ip = req.headers.get('CF-Connecting-IP') || 'x', k = 'm:' + ip + ':' + new Date().toISOString().slice(0, 10);
   const n = +(await env.VIZ.get(k) || 0);
   if (n >= 20) return json(o, { error: 'limit' }, 429);
@@ -85,7 +102,7 @@ async function match(body, req, env, o) {
   const prompt = `You are an interior designer. Look at this interior photo and pick:\n"st": 1-2 interior styles that best describe it, ONLY from: ${styles.join(', ')}\n"cl": 2-3 dominant colors of the furniture and textiles, ONLY from: ${colors.join(', ')}\nReply ONLY with JSON: {"st":[...],"cl":[...]}`;
   const models = (env.LOC_MODEL ? [env.LOC_MODEL] : []).concat(['google/gemini-3-flash-preview', 'google/gemini-omni-1.2-flash', 'google/gemini-2.5-flash']);
   let r;
-  for (const model of models) {
+  for (const model of (env.OPENROUTER_API_KEY && env.PROVIDER === 'openrouter' ? models : [])) {
     r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY, 'HTTP-Referer': SITE, 'X-Title': 'Accenter' },
@@ -93,9 +110,10 @@ async function match(body, req, env, o) {
     });
     if (r.status !== 404 && r.status !== 400) break;
   }
-  if (!r.ok) return json(o, { error: 'ai', status: r.status }, 502);
-  const j = await r.json();
-  const t = String(j.choices?.[0]?.message?.content || '');
+  let t;
+  if (r && r.ok) t = String((await r.json()).choices?.[0]?.message?.content || '');
+  else if (env.AI) t = await cfVision(env, prompt, img);
+  else return json(o, { error: 'ai', status: r && r.status }, 502);
   const m = t.match(/\{[\s\S]*\}/);
   let v = {}; try { v = JSON.parse(m ? m[0] : '{}'); } catch (_) {}
   return json(o, { st: (v.st || []).filter((x) => styles.includes(x)).slice(0, 2), cl: (v.cl || []).filter((x) => colors.includes(x)).slice(0, 3) });
@@ -289,8 +307,37 @@ export default {
     if (used >= perUser) return json(o, { error: 'limit', left: 0 }, 429);
     if (today >= cap) return json(o, { error: 'busy' }, 503);
 
-    // OpenRouter (за наявності ключа): фото передаємо посиланнями — Worker нічого не завантажує
-    if (env.OPENROUTER_API_KEY) {
+    // Безкоштовно (07.12.2026): Cloudflare Workers AI, FLUX.2 klein 4B — 10 000 «нейронів» на день без оплати.
+    // Модель бере до 4 фото-референсів, кожне менше 512×512 — тому фото зменшуємо через безкоштовний проксі wsrv.nl.
+    if ((env.PROVIDER || 'cf') === 'cf' && env.AI) {
+      const form = new FormData(), used4 = [];
+      for (const it of items) {
+        if (used4.length >= 4) break;
+        const src = `${SITE}/catalog/img/${encodeURIComponent(it.a)}.jpg`;
+        let r = await fetch(`https://wsrv.nl/?url=${encodeURIComponent(src)}&w=500&h=500&fit=inside&output=jpg&q=88`, { cf: { cacheTtl: 86400 } }).catch(() => null);
+        if (!r || !r.ok) r = await fetch(src, { cf: { cacheTtl: 86400 } }).catch(() => null);
+        if (!r || !r.ok) continue;
+        form.append('input_image_' + used4.length, new Blob([await r.arrayBuffer()], { type: 'image/jpeg' }));
+        it.i = used4.length; used4.push(it);
+      }
+      if (!used4.length) return json(o, { error: 'img' }, 502);
+      form.append('prompt', kleinPrompt(used4, style));
+      form.append('width', '1280'); form.append('height', '960');
+      const fr = new Response(form);
+      let out;
+      try {
+        out = await env.AI.run('@cf/black-forest-labs/flux-2-klein-4b', { multipart: { body: fr.body, contentType: fr.headers.get('content-type') } });
+      } catch (e) { return json(o, { error: 'ai', detail: String(e && e.message || e).slice(0, 300) }, 502); }
+      const img = out && (out.image || (out.result && out.result.image));
+      if (!img) return json(o, { error: 'ai', detail: 'no image' }, 502);
+      await kvPut(env, uKey, String(used + 1), { expirationTtl: 30 * 86400 });
+      await kvPut(env, gKey, String(today + 1), { expirationTtl: 3 * 86400 });
+      return new Response(JSON.stringify({ data: [{ b64_json: img, media_type: 'image/jpeg' }], used: used4.map((x) => x.a) }),
+        { headers: { 'Content-Type': 'application/json', 'X-Viz-Left': String(perUser - used - 1), 'Access-Control-Expose-Headers': 'X-Viz-Left', ...cors(o) } });
+    }
+
+    // OpenRouter (платно, лише якщо PROVIDER=openrouter): фото передаємо посиланнями
+    if (env.OPENROUTER_API_KEY && env.PROVIDER === 'openrouter') {
       const refs = items.map((it, i) => { it.i = i + 1; return { type: 'image_url', image_url: { url: `${SITE}/catalog/img/${encodeURIComponent(it.a)}.jpg` } }; });
       const r = await fetch('https://openrouter.ai/api/v1/images', {
         method: 'POST',

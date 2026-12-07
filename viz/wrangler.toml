@@ -6,7 +6,11 @@ workers_dev = true
 [vars]
 MODEL = "gemini-3-pro-image"
 PER_USER = "3"
-DAILY_CAP = "40"
+DAILY_CAP = "60"
+PROVIDER = "cf"
+
+[ai]
+binding = "AI"
 
 [[kv_namespaces]]
 binding = "VIZ"
