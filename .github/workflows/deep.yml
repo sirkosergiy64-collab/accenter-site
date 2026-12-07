@@ -7,6 +7,7 @@ on:
       test: { description: "Тест: N карток", default: "" }
       model: { description: "Модель OpenRouter", default: "anthropic/claude-haiku-5.5" }
       shards: { description: "Паралельних потоків", default: "12" }
+      provider: { description: "openrouter або gemini", default: "openrouter" }
 permissions: { contents: write }
 concurrency: { group: deep, cancel-in-progress: false }
 jobs:
@@ -23,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q pillow
-      - env: { K: "${{ secrets.OPENROUTER_API_KEY }}", IMGKEY: "${{ secrets.IMGKEY }}", BUDGET: "${{ inputs.budget }}", LIMIT: "${{ inputs.limit }}", TEST: "${{ inputs.test }}", MODEL: "${{ inputs.model }}", SHARD: "${{ matrix.shard }}", SHARDS: "${{ inputs.shards }}" }
+      - env: { K: "${{ secrets.OPENROUTER_API_KEY }}", GK: "${{ secrets.GEMINI_API_KEY }}", PROVIDER: "${{ inputs.provider }}", IMGKEY: "${{ secrets.IMGKEY }}", BUDGET: "${{ inputs.budget }}", LIMIT: "${{ inputs.limit }}", TEST: "${{ inputs.test }}", MODEL: "${{ inputs.model }}", SHARD: "${{ matrix.shard }}", SHARDS: "${{ inputs.shards }}" }
         run: |
           [ "$SHARD" -lt "$SHARDS" ] || { echo "зайвий потік"; exit 0; }
           export BUDGET=$(python3 -c "print(float('$BUDGET')/int('$SHARDS'))")

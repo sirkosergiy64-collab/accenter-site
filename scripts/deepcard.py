@@ -6,7 +6,8 @@
 Бюджет: зупиняється, коли витрачено BUDGET $ (рахує usage.cost від OpenRouter)."""
 import json, os, sys, io, base64, time, urllib.request, urllib.error, concurrent.futures as cf
 from PIL import Image
-K = os.environ['K'].strip(); MODEL = os.environ.get('MODEL', 'google/gemini-4-hydrogen')
+GEM = os.environ.get('PROVIDER') == 'gemini'
+K = (os.environ.get('GK') if GEM else os.environ['K']).strip(); MODEL = os.environ.get('MODEL', 'google/gemini-4-hydrogen')
 BUDGET = float(os.environ.get('BUDGET', '5')); LIM = int(os.environ.get('LIMIT', '2000')); TEST = os.environ.get('TEST')
 R2 = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/g/'; SITE = 'https://accenter.agency/catalog/img/'
 J = json.load(open(sys.argv[1])); ORDER = J['order']; ITEMS = J['items']
@@ -14,6 +15,8 @@ D = {d['a']: d for d in json.load(open('catalog/data.json', encoding='utf-8'))}
 os.makedirs('ops/deep/spec', exist_ok=True); os.makedirs('ops/pv2r2/gem', exist_ok=True); os.makedirs('ops/pv2r2/main', exist_ok=True)
 UA = {'User-Agent': 'Mozilla/5.0', 'Referer': 'https://www.1688.com/'}
 spent = 0.0
+def finish():
+    os.makedirs('ops/deep/spec', exist_ok=True); json.dump({'spent': round(spent, 4), 'done': globals().get('done', 0), 'model': MODEL}, open(f"ops/deep/spec/_run{os.environ.get('SHARD','0')}.json", 'w'))
 def fetch(url, t=30): return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=t).read()
 def b64(im, q=78):
     o = io.BytesIO(); im.save(o, 'JPEG', quality=q); return 'data:image/jpeg;base64,' + base64.b64encode(o.getvalue()).decode()
@@ -29,15 +32,16 @@ def tiles(url):
     return [b64(im.crop((0, y, w, min(h, y + 900))), 72) for y in range(0, h, 900) if min(h, y + 900) - y > 80]
 def ask(parts, maxtok=4000):
     global spent
-    body = json.dumps({'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': maxtok,
-                       'response_format': {'type': 'json_object'}, 'usage': {'include': True}}).encode()
-    rq = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions', body, {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + K})
+    bd = {'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': maxtok, 'response_format': {'type': 'json_object'}}
+    if not GEM: bd['usage'] = {'include': True}
+    url = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' if GEM else 'https://openrouter.ai/api/v1/chat/completions'
+    rq = urllib.request.Request(url, json.dumps(bd).encode(), {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + K})
     for t in range(3):
         try:
             r = json.load(urllib.request.urlopen(rq, timeout=240)); break
         except urllib.error.HTTPError as e:
             msg = e.read().decode()[:300]; print('http', e.code, msg[:200], flush=True)
-            if e.code in (402, 401, 403): print('STOP: баланс/ключ'); sys.exit(0)
+            if e.code in (402, 401, 403) or (GEM and e.code == 429 and ('day' in msg.lower() or 'quota' in msg.lower())): print('STOP: баланс/ключ/ліміт'); finish(); sys.exit(0)
             time.sleep(20 * (t + 1)); r = None
         except Exception as e: print('err', e); time.sleep(10); r = None
     if not r: return None
@@ -134,5 +138,7 @@ for a in ORDER:
     if did:
         done += 1; print(a, f'${spent:.3f}', f'{time.time() - t0:.0f}s', flush=True)
     if TEST and done >= int(TEST): break
+finish()
+def _x(): pass
 os.makedirs('ops/deep/spec', exist_ok=True); json.dump({'spent': round(spent, 4), 'done': done, 'model': MODEL}, open(f'ops/deep/spec/_run{SH}.json', 'w'))
 print('DONE', done, 'spent', round(spent, 3))
