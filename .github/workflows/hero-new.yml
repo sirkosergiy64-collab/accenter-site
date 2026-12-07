@@ -1,0 +1,19 @@
+name: "Новинки на заставці (щодня)"
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 3 * * *'
+concurrency: { group: hero-new, cancel-in-progress: false }
+jobs:
+  n:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\ncatalog/data.json\ncatalog/hidden.json\ncatalog/img\nops/gallery.json\nassets/hero", sparse-checkout-cone-mode: false }
+      - run: python3 scripts/hero_new.py
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git add assets/hero/new.json
+          git commit -q -m "Новинки на заставці" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
