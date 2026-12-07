@@ -436,6 +436,7 @@ def main():
             'how_to': ('Для ідеї загляни на цей сайт (WebSearch «site:' + site + '» + тема чи новинки): форма, матеріал, '
                        'предмет з характером, тенденція. Перекажи своїми словами як спостереження про тренд; товари звідти '
                        'не видавай за наші, не пиши про «копії», чужі ціни не наводь. Посилання на сайт — лише якщо береш з нього факт, без UTM.')}
+        out['how_to'] = (out.get('how_to', '') + ' Натхнення: див. поле inspiration і виконай його how_to.').strip()
     out['format'] = FORMATS[N % len(FORMATS)]
     # UTM-мітка, щоб Google Analytics бачила переходи з Telegram
     utm = f"utm_source=telegram&utm_medium=social&utm_campaign={out['type']}"
