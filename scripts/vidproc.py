@@ -40,6 +40,17 @@ def mezz(src):
     m = f'{T}/{src}.mp4'
     if not os.path.exists(m): sh(f'curl -sSfL -A Mozilla/5.0 -o "{m}" "{R2P}/rev/src/{src}.mp4"')
     return m
+# транскрипція голосу Сергія (Сергій 07.12: голос у відгуках не прибирати, додавати текст) → ops/rev/NAME_tr.enc (шифровано)
+if J.get('tr'):
+    from faster_whisper import WhisperModel
+    WM = WhisperModel(J.get('model', 'medium'), device='cpu', compute_type='int8')
+    for src in J['tr']:
+        segs, info = WM.transcribe(mezz(src), language=J.get('lang', 'uk'), word_timestamps=True, vad_filter=True, beam_size=5)
+        out = {'lang': info.language, 'segs': [{'s': round(g.start, 2), 'e': round(g.end, 2), 't': g.text.strip(),
+                'w': [[round(w.start, 2), round(w.end, 2), w.word] for w in (g.words or [])]} for g in segs]}
+        tmp = f'{T}/{src}_tr.json'; json.dump(out, open(tmp, 'w'), ensure_ascii=False)
+        sh(f'openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:IMGKEY -in "{tmp}" -out "ops/rev/{src}_tr.enc"'); os.remove(tmp)
+        print('tr', src, len(out['segs']), flush=True)
 for c in J.get('cuts', []):
     parts = c.get('parts') or [[c['src'], c['ss'], c['to']]]
     out = f'{T}/{c["out"]}.mp4'; vf = []
@@ -49,10 +60,15 @@ for c in J.get('cuts', []):
     vf.append('setsar=1,fps=30')
     if c.get('speed'): vf.append(f'setpts=PTS/{c["speed"]}')
     ins = ' '.join(f'-ss {a} -to {b} -i "{mezz(sr)}"' for sr, a, b in parts)
-    n = len(parts); mute = c.get('mute', True)
+    n = len(parts); mute = c.get('mute', False)   # Сергій 07.12: голос ніколи не прибирати без дозволу
     fc = ''.join(f'[{i}:v]{",".join(vf)}[v{i}];' for i in range(n))
     if mute: fc += ''.join(f'[v{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=0[v]'; mp = '-map "[v]" -an'
     else: fc += ''.join(f'[v{i}][{i}:a]' for i in range(n)) + f'concat=n={n}:v=1:a=1[v][a]'; mp = '-map "[v]" -map "[a]" -c:a aac -b:a 128k'
+    if c.get('srt'):   # вшиті субтитри з тексту начитки
+        srt = f'{T}/{c["out"]}.srt'; open(srt, 'w').write(c['srt'])
+        fs = 34 if c['kind'] == 'site' else 15
+        fc = fc.replace('concat=n=' + str(n) + ':v=1:a=0[v]', 'concat=n=' + str(n) + ':v=1:a=0[vc];[vc]subtitles=' + srt + ":force_style='FontName=DejaVu Sans,FontSize=" + str(fs) + ",Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=40'[v]")
+        fc = fc.replace('concat=n=' + str(n) + ':v=1:a=1[v][a]', 'concat=n=' + str(n) + ':v=1:a=1[vc][a];[vc]subtitles=' + srt + ":force_style='FontName=DejaVu Sans,FontSize=" + str(fs) + ",Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=40'[v]")
     sh(f'ffmpeg -v error -y {ins} -filter_complex "{fc}" {mp} -c:v libx264 -preset veryfast -crf {23 if c["kind"] == "site" else 20} -pix_fmt yuv420p -movflags +faststart "{out}"')
     s3(out, f'rev/out/{c["out"]}.mp4', 'video/mp4')
     sh(f'ffmpeg -v error -y -ss {c.get("poster", 0.5)} -i "{out}" -frames:v 1 -vf scale=-2:960 -q:v 3 "ops/rev/{c["out"]}.jpg"')
