@@ -68,9 +68,9 @@ for c in J.get('cuts', []):
     else: fc += ''.join(f'[v{i}][{i}:a]' for i in range(n)) + f'concat=n={n}:v=1:a=1[v][a]'; mp = '-map "[v]" -map "[a]" -c:a aac -b:a 128k'
     if c.get('srt'):   # вшиті субтитри з тексту начитки
         srt = f'{T}/{c["out"]}.srt'; open(srt, 'w').write(c['srt'])
-        fs = 34 if c['kind'] == 'site' else 15
-        fc = fc.replace('concat=n=' + str(n) + ':v=1:a=0[v]', 'concat=n=' + str(n) + ':v=1:a=0[vc];[vc]subtitles=' + srt + ":force_style='FontName=DejaVu Sans,FontSize=" + str(fs) + ",Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=40'[v]")
-        fc = fc.replace('concat=n=' + str(n) + ':v=1:a=1[v][a]', 'concat=n=' + str(n) + ':v=1:a=1[vc][a];[vc]subtitles=' + srt + ":force_style='FontName=DejaVu Sans,FontSize=" + str(fs) + ",Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=40'[v]")
+        fs = 11   # у масштабі libass (висота 288)
+        fc = fc.replace('concat=n=' + str(n) + ':v=1:a=0[v]', 'concat=n=' + str(n) + ':v=1:a=0[vc];[vc]subtitles=' + srt + ":force_style='FontName=DejaVu Sans,FontSize=" + str(fs) + ",Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=1,Outline=1.2,Shadow=0,MarginV=22,MarginL=14,MarginR=14'[v]")
+        fc = fc.replace('concat=n=' + str(n) + ':v=1:a=1[v][a]', 'concat=n=' + str(n) + ':v=1:a=1[vc][a];[vc]subtitles=' + srt + ":force_style='FontName=DejaVu Sans,FontSize=" + str(fs) + ",Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=1,Outline=1.2,Shadow=0,MarginV=22,MarginL=14,MarginR=14'[v]")
     sh(f'ffmpeg -v error -y {ins} -filter_complex "{fc}" {mp} -c:v libx264 -preset veryfast -crf {23 if c["kind"] == "site" else 20} -pix_fmt yuv420p -movflags +faststart "{out}"')
     s3(out, f'rev/out/{c["out"]}.mp4', 'video/mp4')
     sh(f'ffmpeg -v error -y -ss {c.get("poster", 0.5)} -i "{out}" -frames:v 1 -vf scale=-2:960 -q:v 3 "ops/rev/{c["out"]}.jpg"')
