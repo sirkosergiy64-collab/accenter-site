@@ -57,4 +57,4 @@ jobs:
         run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git add ops/viztest || true
-          git diff --cached --quiet || { git commit -m "Тест безкоштовної візуалізації (Workers AI)"; git pull --rebase -q && git push; }
+          git diff --cached --quiet || { git commit -m "Тест безкоштовної візуалізації (Workers AI)"; for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 5; done; }

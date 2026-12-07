@@ -83,7 +83,7 @@ async function locate(body, req, env, o) {
   const m = t.match(/\[[\s\S]*\]/);
   let arr = []; try { arr = JSON.parse(m ? m[0] : '[]'); } catch (_) {}
   const boxes = arr.filter((x) => x && Number.isInteger(x.i) && Array.isArray(x.box) && x.box.length === 4 && x.box.every((v) => typeof v === 'number'))
-    .map((x) => ({ i: x.i, box: x.box.map((v) => Math.max(0, Math.min(1000, v))) }));
+    .map((x) => ({ i: x.i, box: x.box.map((v) => Math.max(0, Math.min(1000, x.box.every((u) => u <= 1) ? v * 1000 : v))) }));
   return json(o, { boxes });
 }
 
