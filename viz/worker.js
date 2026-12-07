@@ -311,9 +311,12 @@ export default {
     // Модель бере до 4 фото-референсів, кожне менше 512×512 — тому фото зменшуємо через безкоштовний проксі wsrv.nl.
     if ((env.PROVIDER || 'cf') === 'cf' && env.AI) {
       const form = new FormData(), used4 = [];
+      // фото моделі на білому фоні (catalog/vzref.json, scripts/vzref.py) — так ШІ не копіює чужий інтер'єр із фото
+      let ref = {};
+      try { const rr = await fetch(`${SITE}/catalog/vzref.json`, { cf: { cacheTtl: 3600 } }); if (rr.ok) ref = await rr.json(); } catch (_) {}
       for (const it of items) {
         if (used4.length >= 4) break;
-        const src = `${SITE}/catalog/img/${encodeURIComponent(it.a)}.jpg`;
+        const src = `${SITE}/catalog/img/` + (ref[it.a] ? ref[it.a].split('/').map(encodeURIComponent).join('/') : `${encodeURIComponent(it.a)}.jpg`);
         let r = await fetch(`https://wsrv.nl/?url=${encodeURIComponent(src)}&w=500&h=500&fit=inside&output=jpg&q=88`, { cf: { cacheTtl: 86400 } }).catch(() => null);
         if (!r || !r.ok) r = await fetch(src, { cf: { cacheTtl: 86400 } }).catch(() => null);
         if (!r || !r.ok) continue;
