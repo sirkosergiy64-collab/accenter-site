@@ -15,7 +15,7 @@
     N.forEach(function (x) { x[0].nodeValue = (C === 'USD' || !R) ? x[1] : x[1].replace(RX, function (m, v) { return conv(+v.replace(/\D/g, '')); }); });
     var s = document.getElementById('curs'); if (!s) return;
     [].forEach.call(s.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.c === C); });
-    var n = s.querySelector('small'); if (n && s.closest('header')) { n.remove(); n = null; } if (n && R) n.textContent = C === 'USD' ? '' : 'Ринковий курс на ' + R.date + ': $1 = ' + String(R.USD).replace('.', ',') + ' ₴, €1 = ' + R.EUR.toFixed(2).replace('.', ',') + ' ₴. Фіксуємо перед оплатою.';
+    var n = s.querySelector('small'); if (n) { n.remove(); n = null; } if (n && R) n.textContent = C === 'USD' ? '' : 'Ринковий курс на ' + R.date + ': $1 = ' + String(R.USD).replace('.', ',') + ' ₴, €1 = ' + R.EUR.toFixed(2).replace('.', ',') + ' ₴. Фіксуємо перед оплатою.';
   }
   function sw() {
     var t = document.querySelector('.pi table.t') || document.querySelector('header p.cnt'); if (!t) return; var cat = !document.querySelector('.pi table.t');

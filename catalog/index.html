@@ -633,7 +633,7 @@ up.addEventListener('click',()=>scrollTo({top:0}));
 Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('pending12.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([a,b])=>a.concat(b)),fetch('rates.json').then(r=>r.json()).catch(()=>null)]).then(([d,r])=>{
   FABN={};d.forEach(x=>{FABN[fab(x)]=(FABN[fab(x)]||0)+1});CATS=[...new Set(d.map(x=>x.c))];DATA=d.slice().sort((x,y)=>isNew(y)-isNew(x));
   if(r){R=r}else if(CUR!=='USD'){CUR='USD'}
-  $('cnt').textContent=`Ціни оновлено ${R.date||'27.11.2026'}`;
+  $('cnt').hidden=true;
   tabs.innerHTML=CATS.map((c,i)=>`<a href="#cat-${i}">${esc(c)}</a>`).join('');
   saveFav();chips();curUI();
   const sp=new URLSearchParams(location.search);
