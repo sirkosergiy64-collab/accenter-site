@@ -100,7 +100,7 @@ def page(path, title, desc, h1, crumbs, lead, items, extra, filt):
 <header><div class="wrap">
  <p class="crumbs">{crumb_html}</p>
  <h1>{esc(h1)}</h1>
- <p class="cnt">{len(items)} моделей{f" · ціни від ${fmt(lo(items))} з доставкою" if items else ""}</p>
+ <p class="cnt"></p>
 </div></header>
 <main class="wrap"><div class="grid g2">
 {chr(10).join(card(d, k) for k, d in enumerate(items))}
