@@ -9,7 +9,7 @@
     var h = document.getElementById('axh'), w = document.getElementById('axteam');
     if (!w) {
       w = document.createElement('div'); w.id = 'axteam';
-      w.style.cssText = h ? 'position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(100% + 8px);z-index:61;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none'
+      w.style.cssText = h ? 'position:absolute;left:calc(max(12px,env(safe-area-inset-left,0px)) + 46px);top:50%;transform:translateY(-50%);z-index:61;display:flex;align-items:center;pointer-events:none'
                           : 'position:fixed;left:12px;top:12px;z-index:65;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none';
       (h || document.body).appendChild(w);
     }
@@ -19,8 +19,8 @@
     var put = function () {
       if (document.getElementById('axoffice')) return;
       var o = document.createElement('a'); o.id = 'axoffice'; o.href = '/office/'; o.title = 'Внутрішній офіс Accenter';
-      o.style.cssText = 'pointer-events:auto;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;background:#C9A063;color:#1d1a16;font:700 15px Inter,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.3)';
-      o.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Офіс';
+      o.style.cssText = 'pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,160,99,.55);color:#C9A063;text-decoration:none';
+      o.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>';
       bar().insertBefore(o, bar().firstChild);
       var m = document.querySelector('#axd .axp .hd');
       if (m && !document.getElementById('axofficem')) {
@@ -37,11 +37,11 @@
     if (!n) { if (a) a.remove(); return; }
     if (!a) {
       a = document.createElement('a'); a.id = 'axlead'; a.href = '/office/#crm';
-      a.style.cssText = 'pointer-events:auto;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;background:#d92d20;color:#fff;font:600 14px Inter,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(217,45,32,.45)';
+      a.style.cssText = 'pointer-events:auto;position:absolute;top:-6px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#d92d20;color:#fff;font:700 11px/18px Inter,sans-serif;text-align:center;text-decoration:none';
       bar().appendChild(a);
     }
     var w = n % 10 === 1 && n % 100 !== 11 ? 'нова заявка' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'нові заявки' : 'нових заявок');
-    a.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block"></span>' + n + ' ' + w;
+    a.textContent = n; a.title = n + ' ' + w;
   }
   function check() {
     var c; try { c = JSON.parse(sessionStorage.getItem('accLeadN') || 'null'); } catch (_) {}
