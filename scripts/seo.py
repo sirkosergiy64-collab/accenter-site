@@ -101,7 +101,7 @@ def lchips(sub, cat='Світильники'):
     base, SUB = SUBS[cat]
     L = [x for x in json.load(open('catalog/data.json', encoding='utf-8')) if x['c'] == cat]
     a = [(base, 'Усі', len(L), sub is None)] + [(f'{base}/{k}', n, sum(1 for x in L if x.get('sc') == k), sub == k) for k, n, _ in SUB]
-    return '<div class="chips">' + ''.join(f'<a href="/catalog/{u}/"{" class=on" if on else ""}>{n} <i>{c}</i></a>' for u, n, c, on in a if c) + '</div>'
+    return '<div class="chips">' + ''.join(f'<a href="/catalog/{u}/"{" class=on" if on else ""}>{n}</a>' for u, n, c, on in a if c) + '</div>'
 def pl(n):
     return 'модель' if n % 10 == 1 and n % 100 != 11 else ('моделі' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'моделей')
 GTAG = open('scripts/gtag.html', encoding='utf-8').read()

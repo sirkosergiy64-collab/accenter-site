@@ -382,7 +382,7 @@ function banner(){
   const n=[...VIEW.set].filter(a=>DATA.some(d=>d.a===a)).length;
   b.innerHTML=VIEW.kind==='fav'
    ?`<div class="bn"><b>Кошик · ${pl(n,'модель','моделі','моделей')}</b><span>${n?'<button class="tb" id="share">Поділитися добіркою</button>':''}<button class="tb" id="all">← До каталогу</button></span></div>`
-   :`<div class="bn"><b>${VIEW.kind==='one'?'Модель за посиланням':VIEW.kind==='new'?'Нова колекція · травертин, камінь, скло':VIEW.kind==='nw'?'Новинки тижня · '+pl(n,'модель','моделі','моделей'):VIEW.kind==='fab'?'Усі моделі однієї фабрики · '+pl(n,'модель','моделі','моделей'):'Добірка · '+pl(n,'модель','моделі','моделей')}</b><span>${VIEW.kind==='sel'?'<button class="tb" id="addall">Додати в кошик</button>':''}<button class="tb g" id="all">Весь каталог</button></span></div>`;
+   :`<div class="bn"><b>${VIEW.kind==='one'?'Модель за посиланням':VIEW.kind==='new'?'Нова колекція · травертин, камінь, скло':VIEW.kind==='nw'?'Новинки тижня':VIEW.kind==='fab'?'Усі моделі однієї фабрики':'Добірка'}</b><span>${VIEW.kind==='sel'?'<button class="tb" id="addall">Додати в кошик</button>':''}<button class="tb g" id="all">Весь каталог</button></span></div>`;
 }
 if($('nwl'))$('nwl').onclick=()=>setView({kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))});
 function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').textContent='Кошик · '+FAV.size;fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
