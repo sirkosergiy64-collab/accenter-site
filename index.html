@@ -245,7 +245,7 @@ q.addEventListener('focus',()=>load().then(show),{once:false});q.addEventListene
 q.addEventListener('keydown',ev=>{const a=[...r.querySelectorAll('a')];if(!a.length||r.hidden)return;if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();sel=(sel+(ev.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('on',i===sel))}else if(ev.key==='Enter'&&sel>=0){ev.preventDefault();location.href=a[sel].href}else if(ev.key==='Escape')r.hidden=true});
 f.addEventListener('submit',ev=>{if(!q.value.trim()){ev.preventDefault();location.href='/catalog/';return}if(D){const w=norm(q.value.trim());const ex=D.find(d=>norm(d.a)===w||norm(d.a.replace('-',''))===w);if(ex){ev.preventDefault();location.href='/catalog/m/'+ex.a+'/'}}});
 document.addEventListener('click',ev=>{if(!ev.target.closest('#hs'))r.hidden=true});})()</script><!--/HSEARCH-->
-  <div class="cta"><a class="btn g" href="/catalog/">Каталог меблів</a><a class="btn o" href="/catalog/?studio">Інтер'єр зі ШІ</a></div>
+  <div class="cta"><a class="btn g" href="/catalog/">Каталог</a><a class="btn o" href="/catalog/?studio">Інтер'єр зі ШІ</a></div>
  </div>
 </div></header><script>(()=>{const p=document.getElementById('hxp');if(!p)return;fetch('/assets/hero/scene.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{if(!j||!j.hs||j.hs.length<3)return;const im=p.querySelector('img'),q='?v='+j.v;im.src='/assets/hero/scene.jpg'+q;im.srcset='/assets/hero/scene-800.jpg'+q+' 800w, /assets/hero/scene.jpg'+q+' 1200w';if(j.alt)im.alt=j.alt;if(j.w&&j.h){im.width=j.w;im.height=j.h}
 const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));p.querySelectorAll('.hsp').forEach(x=>x.remove());const H={};
