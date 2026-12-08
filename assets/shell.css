@@ -71,6 +71,7 @@
 .ft{background:#1d1a16;color:#d9cfbf;padding:36px 0 26px;font-size:14px}
 .ft .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 .ftg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px}
+.ft .wrap{display:block}
 .ft h4{color:#EEE8DC;font:500 16px Lora,Georgia,serif;margin:0 0 10px}
 .ft a{display:block;color:#d9cfbf;text-decoration:none;padding:4px 0}
 .ft a:hover{color:#C9A063}
