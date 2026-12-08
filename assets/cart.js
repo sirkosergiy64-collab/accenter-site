@@ -27,7 +27,7 @@
   var t = document.createElement('div');
   t.className = 'act'; t.setAttribute('role', 'status');
   t.innerHTML = '<span>✓ Додано в кошик</span><a href="/catalog/?fav">Відкрити</a>';
-  function mount() { document.body.appendChild(b); document.body.appendChild(t); upd(false); }
+  function mount() { if (document.getElementById('ffab')) return; document.body.appendChild(b); document.body.appendChild(t); upd(false); }
   var last = n(), tt;
   function upd(anim) {
     var c = n();

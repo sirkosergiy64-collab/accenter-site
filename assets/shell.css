@@ -76,3 +76,6 @@
 .ft a{display:block;color:#d9cfbf;text-decoration:none;padding:4px 0}
 .ft a:hover{color:#C9A063}
 .ft small{display:block;margin-top:22px;color:#8f877b}
+
+.axic{width:17px;height:17px;flex:none;fill:none;stroke:#C9A063;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:-3px;margin-right:9px}.axic.bt{margin-right:7px}.axic.rp{width:14px;height:14px;stroke:currentColor;margin-right:5px;vertical-align:-2px}
+header.axh{padding:0}
