@@ -12,6 +12,13 @@
       w.style.cssText = h ? 'position:absolute;left:calc(max(12px,env(safe-area-inset-left,0px)) + 46px);top:50%;transform:translateY(-50%);z-index:61;display:flex;align-items:center;pointer-events:none'
                           : 'position:fixed;left:12px;top:12px;z-index:65;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none';
       (h || document.body).appendChild(w);
+      /* 09.12: ставимо кнопку одразу праворуч від кнопки меню — на широкому екрані відступи шапки більші, і фіксований відступ налазив на меню */
+      var fit = function () {
+        var b = h && h.querySelector('.axb'); if (!b) return;
+        var hr = h.getBoundingClientRect(), br = b.getBoundingClientRect();
+        w.style.left = Math.round(br.right - hr.left + 8) + 'px';
+      };
+      fit(); addEventListener('resize', fit); addEventListener('load', fit);
     }
     return w;
   }
