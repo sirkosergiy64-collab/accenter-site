@@ -3,8 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       kind: { description: 'Номер сцени (порожньо — за датою)', required: false, default: '' }
-  schedule:
-    - cron: '17 3 */2 * *'
+  # Автозміна сцени на паузі: Сергій 09.12 поставив фото Aqua Splash (assets/hero/aqua.jpg).
+  # schedule:
+  #   - cron: '17 3 */2 * *'
 concurrency: { group: hero-auto, cancel-in-progress: false }
 jobs:
   gen:
