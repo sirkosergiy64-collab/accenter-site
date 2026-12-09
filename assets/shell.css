@@ -79,3 +79,13 @@
 
 .axic{width:17px;height:17px;flex:none;fill:none;stroke:#C9A063;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:-3px;margin-right:9px}.axic.bt{margin-right:7px}.axic.rp{width:14px;height:14px;stroke:currentColor;margin-right:5px;vertical-align:-2px}
 header.axh{padding:0}
+/* Великі монітори (дизайнери й агенції працюють на десктопі) */
+@media(min-width:1700px){
+ .wrap,.axw,main.wrap,div.hero,.barin,.banner,body>main{max-width:min(92vw,2000px)!important}
+ .cats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important}
+ .hx .wrap.hxw{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:56px!important}
+}
+@media(min-width:2200px){
+ body{font-size:17px}
+ .cats{gap:24px!important}
+}
