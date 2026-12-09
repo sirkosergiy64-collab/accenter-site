@@ -24,8 +24,9 @@ jobs:
       - name: Зібрати сайт без робочих папок
         run: |
           mkdir -p /tmp/site
-          rsync -a --exclude='.git' --exclude='.github' \
-            --exclude='ops/*/' --exclude='scripts/' ./ /tmp/site/
+          tar --exclude=./.git --exclude=./.github --exclude=./scripts --exclude='./ops/*/*' -cf - . | tar -xf - -C /tmp/site
+          pip install --quiet pillow
+          python3 .github/scripts/slim_site.py /tmp/site
           du -sh /tmp/site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
