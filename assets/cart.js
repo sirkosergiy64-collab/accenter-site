@@ -12,14 +12,14 @@
   var css = document.createElement('style');
   css.textContent =
     '.ffp{display:none!important}' +
-    '.acb{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 14px;border-radius:99px;background:#C9A063;color:#1d1a16;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);transform:translateY(140%);opacity:0;transition:transform .3s ease,opacity .3s ease}' +
+    '.acb{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 14px;border-radius:99px;background:#C9A063;color:#1d1a16;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);transform:translateY(140%);opacity:0;transition:transform .3s ease,opacity .3s ease}' +
     '.acb.on{transform:none;opacity:1}.acb svg{width:20px;height:20px;fill:#1d1a16}' +
     '.acb b{min-width:22px;height:22px;border-radius:99px;background:#1d1a16;color:#EEE8DC;font:700 12px/22px Inter,sans-serif;text-align:center;padding:0 6px}' +
     '@keyframes acbb{30%{transform:scale(1.15)}60%{transform:scale(.95)}}.acb.bump{animation:acbb .45s}' +
-    '.act{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:56;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px);padding:11px 12px 11px 16px;border-radius:14px;background:#1d1a16;color:#EEE8DC;font:500 14px Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:transform .25s ease,opacity .25s ease;white-space:nowrap}' +
+    '.act{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));z-index:56;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px);padding:11px 12px 11px 16px;border-radius:14px;background:#1d1a16;color:#EEE8DC;font:500 14px Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:transform .25s ease,opacity .25s ease;white-space:nowrap}' +
     '.act.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
     '.act a{color:#1d1a16;background:#C9A063;border-radius:99px;padding:7px 12px;font-weight:600;text-decoration:none}' +
-    '@media(min-width:900px){.acb{left:22px;bottom:22px}}';
+    '@media(min-width:900px){.acb{right:22px;bottom:92px}}';
   document.head.appendChild(css);
   var b = document.createElement('a');
   b.className = 'acb'; b.href = '/catalog/?fav'; b.setAttribute('aria-label', 'Відкрити кошик');
