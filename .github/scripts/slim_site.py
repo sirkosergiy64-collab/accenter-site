@@ -5,20 +5,6 @@
 import io, json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-R = sys.argv[1]
-live = {x['a'] for x in json.load(open(os.path.join(R, 'catalog/data.json'), encoding='utf-8'))}
-img = os.path.join(R, 'catalog/img')
-rm = 0
-for f in os.listdir(img):
-    if f.endswith('.jpg') and f[:-4] not in live:
-        os.remove(os.path.join(img, f)); rm += 1
-g = os.path.join(img, 'g')
-if os.path.isdir(g):
-    import shutil
-    for a in os.listdir(g):
-        if a not in live:
-            p = os.path.join(g, a)
-            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p); rm += 1
 def shrink(p):
     try:
         o = os.path.getsize(p)
@@ -29,7 +15,25 @@ def shrink(p):
             open(p, 'wb').write(b.getvalue()); return o - len(b.getvalue())
     except Exception: pass
     return 0
-files = [os.path.join(r, f) for r, _, F in os.walk(R) for f in F if f.lower().endswith(('.jpg', '.jpeg'))]
-with ProcessPoolExecutor() as ex:
-    saved = sum(ex.map(shrink, files, chunksize=64))
-print(f'removed {rm} orphan entries, saved {saved/1e6:.0f} MB on {len(files)} jpgs')
+def main():
+    R = sys.argv[1]
+    live = {x['a'] for x in json.load(open(os.path.join(R, 'catalog/data.json'), encoding='utf-8'))}
+    img = os.path.join(R, 'catalog/img')
+    rm = 0
+    for f in os.listdir(img):
+        if f.endswith('.jpg') and f[:-4] not in live:
+            os.remove(os.path.join(img, f)); rm += 1
+    g = os.path.join(img, 'g')
+    if os.path.isdir(g):
+        import shutil
+        for a in os.listdir(g):
+            if a not in live:
+                p = os.path.join(g, a)
+                shutil.rmtree(p) if os.path.isdir(p) else os.remove(p); rm += 1
+    files = [os.path.join(r, f) for r, _, F in os.walk(R) for f in F if f.lower().endswith(('.jpg', '.jpeg'))]
+    with ProcessPoolExecutor() as ex:
+        saved = sum(ex.map(shrink, files, chunksize=64))
+    print(f'removed {rm} orphan entries, saved {saved/1e6:.0f} MB on {len(files)} jpgs')
+
+if __name__ == '__main__':
+    main()

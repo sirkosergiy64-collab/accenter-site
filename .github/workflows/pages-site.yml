@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p /tmp/site
           tar --exclude=./.git --exclude=./.github --exclude=./scripts --exclude='./ops/*/*' -cf - . | tar -xf - -C /tmp/site
-          pip install --quiet pillow
+          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
           python3 .github/scripts/slim_site.py /tmp/site
           du -sh /tmp/site
       - uses: actions/configure-pages@v5
