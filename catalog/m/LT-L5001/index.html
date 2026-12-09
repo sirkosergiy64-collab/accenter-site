@@ -126,7 +126,7 @@ sp.querySelectorAll('img[data-src]').forEach(x=>{x.src=x.dataset.src;x.removeAtt
 Promise.race([Promise.all(all.map(x=>x.complete?0:new Promise(r=>{x.onload=x.onerror=r}))),new Promise(r=>setTimeout(r,5000))]).then(()=>{const T=document.title;document.title=sp.dataset.t;document.body.classList.add('pr');document.body.classList.toggle('np',np);
 const off=()=>{document.body.classList.remove('pr','np');document.title=T;removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print()});c.hidden=true};
 c.querySelector('.wp').onclick=()=>go(false);c.querySelector('.np').onclick=()=>go(true)})()</script>
- <p style="margin:22px 0 0"><a href="/catalog/?f=2534f9" style="display:inline-block;padding:12px 18px;border-radius:14px;background:#efe4cf;color:#7a5c25;font:600 15px Inter,sans-serif;text-decoration:none">Усі моделі цієї фабрики (4) →</a></p>
+ <p style="margin:22px 0 0"><a href="/catalog/?f=25cc51" style="display:inline-block;padding:12px 18px;border-radius:14px;background:#efe4cf;color:#7a5c25;font:600 15px Inter,sans-serif;text-decoration:none">Усі моделі цієї фабрики (4) →</a></p>
  
  
  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Перегляд фото"><button class="lbx" aria-label="Закрити">×</button><button class="lbp" aria-label="Попереднє фото">‹</button><div class="lbt"><img alt=""></div><button class="lbn" aria-label="Наступне фото">›</button><span class="lbc"></span></div>
