@@ -666,7 +666,7 @@ async function saveDeal(){
 const col=(t,name)=>t.head.indexOf(name);
 function viewSup(arg){
   const t=DB.suppliers||{head:[],rows:[]};
-  $('main').innerHTML='<div class="hd"><h1>Постачальники<small>Фабрики з бази «Accenter: база постачальників і артикулів». Натисніть на фабрику: контакти, примітки й усі її моделі.</small></h1><a class="btn line" href="https://docs.google.com/spreadsheets/d/1wafc27npsacx3Sw28JZjDnPafMM7WuMr0vc6gchqe7I/edit" target="_blank" rel="noopener">Відкрити базу</a></div>'+
+  $('main').innerHTML='<div class="hd"><h1>Постачальники<small>Фабрики з бази «Accenter: база постачальників і артикулів». Натисніть на фабрику: контакти, примітки й усі її моделі.</small></h1></div>'+
    cnBanner()+'<div class="tools"><input type="search" id="sq" placeholder="Пошук: фабрика, місто, що виробляє…"></div><div class="grid" id="sg"></div>';
   const draw=()=>{const q=$('sq').value.trim().toLowerCase();
     const c={id:0,f:col(t,'Фабрика'),city:col(t,'Місто'),what:col(t,'Що виробляє'),cat:col(t,'Каталогів'),mod:col(t,'Моделей у каталогах'),art:col(t,'Артикулів Accenter'),st:col(t,'Статус'),chat:col(t,'Чат у WeChat')};
