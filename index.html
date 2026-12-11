@@ -398,14 +398,14 @@ function show(){const v=q.value.trim();if(v.length<2||!D){r.hidden=true;return}c
 q.addEventListener('focus',()=>load().then(show),{once:false});q.addEventListener('input',()=>{load().then(show)});
 q.addEventListener('keydown',ev=>{const a=[...r.querySelectorAll('a')];if(!a.length||r.hidden)return;if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();sel=(sel+(ev.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('on',i===sel))}else if(ev.key==='Enter'&&sel>=0){ev.preventDefault();location.href=a[sel].href}else if(ev.key==='Escape')r.hidden=true});
 f.addEventListener('submit',ev=>{if(!q.value.trim()){ev.preventDefault();location.href='/catalog/';return}if(D){const w=norm(q.value.trim());const ex=D.find(d=>norm(d.a)===w||norm(d.a.replace('-',''))===w);if(ex){ev.preventDefault();location.href='/catalog/m/'+ex.a+'/'}}});
-document.addEventListener('click',ev=>{if(!ev.target.closest('#hs'))r.hidden=true});})()</script><style>.hsp{background:#1d1a16;border-top:1px solid #2e2a24;padding:12px 16px 16px}.hspw{max-width:720px;margin:0 auto}
+document.addEventListener('click',ev=>{if(!ev.target.closest('#hs'))r.hidden=true});})()</script><style>.hsp[hidden]{display:none!important}.hsp{position:fixed;left:0;right:0;z-index:59;box-shadow:0 14px 30px rgba(0,0,0,.35);background:#1d1a16;border-top:1px solid #2e2a24;padding:12px 16px 16px}.hspw{max-width:720px;margin:0 auto}
 .hsp .hs{margin:0;max-width:none;background:rgba(255,255,255,.07);box-shadow:0 0 0 1px rgba(201,160,99,.4);color:#a39a8c}
 .hsp .hs input{color:#EEE8DC}.hsp .hs input::placeholder{color:#8f877b}.hsp .hs button{background:transparent;color:#C9A063;padding:0 14px}</style>
-<script>(()=>{const P=document.getElementById('hsp'),H=document.getElementById('axh'),C=H&&H.querySelector('.axc'),q=document.getElementById('hsq');if(!P||!H||!C)return;H.appendChild(P);
+<script>(()=>{const P=document.getElementById('hsp'),H=document.getElementById('axh'),C=H&&H.querySelector('.axc'),q=document.getElementById('hsq');if(!P||!H||!C)return;H.after(P);
 const b=document.createElement('button');b.type='button';b.className='axi axs';b.setAttribute('aria-label','Пошук за назвою або артикулом');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','hsp');
 b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>';
-const m=C.querySelector('.axm');C.insertBefore(b,m||C.firstChild);
-const set=o=>{P.hidden=!o;b.setAttribute('aria-expanded',o);if(o)setTimeout(()=>q&&q.focus(),30)};
+const M=H.querySelector('.axb'),mq=matchMedia('(max-width:560px)');const place=()=>{if(mq.matches){b.style.marginLeft='-6px';M?M.after(b):C.prepend(b)}else{b.style.marginLeft='';const m=C.querySelector('.axm');C.insertBefore(b,m||C.firstChild)}};place();mq.addEventListener&&mq.addEventListener('change',place);
+const set=o=>{if(o)P.style.top=Math.max(0,H.getBoundingClientRect().bottom)+'px';P.hidden=!o;b.setAttribute('aria-expanded',o);if(o)setTimeout(()=>q&&q.focus(),30)};
 b.addEventListener('click',ev=>{ev.stopPropagation();set(P.hidden)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!P.hidden)set(false)});
 document.addEventListener('click',ev=>{if(!P.hidden&&!ev.target.closest('#hsp')&&!ev.target.closest('.axs'))set(false)});})()</script><!--/HSEARCH-->
