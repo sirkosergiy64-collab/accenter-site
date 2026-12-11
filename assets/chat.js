@@ -13,10 +13,14 @@ var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
   b.className = 'achat'; b.type = 'button'; b.setAttribute('aria-label', 'Чат з менеджером');
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><i></i>';
   function open() { b.classList.remove('n'); if (!ready) { want = true; return; } Tawk_API.showWidget(); Tawk_API.maximize(); b.style.display = 'none'; }
-  b.onclick = open;
+  /* Google Analytics: відкриття чату, перше повідомлення клієнта, офлайн-форма tawk.to */
+  function ga(ev, p) { try { if (window.gtag) gtag('event', ev, Object.assign({ page_path: location.pathname }, p || {})); } catch (_) {} }
+  b.onclick = function () { ga('chat_open'); open(); };
   (document.body ? Promise.resolve() : new Promise(function (r) { document.addEventListener('DOMContentLoaded', r); })).then(function () { document.body.appendChild(b); });
   Tawk_API.onLoad = function () { ready = true; Tawk_API.hideWidget(); if (want) open(); };
   Tawk_API.onChatMinimized = function () { Tawk_API.hideWidget(); b.style.display = ''; };
+  Tawk_API.onChatStarted = function () { ga('chat_start', { method: 'chat' }); };
+  Tawk_API.onOfflineSubmit = function () { ga('generate_lead', { lead_source: 'chat_offline_form', method: 'chat' }); };
   Tawk_API.onChatMessageAgent = function () { if (b.style.display !== 'none') b.classList.add('n'); };
   var s1 = document.createElement('script'), s0 = document.getElementsByTagName('script')[0];
   s1.async = true; s1.src = 'https://embed.tawk.to/6b0ed07c120b2f2d81c20838/1k8otspec';
