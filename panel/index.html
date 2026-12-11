@@ -14,7 +14,7 @@ button,a.b{display:block;width:100%;margin-top:12px;background:#1b1a18;color:#ff
 .ld ol{margin:6px 0;padding-left:20px}.ld .a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ld .a a,.ld .a button{width:auto;margin:0;padding:8px 12px;font-size:13px;border-radius:8px}.ld .a button.d{background:#fff;color:#1b1a18;border:1px solid #d9cfbf}.mu{color:#6f685e}</style></head><body><div class="c">
 <h1>Вхід для команди</h1>
 <div id="in"><p>Введіть код доступу. Після входу в кожній картці товару з'явиться панель із собівартістю й розрахунком.</p>
-<input id="k" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="go">Увійти</button><div class="e" id="e"></div></div>
+<form id="f" action="#" method="post"><input id="k" type="password" name="password" placeholder="XXXX-XXXX-XXXX" autocomplete="current-password" autocapitalize="characters"><button id="go" type="submit">Увійти</button></form><div class="e" id="e"></div></div>
 <div id="out" hidden><p class="ok" id="who"></p><p>Відкривайте будь-яку модель у каталозі — панель буде під ціною.</p><a class="b" href="/office/" style="background:#C9A063;color:#1b1a18">Офіс: CRM, постачальники, собівартість</a><a class="b" id="stl" href="/office/stats/" hidden style="background:#efe4cf;color:#7a5c25">Статистика сайту</a><a class="b" href="/catalog/">До каталогу</a><button id="lo" style="background:#fff;color:#1b1a18;border:1px solid #d9cfbf">Вийти на цьому пристрої</button>
 <h2 class="lh" id="lh">Заявки з сайту <button id="lr" type="button">оновити</button></h2><div id="ld"><p class="mu">Завантажую…</p></div></div>
 </div>
@@ -27,7 +27,7 @@ document.getElementById('go').onclick=function(){var c=document.getElementById('
 fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(u){return fetch(u.trim()+'/mgr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})})})
 .then(function(r){return r.json()}).then(function(j){if(j.role){var s={code:c,role:j.role,n:j.n};localStorage.setItem('accMgr',JSON.stringify(s));e.textContent='';show(s)}else e.textContent=j.error==='limit'?'Забагато спроб, спробуйте за годину':'Невірний код'})
 .catch(function(){e.textContent='Немає зв’язку з сервером'})};
-document.getElementById('k').addEventListener('keydown',function(ev){if(ev.key==='Enter')document.getElementById('go').click()});
+document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault()});
 </script><script>
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function loadLeads(extra){var S0=null;try{S0=JSON.parse(localStorage.getItem('accMgr')||'null')}catch(e){}if(!S0)return;var box=document.getElementById('ld');

@@ -324,12 +324,12 @@ const errText=e=>({net:'Google Таблиці не відповідають. П�
 /* ---------- вхід ---------- */
 function gate(){
   $('app').hidden=true;$('gate').hidden=false;
-  $('gate').innerHTML='<div class="panel"><h1>Офіс Accenter</h1><p class="muted">Введіть код доступу команди (той самий, що для панелі менеджера).</p><input id="k" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn dark" id="go" style="width:100%;margin-top:12px">Увійти</button><div class="e" id="ge"></div></div>';
+  $('gate').innerHTML='<div class="panel"><h1>Офіс Accenter</h1><p class="muted">Введіть код доступу команди (той самий, що для панелі менеджера).</p><form id="gf" action="#" method="post"><input id="k" type="password" name="password" placeholder="XXXX-XXXX-XXXX" autocomplete="current-password" autocapitalize="characters"><button class="btn dark" id="go" type="submit" style="width:100%;margin-top:12px">Увійти</button></form><div class="e" id="ge"></div></div>';
   const go=async()=>{const c=$('k').value.trim().toUpperCase(),e=$('ge');if(!c)return;e.textContent='Перевіряю…';
     try{const {status,j}=await worker('/mgr',{code:c});
       if(j.role){S={code:c,role:j.role,n:j.n,ai:j.ai?1:0};try{localStorage.setItem('accMgr',JSON.stringify(S))}catch(x){}e.textContent='';start()}
       else e.textContent=status===429?'Забагато спроб, спробуйте за годину':'Невірний код'}catch(x){e.textContent='Немає звʼязку з сервером'}};
-  $('go').onclick=go;$('k').onkeydown=ev=>{if(ev.key==='Enter')go()};
+  $('go').onclick=go;$('gf').onsubmit=ev=>ev.preventDefault();
 }
 function setupScreen(){
   $('app').hidden=true;$('gate').hidden=false;
