@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.dep.outputs.page_url }}
+      url: ${{ steps.dep1.outputs.page_url || steps.dep2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Зібрати сайт без робочих папок
@@ -32,7 +32,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/site
-      - id: dep
+      # GitHub інколи ще не «бачить» щойно завантажений архів — чекаємо й пробуємо вдруге.
+      - run: sleep 45
+      - id: dep1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1800000
+      - if: steps.dep1.outcome == 'failure'
+        run: sleep 90
+      - id: dep2
+        if: steps.dep1.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
           timeout: 1800000
