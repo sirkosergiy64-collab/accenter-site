@@ -1,6 +1,6 @@
 """Генерує SEO-сторінки категорій (/catalog/<slug>/), sitemap.xml, robots.txt.
 Запуск з кореня репозиторію: python3 scripts/seo.py"""
-import json, os, html, collections, datetime
+import json, os, re, html, collections, datetime
 from urllib.parse import quote
 
 SITE = 'https://accenter.agency'
@@ -194,8 +194,9 @@ for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
     for _k, _n, _h in _SUB:
         _s = page(_c, f'{_b}/{_k}', _h, f'{_h}: ціни, фото, доставка в Україну', 'у вітальню, спальню й кабінет', _k)
         if _s: slugs.append(_s)
-urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/faq/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
+urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/faq/', '0.6'), ('/vidguky/', '0.7'), ('/garantiya/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
+_keep = ''.join(re.findall(r'  <url><loc>[^<]*/stil/[^<]+</loc>.*?</url>\n', open('sitemap.xml', encoding='utf-8').read())) if os.path.exists('sitemap.xml') else ''  # сторінки стилів додає seo_styles.py: не губимо їх при перезапуску
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + '</urlset>\n')
+    ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + _keep + '</urlset>\n')
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 print('pages:', slugs)
