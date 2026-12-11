@@ -26,6 +26,6 @@ jobs:
       - run: python3 scripts/hero_new.py --final
       - run: |
           git config user.name github-actions; git config user.email actions@github.com
-          git add assets/hero ops/hero_qc.json
-          python3 scripts/hero_sheet.py; git add ops/hero_sheet.jpg; git commit -q -m "Прев'ю заставки [skip ci]" || exit 0
+          git add --sparse assets/hero ops/hero_qc.json
+          python3 scripts/hero_sheet.py; git add --sparse ops/hero_sheet.jpg; git commit -q -m "Прев'ю заставки [skip ci]" || exit 0
           for i in 1 2 3; do git pull -q --rebase origin preview/hero-best && git push -q origin HEAD:preview/hero-best && break; sleep 5; done

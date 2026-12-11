@@ -26,6 +26,6 @@ jobs:
       - run: python3 scripts/hero_new.py --final
       - run: |
           git config user.name github-actions; git config user.email actions@github.com
-          git add assets/hero ops/hero_qc.json
+          git add --sparse assets/hero ops/hero_qc.json
           git commit -q -m "Новинки на заставці" || exit 0
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
