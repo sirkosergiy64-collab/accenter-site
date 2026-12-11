@@ -84,7 +84,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 6px}
 .spec{display:none}.pdfc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:#6f685e}.pdfc[hidden]{display:none}.pdfc button{border:1px solid var(--gold);background:#fff;color:#7a5c25;border-radius:99px;padding:8px 14px;font:600 13.5px Inter,sans-serif;cursor:pointer}
 @media print{@page{size:A4;margin:12mm}body.pr>*:not(main){display:none!important}body.pr main>*:not(.spec){display:none!important}body.pr .spec{display:block!important;color:#1d1a16;font:12.5px/1.45 Inter,Arial,sans-serif}body.pr{background:#fff!important}
 .spec .sh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #C9A063;padding-bottom:8px;margin-bottom:12px}.spec .sh img{height:34px;width:34px;border-radius:6px;vertical-align:middle;margin-right:8px}.spec .sh b{font:600 18px Lora,Georgia,serif;letter-spacing:.08em}.spec .sh span{font-size:11px;color:#6f685e;text-align:right}
-.spec h1{font:400 24px/1.15 Lora,Georgia,serif;margin:0 0 2px}.spec .sa{color:#94723e;font-weight:600;font-size:12px}.spec .sx{margin:6px 0 10px}
+.spec .sn{font:400 24px/1.15 Lora,Georgia,serif;margin:0 0 2px}.spec .sa{color:#94723e;font-weight:600;font-size:12px}.spec .sx{margin:6px 0 10px}
 .spec .sg{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin:0 0 12px;max-width:76%}.spec .sg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}.spec .sg img:first-child{grid-row:span 2}.spec .sg.s1{grid-template-columns:1fr;max-width:60%}.spec .sg.s2{grid-template-columns:1fr 1fr}.spec .sg.s1 img:first-child,.spec .sg.s2 img:first-child{grid-row:auto}
 .spec table{width:100%;border-collapse:collapse;margin:0 0 10px}.spec td,.spec th{border-top:1px solid #e5ddd0;padding:5px 0;text-align:left;vertical-align:top;font-size:12px}.spec td+td,.spec th+th{text-align:right;padding-left:10px}.spec h3{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#94723e;margin:12px 0 4px}
 .spec .sf{margin-top:14px;padding-top:8px;border-top:1px solid #e5ddd0;font-size:11px;color:#6f685e}body.pr.np .spec .spr{display:none}.spec,.spec *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.spec .sg,.spec tr{break-inside:avoid}}
@@ -280,7 +280,7 @@ def spec_block(d):
     if d.get('o'): rows += '<tr><td>Варіанти</td><td>' + '<br>'.join(esc(o) for o in d['o'][:12]) + '</td></tr>'
     return (f'<section class="spec" hidden data-t="Специфікація {esc(a)} {esc(n)} — Accenter">'
             f'<div class="sh"><div><img src="/assets/logo.jpg" alt=""><b>ACCENTER</b></div><span>Дизайнерські меблі та світло · Львів<br>accenter.agency · 073 505 85 04</span></div>'
-            f'<span class="sa">Артикул {esc(a)}</span><h1>{esc(n)}</h1>'
+            f'<span class="sa">Артикул {esc(a)}</span><p class="sn">{esc(n)}</p>'
             + (f'<p class="sx">{esc(d.get("x") or d.get("d", ""))}</p>' if (d.get('x') or d.get('d')) else '')
             + f'<div class="sg{cls}">{imgs}</div>'
             + (f'<h3>Характеристики</h3><table>{sp}{rows}</table>' if (sp or rows) else '')
