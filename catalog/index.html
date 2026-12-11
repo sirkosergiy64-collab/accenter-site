@@ -170,8 +170,8 @@ body.favv .hlp,body.favv .up{display:none!important}
 .sh .ct{display:grid;gap:8px}.sh .ct a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid #3a352e;border-radius:12px;text-decoration:none;font-weight:600}
 .sh .ct i{width:12px;height:12px;border-radius:50%}
 .x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:var(--cream);font-size:26px;cursor:pointer}
-.dl{clear:both;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:14px 0 0;border:0;border-radius:99px;background:var(--gold);color:#1d1a16;font:600 15px Inter,sans-serif;cursor:pointer}
-.dl:hover{filter:brightness(1.07)}.dl svg{flex:none}
+.dl,.lfbt{clear:both;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:14px 0 0;border:0;border-radius:99px;background:var(--gold);color:#1d1a16;font:600 15px Inter,sans-serif;cursor:pointer}
+.dl:hover,.lfbt:hover{filter:brightness(1.07)}.dl svg{flex:none}
 .lf label{display:block;font:600 13px Inter,sans-serif;color:#cfc6b6;margin:10px 0 0}.lf label small{font-weight:400;color:#8f877b}
 .lf input:not([type=checkbox]),.lf textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid #3a352e;background:#1b1814;color:var(--cream);font:16px Inter,sans-serif}
 .lf textarea{min-height:64px;resize:vertical}.lf input:focus,.lf textarea:focus{outline:2px solid var(--gold);border-color:transparent}
@@ -273,10 +273,10 @@ img.ti{background:#ece6db}#favbtn{display:none!important}
  <input name="hp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
  <label class="lfa"><input type="checkbox" name="agree" required> <span>Даю згоду на обробку моїх персональних даних згідно з <a href="/privacy/" target="_blank">Політикою конфіденційності</a></span></label>
  <p class="lfe" id="lfe"></p>
- <button class="dl" id="lfb" type="submit">Надіслати заявку</button>
+ <button class="lfbt" id="lfb" type="submit">Надіслати заявку</button>
  <p class="lfo">Або напишіть самі: <a href="https://t.me/accentrua" target="_blank" rel="noopener" id="lftg">Telegram</a> · <a href="viber://chat?number=%2B380735058504" id="lfvb">Viber</a> — список моделей скопіюється автоматично.</p>
  </form>
- <div id="lfok" hidden><h3>Заявку отримано ✓</h3><p class="shm" id="lfokm"></p><button class="dl" type="button" id="lfdone">Добре</button></div>
+ <div id="lfok" hidden><h3>Заявку отримано ✓</h3><p class="shm" id="lfokm"></p><button class="lfbt" type="button" id="lfdone">Добре</button></div>
 </div></div>
 <div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
  <button class="x" id="shx" aria-label="Закрити">×</button>
@@ -445,7 +445,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,
   try{const u=await leadUrl();if(!u)throw 0;const r=await fetch(u+'/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,via:LVIA,msg:f.msg.value.trim(),hp:f.hp.value,agree:1,items,tot:tot?(from?'від ':'')+one(tot):'',dm:DM==='s'?'морем':'залізницею',page:location.href.slice(0,200)})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw j.error||r.status;
     ls.set('accLead',{name,phone});f.hidden=true;$('lfokm').textContent='Дякуємо, '+name+'! Менеджер зв’яжеться з вами'+(LVIA==='Дзвінок'?' телефоном':' в '+LVIA)+' найближчим часом. Номер заявки: '+j.id+'.';$('lfok').hidden=false;
-    try{window.dataLayer&&dataLayer.push({event:'lead_submit',items:items.length})}catch(_){}
+    try{window.dataLayer&&dataLayer.push({event:'lead_submit',items:items.length});window.gtag&&gtag('event','generate_lead',{lead_source:'cart_form',method:LVIA,items:items.length,page_path:location.pathname})}catch(_){}
   }catch(x){er.textContent=x==='limit'?'Забагато спроб. Напишіть нам у Telegram або Viber.':'Не вдалося надіслати. Напишіть нам у Telegram або Viber — список моделей уже скопійовано.';try{navigator.clipboard.writeText(favText())}catch(_){}}
   b.disabled=false;b.textContent='Надіслати заявку'});
 

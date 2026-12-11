@@ -28,9 +28,10 @@
   t.className = 'act'; t.setAttribute('role', 'status');
   t.innerHTML = '<span>✓ Додано в кошик</span><a href="/catalog/?fav">Відкрити</a>';
   function mount() { if (document.getElementById('ffab')) return; document.body.appendChild(b); document.body.appendChild(t); upd(false); }
-  var last = n(), tt;
+  var last = n(), tt, lastA = '';
   function upd(anim) {
     var c = n();
+    if (anim && c > last) { try { if (window.gtag) gtag('event', 'add_to_cart', { item_id: lastA, items: lastA ? [{ item_id: lastA }] : [], page_path: P }); } catch (_) {} }
     b.querySelector('b').textContent = c;
     b.classList.toggle('on', c > 0 && !onCart);
     if (anim && c > last && !onCart) {
@@ -40,7 +41,7 @@
     last = c;
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
-  document.addEventListener('click', function () { setTimeout(function () { upd(true); }, 80); }, true);
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-a]'); lastA = a ? a.getAttribute('data-a') : ''; setTimeout(function () { upd(true); }, 80); }, true);
   addEventListener('storage', function () { upd(false); });
   addEventListener('pageshow', function () { last = n(); upd(false); });
 })();
