@@ -7,14 +7,25 @@ concurrency: { group: hero-new, cancel-in-progress: false }
 jobs:
   n:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "scripts\ncatalog/data.json\ncatalog/hidden.json\ncatalog/img\nops/gallery.json\nassets/hero", sparse-checkout-cone-mode: false }
-      - run: pip install -q pillow
-      - run: python3 scripts/hero_new.py
+        with: { sparse-checkout: "scripts\ncatalog/data.json\ncatalog/hidden.json\ncatalog/img\nops/gallery.json\nops/hero_qc.json\nassets/hero", sparse-checkout-cone-mode: false }
+      - run: pip install -q pillow numpy
+      # Сергій 11.12: на головну лише найкращі фото — Gemini перевіряє, скрипт вирізає кадр з моделлю цілком
+      - env: { K: "${{ secrets.GEMINI_API_KEY }}", LIMIT: "40" }
+        run: python3 scripts/hero_new.py
+      - name: Покращення малих фото (Real-ESRGAN)
+        run: |
+          if python3 -c "import json,sys;sys.exit(0 if json.load(open('/tmp/hero_up.json'))['globs'] else 1)"; then
+            pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install -q spandrel
+            mkdir -p /tmp/sr && curl -sL -o /tmp/sr/RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+            cp /tmp/hero_up.json ops/upscale.req && python3 scripts/upscale.py; rm -f ops/upscale.req
+          fi
+      - run: python3 scripts/hero_new.py --final
       - run: |
           git config user.name github-actions; git config user.email actions@github.com
-          git add assets/hero/new.json
+          git add --sparse assets/hero ops/hero_qc.json
           git commit -q -m "Новинки на заставці" || exit 0
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
