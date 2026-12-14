@@ -29,10 +29,48 @@ h2{font:600 16px Inter,sans-serif;margin:0 0 10px}
 <script>
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function rows(a,max){var m=max||Math.max.apply(null,a.map(function(x){return x[1]}).concat([1]));return a.map(function(x){return '<div class="r"><span title="'+esc(x[0])+'">'+esc(x[0])+'</span><i style="width:'+Math.max(2,Math.round(x[1]/m*100))+'%"></i><em>'+x[1]+'</em></div>'}).join('')}
+
+/* ---- Розрізи: тиждень / місяць / рік (дані по днях S.daily, лише Україна, без ботів) ---- */
+var XM='w',XO=0,XN={w:'Тиждень',m:'Місяць',y:'Рік',a:'Весь час'},MN=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'],MS=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
+function U(y,m,d){return new Date(Date.UTC(y,m,d))}function iso(d){return d.toISOString().slice(0,10)}
+function setX(m){XM=m;XO=0;draw(ST)}function stepX(k){XO+=k;draw(ST)}
+function rngX(S){var t=new Date(),b=U(t.getFullYear(),t.getMonth(),t.getDate()),f,e,pf,pe;
+ if(XM=='w'){var wd=(b.getUTCDay()+6)%7;f=U(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()-wd+XO*7);e=U(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()+6);pf=U(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-7);pe=U(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-1)}
+ else if(XM=='m'){f=U(b.getUTCFullYear(),b.getUTCMonth()+XO,1);e=U(f.getUTCFullYear(),f.getUTCMonth()+1,0);pf=U(f.getUTCFullYear(),f.getUTCMonth()-1,1);pe=U(f.getUTCFullYear(),f.getUTCMonth(),0)}
+ else if(XM=='y'){f=U(b.getUTCFullYear()+XO,0,1);e=U(f.getUTCFullYear(),11,31);pf=U(f.getUTCFullYear()-1,0,1);pe=U(f.getUTCFullYear()-1,11,31)}
+ else{var ds=S.daily.map(function(x){return x.d}).sort();f=new Date(ds[0]+'T00:00:00Z');e=new Date(ds[ds.length-1]+'T00:00:00Z');pf=pe=null}
+ return {f:iso(f),e:iso(e),pf:pf?iso(pf):null,pe:pe?iso(pe):null}}
+function labX(r){var f=new Date(r.f+'T00:00:00Z'),e=new Date(r.e+'T00:00:00Z');
+ if(XM=='m')return MS[f.getUTCMonth()]+' '+f.getUTCFullYear();if(XM=='y')return String(f.getUTCFullYear());
+ if(XM=='a')return f.getUTCDate()+' '+MN[f.getUTCMonth()]+' '+f.getUTCFullYear()+' — '+e.getUTCDate()+' '+MN[e.getUTCMonth()]+' '+e.getUTCFullYear();
+ return f.getUTCDate()+(f.getUTCMonth()!=e.getUTCMonth()?' '+MN[f.getUTCMonth()]:'')+'–'+e.getUTCDate()+' '+MN[e.getUTCMonth()]+' '+e.getUTCFullYear()}
+function aggX(S,f,e){var A={u:0,s:0,v:0,e:0,n:0,days:0},L={src:{},ai:{},city:{},cat:{},dev:{}};if(!f)return null;
+ S.daily.forEach(function(x){if(x.d<f||x.d>e)return;A.days++;['u','s','v','e','n'].forEach(function(k){A[k]+=x[k]||0});
+  Object.keys(L).forEach(function(k){(x[k]||[]).forEach(function(p){L[k][p[0]]=(L[k][p[0]]||0)+p[1]})})});
+ Object.keys(L).forEach(function(k){A[k]=Object.keys(L[k]).map(function(n){return [n,L[k][n]]}).sort(function(a,b){return b[1]-a[1]})});
+ var key=XM=='w'?null:null;if(S.uq){var q=S.uq[XM+':'+f];if(q!=null){A.u=q}}return A}
+function dl(a,b){if(b==null||!b)return '';var p=Math.round((a-b)/b*100);return '<small style="color:'+(p>0?'#24753a':p<0?'#b23a2a':'#6f685e')+'">'+(p>0?'+':'')+p+'% до попер.</small>'}
+function drawX(S){var R=rngX(S),C=aggX(S,R.f,R.e),Pv=R.pf?aggX(S,R.pf,R.pe):null,h='';
+ document.getElementById('per').textContent='Лише Україна, без ботів · дані з '+S.from+' · оновлено '+S.upd;
+ h+='<div class="pt">'+['w','m','y','a'].map(function(k){return '<button type="button" class="'+(k==XM?'on':'')+'" onclick="setX(\''+k+'\')">'+XN[k]+'</button>'}).join('')+'</div>';
+ h+='<div class="top" style="margin-top:12px;align-items:center">'+(XM!='a'?'<button type="button" class="pt" style="all:unset;cursor:pointer;font:600 20px Inter;padding:4px 10px" onclick="stepX(-1)">‹</button>':'<span></span>')+'<b>'+labX(R)+'</b>'+(XM!='a'&&XO<0?'<button type="button" style="all:unset;cursor:pointer;font:600 20px Inter;padding:4px 10px" onclick="stepX(1)">›</button>':'<span style="width:30px"></span>')+'</div>';
+ var er=C.s?Math.round(C.e/C.s*100):0,pr=Pv&&Pv.s?Math.round(Pv.e/Pv.s*100):null;
+ function tile(v,l,a,b){return '<div class="t"><b>'+v+'</b><span>'+l+'</span>'+(Pv?'<br>'+dl(a,b):'')+'</div>'}
+ h+='<div class="k">'+tile(C.u,'відвідувачів'+(S.uq?'':' (сума по днях)'),C.u,Pv&&Pv.u)+tile(C.s,'візитів',C.s,Pv&&Pv.s)+tile(C.v,'переглядів',C.v,Pv&&Pv.v)+tile(er+'%','візитів із залученням',er,pr)+'</div>';
+ var bars=[];if(XM=='w'||XM=='m'){var d=new Date(R.f+'T00:00:00Z'),e=new Date(R.e+'T00:00:00Z');var M={};S.daily.forEach(function(x){M[x.d]=x});while(d<=e){var k=iso(d),x=M[k];bars.push([d.getUTCDate(),x?x.s:0,k]);d=U(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)}}
+ else{var G={};S.daily.forEach(function(x){if(x.d<R.f||x.d>R.e)return;var k=x.d.slice(0,7);G[k]=(G[k]||0)+(x.s||0)});Object.keys(G).sort().forEach(function(k){bars.push([MS[+k.slice(5)-1].slice(0,3),G[k],k])})}
+ var mx=Math.max.apply(null,bars.map(function(b){return b[1]}).concat([1]));
+ h+='<div class="c"><h2>Візити '+(XM=='w'||XM=='m'?'по днях':'по місяцях')+'</h2><div class="d">'+bars.map(function(b){return '<div style="height:'+Math.round(b[1]/mx*100)+'%" title="'+b[2]+': '+b[1]+' візитів">'+(bars.length<=16&&b[1]?'<u>'+b[1]+'</u>':'')+'</div>'}).join('')+'</div><div class="dx">'+bars.map(function(b,i){return '<span>'+(bars.length>16&&i%2?'':b[0])+'</span>'}).join('')+'</div></div>';
+ function box(t,a){return '<div class="c"><h2>'+t+'</h2>'+(a&&a.length?rows(a.slice(0,10)):'<div class="mu">За цей період даних немає.</div>')+'</div>'}
+ h+='<div class="g">'+box('Звідки приходять (візитів)',C.src)+box('AI-асистенти: ChatGPT, Grok, Gemini… (візитів)',C.ai)+'</div>';
+ h+='<div class="g" style="margin-top:12px">'+box('Міста України (людей)',C.city)+box('Розділи каталогу (людей)',C.cat)+'</div>';
+ h+='<div class="g" style="margin-top:12px">'+box('Пристрої (людей)',C.dev)+'</div>';
+ h+='<div class="n">Враховано лише відвідувачів з України. Боти й дата-центри відфільтровано, візити з claude.ai (робота над сайтом) не рахуються. Частину візитів зі Львова робить сам власник.</div>';
+ document.getElementById('app').innerHTML=h}
 var ST=null,PK='t',PN={t:'Сьогодні',y:'Вчора',w:'7 днів',a:'Весь час'};
 function dur(x){x=x||0;var m=Math.floor(x/60),c=x%60;return m+':'+(c<10?'0':'')+c}
 function setP(k){PK=k;try{sessionStorage.setItem('stP',k)}catch(e){}draw(ST)}
-function draw(S){ST=S;document.getElementById('per').textContent='Дані з '+S.from+' · оновлено '+S.upd;
+function draw(S){ST=S;if(S.daily&&S.daily.length)return drawX(S);document.getElementById('per').textContent='Дані з '+S.from+' · оновлено '+S.upd;
  var P=S.p?S.p[PK]:{tot:S.tot,src:S.src,city:S.city,cat:S.cat,mod:S.mod},T=P.tot,h='';
  if(S.p)h+='<div class="pt">'+['t','y','w','a'].map(function(k){return '<button type="button" class="'+(k==PK?'on':'')+'" onclick="setP(\''+k+'\')">'+PN[k]+'</button>'}).join('')+'</div>';
  h+='<div class="k"><div class="t"><b>'+T.u+'</b><span>відвідувачів</span></div><div class="t"><b>'+T.s+'</b><span>візитів</span></div><div class="t"><b>'+T.v+'</b><span>переглядів сторінок</span></div><div class="t"><b>'+T.e+'%</b><span>візитів із залученням</span></div>'+(T.n!=null?'<div class="t"><b>'+T.n+'</b><span>нових людей</span></div><div class="t"><b>'+dur(T.d)+'</b><span>середній візит, хв</span></div>':'')+'</div>';
