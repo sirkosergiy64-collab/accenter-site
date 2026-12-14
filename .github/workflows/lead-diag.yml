@@ -25,7 +25,7 @@ jobs:
         run: |
           npx -y wrangler@4 kv namespace list > /tmp/kv.json
           ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
-          npx -y wrangler@4 kv key get "lead:${{ inputs.readid }}" --namespace-id "$ID" --remote 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const L=JSON.parse(d);console.log('Telegram доставлено:',L.tg,L.tge?('· причина: '+L.tge):'')}catch(_){console.log('не вдалося прочитати заявку')}})"
+          npx -y wrangler@4 kv key get "lt:${{ inputs.readid }}" --namespace-id "$ID" --remote 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const L=JSON.parse(d);console.log('Telegram доставлено:',L.tg,L.e?('· причина: '+L.e):'')}catch(_){console.log('не вдалося прочитати заявку')}})"
       - name: Розгортання Worker (ключі не змінюються)
         if: ${{ inputs.readid == '' }}
         working-directory: viz
@@ -52,4 +52,4 @@ jobs:
           ID=$(echo "$R" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).id||'')}catch(_){console.log('')}})")
           echo "Відповідь сайту: $(echo "$R" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.ok?'ok':JSON.stringify(j))}catch(_){console.log('не JSON')}})") · заявка $ID"
           [ -n "$ID" ] || exit 1
-          sleep 75; cd viz; npx -y wrangler@4 kv key get "lead:$ID" --namespace-id "$(cat /tmp/kvid)" --remote 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const L=JSON.parse(d);console.log('Telegram доставлено:',L.tg,L.tge?('· причина: '+L.tge):'')}catch(_){console.log('не вдалося прочитати заявку')}})"
+          sleep 75; cd viz; npx -y wrangler@4 kv key get "lt:$ID" --namespace-id "$(cat /tmp/kvid)" --remote 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const L=JSON.parse(d);console.log('Telegram доставлено:',L.tg,L.e?('· причина: '+L.e):'')}catch(_){console.log('не вдалося прочитати заявку')}})"

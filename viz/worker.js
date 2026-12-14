@@ -200,7 +200,7 @@ async function mgr(body, req, env, o) {
   return json(o, { ...who, ...m });
 }
 
-/* Заявки з кошика (04.12.2026): KV lead:<час>, сповіщення в Telegram (секрети TG_TOKEN, TG_CHAT). У заявці tg=true/false і tge — причина, якщо не дійшло (14.12.2026). */
+/* Заявки з кошика (04.12.2026): KV lead:<час>, сповіщення в Telegram (секрети TG_TOKEN, TG_CHAT). Чи дійшло в Telegram — ключ lt:<id> = {tg, e} (14.12.2026). */
 const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
 async function tg(env, text, st = {}) {
   if (!env.TG_TOKEN || !env.TG_CHAT) { st.e = 'no-secret'; return false; }
@@ -231,8 +231,7 @@ async function lead(body, req, env, o) {
   const lines = items.map((x, i) => `${i + 1}. ${x.a} — ${x.n}${x.l ? ', ' + x.l : ''}${x.q > 1 ? ' ×' + x.q : ''}${x.p ? ' — ' + x.p : ''}`).join('\n');
   const st = {};
   L.tg = await tg(env, `🛎 Нова заявка з сайту · ${kyiv}\n${name}\n📞 ${phone}${L.via ? ' (' + L.via + ')' : ''}\n${lines || 'без моделей'}${L.tot ? '\nРазом: ' + L.tot : ''}${L.dm ? '\nДоставка: ' + L.dm : ''}${L.msg ? '\n💬 ' + L.msg : ''}\n#${id}`, st);
-  if (!L.tg) L.tge = st.e || '';
-  await env.VIZ.put('lead:' + id, JSON.stringify(L));             // зберігаємо, чи дійшло в Telegram
+  await kvPut(env, 'lt:' + id, JSON.stringify({ tg: L.tg, e: L.tg ? '' : (st.e || '') }), { expirationTtl: 90 * 86400 }); // чи дійшло в Telegram (окремий ключ: KV не дає двічі писати той самий ключ за секунду)
   return json(o, { ok: 1, id });
 }
 // Статистика сайту (Google Analytics) — лише власник. Дані кладе в KV ключ 'stats' той самий конвеєр, що й панель менеджера.
