@@ -7,12 +7,36 @@ var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
   var ready = false, want = false;
   var css = document.createElement('style');
   css.textContent = '.achat{position:fixed;right:14px;bottom:18px;z-index:60;width:56px;height:56px;border-radius:50%;border:0;background:#C9A063;box-shadow:0 8px 24px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;padding:0}' +
-    '.achat svg{width:26px;height:26px;fill:#1d1a16}.achat i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e0402f;border:2px solid #fff;display:none}.achat.n i{display:block}';
+    '.achat svg{width:26px;height:26px;fill:#1d1a16}.achat i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e0402f;border:2px solid #fff;display:none}.achat.n i{display:block}' +
+    '.achf{position:fixed;right:14px;bottom:84px;z-index:61;width:min(300px,calc(100vw - 28px));background:#fff;border:1px solid #e6dccb;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.22);padding:16px 14px 10px;font:400 14px/1.45 Inter,system-ui,sans-serif;color:#1d1a16}.achf[hidden]{display:none}' +
+    '.achf b{display:block;font:600 16px Inter,system-ui,sans-serif;margin:0 26px 4px 2px}.achf span{display:block;color:#6f685e;font-size:13px;margin:0 2px 8px}' +
+    '.achf a{display:block;padding:11px 12px;border-radius:10px;color:#1d1a16;text-decoration:none;font-weight:500}.achf a:hover{background:#f5efe4}' +
+    '.achf button{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;background:none;font-size:22px;line-height:1;color:#8a8073;cursor:pointer}';
   document.head.appendChild(css);
   var b = document.createElement('button');
   b.className = 'achat'; b.type = 'button'; b.setAttribute('aria-label', 'Чат з менеджером');
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><i></i>';
-  function open() { b.classList.remove('n'); if (!ready) { want = true; return; } Tawk_API.showWidget(); Tawk_API.maximize(); b.style.display = 'none'; }
+  /* Якщо чат tawk.to не завантажився (блокувальник реклами, браузер Instagram, повільний інтернет) — не мовчимо:
+     за 3 с показуємо Telegram / Viber / дзвінок (14.12.2026). */
+  var fb;
+  function fallback() {
+    ga('chat_fallback');
+    if (!fb) {
+      fb = document.createElement('div'); fb.className = 'achf'; fb.setAttribute('role', 'dialog'); fb.setAttribute('aria-label', 'Зв’язатися з менеджером');
+      fb.innerHTML = '<button type="button" aria-label="Закрити">×</button><b>Напишіть менеджеру</b><span>Чат не завантажився — відповімо в месенджері або по телефону.</span>' +
+        '<a href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram · @accentrua</a><a href="viber://chat?number=%2B380735058504">Viber · 073 505 85 04</a><a href="tel:+380735058504">Подзвонити · 073 505 85 04</a>';
+      fb.querySelector('button').onclick = function () { fb.hidden = true; };
+      fb.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a'); if (a) ga('contact_click', { method: a.href.indexOf('t.me') > -1 ? 'telegram' : a.href.indexOf('viber') > -1 ? 'viber' : 'phone', link_location: 'chat_fallback' }); });
+      document.body.appendChild(fb);
+    }
+    fb.hidden = false;
+  }
+  function open() {
+    b.classList.remove('n');
+    if (!ready) { want = true; setTimeout(function () { if (!ready) { want = false; fallback(); } }, 3000); return; }
+    if (fb) fb.hidden = true;
+    Tawk_API.showWidget(); Tawk_API.maximize(); b.style.display = 'none';
+  }
   /* Google Analytics: відкриття чату, перше повідомлення клієнта, офлайн-форма tawk.to */
   function ga(ev, p) { try { if (window.gtag) gtag('event', ev, Object.assign({ page_path: location.pathname }, p || {})); } catch (_) {} }
   b.onclick = function () { ga('chat_open'); open(); };
