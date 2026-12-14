@@ -1,0 +1,35 @@
+name: "Заявки — діагностика доставки (тимчасово)"
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TG_TOKEN: ${{ secrets.TG_TOKEN }}
+      TG_CHAT_SECRET: ${{ secrets.TG_CHAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Секрети в GitHub (лише так/ні)
+        run: |
+          echo "TG_TOKEN у GitHub: $([ -n "$TG_TOKEN" ] && echo так || echo ні)"
+          echo "TG_CHAT у GitHub: $([ -n "$TG_CHAT_SECRET" ] && echo так || echo ні)"
+      - name: Секрети Worker (лише назви)
+        working-directory: viz
+        run: npx -y wrangler@4 secret list --name accenter-viz 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log('Секрети Worker:',JSON.parse(d).map(x=>x.name).join(', '))}catch(e){console.log('не вдалося прочитати')}})"
+      - name: Заявки в сховищі (лише кількість по місяцях)
+        working-directory: viz
+        run: |
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          npx -y wrangler@4 kv key list --namespace-id "$ID" --remote --prefix "lead:" > /tmp/keys.json 2>/dev/null || npx -y wrangler@4 kv key list --namespace-id "$ID" --prefix "lead:" > /tmp/keys.json
+          node -e "const k=require('/tmp/keys.json');const m={};for(const x of k){const id=x.name.slice(5);const ym='20'+id.slice(0,2)+'-'+id.slice(2,4);m[ym]=(m[ym]||0)+1}console.log('Усього заявок з кошика:',k.length);console.log(JSON.stringify(m))"
+      - name: Бот Telegram (без ідентифікаторів)
+        run: |
+          [ -n "$TG_TOKEN" ] || { echo "TG_TOKEN немає"; exit 0; }
+          curl -s "https://api.telegram.org/bot$TG_TOKEN/getMe" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);console.log('Бот працює:',j.ok,'@'+((j.result||{}).username||''))})"
+          curl -s "https://api.telegram.org/bot$TG_TOKEN/getWebhookInfo" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const r=JSON.parse(d).result||{};console.log('Вебхук:',r.url?'є':'немає','· непрочитаних оновлень:',r.pending_update_count)})"
+          curl -s "https://api.telegram.org/bot$TG_TOKEN/getUpdates" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const r=JSON.parse(d).result||[];const p=r.map(u=>(u.message||{}).chat).filter(c=>c&&c.type==='private');console.log('Оновлень:',r.length,'· приватних чатів:',new Set(p.map(c=>c.id)).size)})"
