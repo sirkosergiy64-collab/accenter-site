@@ -46,7 +46,7 @@ jobs:
       - name: Тестова заявка і результат доставки
         if: ${{ inputs.readid == '' }}
         run: |
-          U=$(cat ops/viz_url.txt)
+          U=$(cat ops/viz_url.txt); sleep 45
           R=$(curl -s -X POST "$U/lead" -H 'Origin: https://accenter.agency' -H 'Content-Type: application/json' \
             -d '{"name":"ТЕСТ Claude, не відповідати","phone":"0000000000","agree":1,"msg":"ТЕСТ Claude, не відповідати — перевірка сповіщень","items":[{"a":"SB-01001","n":"Комод Мілано"}],"page":"/catalog/?fav"}')
           ID=$(echo "$R" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).id||'')}catch(_){console.log('')}})")
