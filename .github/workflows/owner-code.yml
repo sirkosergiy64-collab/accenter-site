@@ -47,7 +47,12 @@ jobs:
                      if (m.get('chat') or {}).get('type') == 'private' and 'код' in (m.get('text') or '').lower()}
               if len(ids) > 1: raise SystemExit('Слово «код» написали з кількох чатів — код не створено')
               chat = ids.pop() if ids else ''
-          if not chat: raise SystemExit('Боту ще не написали слово «код» — код не створено')
+          if not chat:
+              wh = api('getWebhookInfo').get('result', {})
+              kinds = sorted({k for u in ups for k in u if k != 'update_id'}) if not os.environ.get('TG_CHAT') else []
+              print('Діагностика: оновлень', len(ups) if not os.environ.get('TG_CHAT') else '-', 'типи', kinds,
+                    'вебхук', 'так' if wh.get('url') else 'ні', 'у черзі', wh.get('pending_update_count'))
+              raise SystemExit('Боту ще не написали слово «код» — код не створено')
           print('::add-mask::' + chat)
           info = api('getChat', chat_id=chat).get('result', {})
           if info.get('type') != 'private':
