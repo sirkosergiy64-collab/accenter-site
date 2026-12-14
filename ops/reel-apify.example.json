@@ -1,0 +1,14 @@
+{
+  "actor": "danitn11/minimax-h3-video-generator",
+  "input": {
+    "prompt_file": "reels/prompts/eskiz-rozpakuvannia-8s-hailuo.txt",
+    "referenceUrls": [
+      "https://raw.githubusercontent.com/sirkosergiy64-collab/accenter-site/main/reels/refs/fadjo_sofa.jpg",
+      "https://raw.githubusercontent.com/sirkosergiy64-collab/accenter-site/main/reels/refs/fadjo_sofa_angle.jpg",
+      "https://raw.githubusercontent.com/sirkosergiy64-collab/accenter-site/main/reels/refs/lekh_buffet.jpg"
+    ],
+    "resolution": "720p", "aspectRatio": "9:16", "duration": 8,
+    "negativePrompt": "people, hands, text, logo, straight angular sofa, sofa legs, cushions, blur, distortion, low quality"
+  },
+  "est_cost_usd": 0.51
+}
