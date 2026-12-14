@@ -5,6 +5,9 @@ on:
       fixchat:
         description: "Підключити приватний чат бота як TG_CHAT (так/ні)"
         default: "ні"
+      readid:
+        description: "Лише прочитати результат доставки цієї заявки"
+        default: ""
 jobs:
   diag:
     runs-on: ubuntu-latest
@@ -16,7 +19,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - name: Прочитати результат доставки
+        if: ${{ inputs.readid != '' }}
+        working-directory: viz
+        run: |
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          npx -y wrangler@4 kv key get "lead:${{ inputs.readid }}" --namespace-id "$ID" --remote 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const L=JSON.parse(d);console.log('Telegram доставлено:',L.tg,L.tge?('· причина: '+L.tge):'')}catch(_){console.log('не вдалося прочитати заявку')}})"
       - name: Розгортання Worker (ключі не змінюються)
+        if: ${{ inputs.readid == '' }}
         working-directory: viz
         run: |
           npx -y wrangler@4 kv namespace list > /tmp/kv.json
@@ -25,7 +36,7 @@ jobs:
           sed -i "s/__KV_ID__/$ID/" wrangler.toml
           npx -y wrangler@4 deploy > /tmp/dep.txt 2>&1 && echo "Розгорнуто" || { tail -20 /tmp/dep.txt; exit 1; }
       - name: Підключити чат (лише якщо попросили)
-        if: ${{ inputs.fixchat == 'так' }}
+        if: ${{ inputs.fixchat == 'так' && inputs.readid == '' }}
         working-directory: viz
         run: |
           CID=$(curl -s "https://api.telegram.org/bot$TG_TOKEN/getUpdates" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const c=(JSON.parse(d).result||[]).map(u=>(u.message||{}).chat).filter(c=>c&&c.type==='private').pop();console.log(c?c.id:'')}catch(_){console.log('')}})")
@@ -33,6 +44,7 @@ jobs:
           echo "::add-mask::$CID"; printf '%s' "$CID" | npx -y wrangler@4 secret put TG_CHAT > /dev/null && echo "TG_CHAT оновлено"
           sleep 5
       - name: Тестова заявка і результат доставки
+        if: ${{ inputs.readid == '' }}
         run: |
           U=$(cat ops/viz_url.txt)
           R=$(curl -s -X POST "$U/lead" -H 'Origin: https://accenter.agency' -H 'Content-Type: application/json' \
@@ -40,4 +52,4 @@ jobs:
           ID=$(echo "$R" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).id||'')}catch(_){console.log('')}})")
           echo "Відповідь сайту: $(echo "$R" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.ok?'ok':JSON.stringify(j))}catch(_){console.log('не JSON')}})") · заявка $ID"
           [ -n "$ID" ] || exit 1
-          cd viz; npx -y wrangler@4 kv key get "lead:$ID" --namespace-id "$(cat /tmp/kvid)" --remote 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const L=JSON.parse(d);console.log('Telegram доставлено:',L.tg,L.tge?('· причина: '+L.tge):'')}catch(_){console.log('не вдалося прочитати заявку')}})"
+          sleep 75; cd viz; npx -y wrangler@4 kv key get "lead:$ID" --namespace-id "$(cat /tmp/kvid)" --remote 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const L=JSON.parse(d);console.log('Telegram доставлено:',L.tg,L.tge?('· причина: '+L.tge):'')}catch(_){console.log('не вдалося прочитати заявку')}})"
