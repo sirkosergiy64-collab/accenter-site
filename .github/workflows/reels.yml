@@ -1,0 +1,48 @@
+name: "Reels: генерація відео (Gemini Omni)"
+# check: безкоштовна перевірка ключа (push ops/reelcheck.req).
+# gen: ПЛАТНА генерація одного ролика (push ops/reel.json). Запускати лише після «так» Сергія.
+on:
+  push:
+    paths: ["ops/reel.json", "ops/reelcheck.req"]
+  workflow_dispatch:
+    inputs:
+      mode: { description: "check або gen", default: "check" }
+concurrency: { group: reels, cancel-in-progress: false }
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: write }
+    env:
+      K: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Режим
+        id: m
+        run: |
+          M="$IN_MODE"
+          if [ -z "$M" ]; then
+            if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qx ops/reel.json; then M=gen; else M=check; fi
+          fi
+          echo "mode=$M" >> $GITHUB_OUTPUT; echo "Режим: $M"
+        shell: bash
+        env: { IN_MODE: "${{ github.event.inputs.mode }}" }
+      - name: Перевірка ключа (безкоштовно)
+        run: python3 scripts/reel_gen.py check
+      - name: Генерація (платно)
+        if: steps.m.outputs.mode == 'gen'
+        run: python3 scripts/reel_gen.py gen
+      - name: Зашифрувати і покласти на перевірку (гілка reel-review)
+        if: steps.m.outputs.mode == 'gen'
+        run: |
+          set -e
+          ID=$(python3 -c "import json;print(json.load(open('ops/reel.json'))['id'])")
+          mkdir -p /tmp/out && cd /tmp/out
+          openssl rand -hex 32 > k.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/reel.mp4 -out "$ID.mp4.enc" -pass file:k.txt
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/ops/reel_pub.pem" -in k.txt -out "$ID.key.enc"
+          rm k.txt
+          git init -q -b reel-review && git config user.name accenter-bot && git config user.email bot@accenter.agency
+          git add . && git commit -qm "reel $ID (зашифровано, на перевірку)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-review

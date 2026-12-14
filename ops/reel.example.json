@@ -1,0 +1,8 @@
+{
+  "id": "eskiz-rozpakuvannia-01",
+  "model": "gemini-omni-1.2-flash",
+  "prompt_file": "reels/prompts/eskiz-karkas-vyrib-rozpakuvannia.txt",
+  "refs": ["reels/refs/fadjo_sofa.jpg", "reels/refs/fadjo_sofa_angle.jpg", "reels/refs/lekh_buffet.jpg"],
+  "aspect_ratio": "9:16",
+  "resolution": "720p"
+}

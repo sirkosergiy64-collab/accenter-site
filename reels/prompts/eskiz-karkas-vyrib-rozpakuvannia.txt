@@ -1,0 +1,16 @@
+Create a seamless 10-second photorealistic video in vertical 9:16, one continuous unbroken shot with no cuts.
+
+The hero object is the sofa shown in <IMAGE_REF_0> and <IMAGE_REF_1>: a low asymmetric curved kidney-shaped sofa with no straight corners, two rounded bolster backrests of different length at opposite ends, a thick rounded base sitting directly on the floor, upholstered in ivory-cream sheepskin-textured boucle, with a thin flat round brushed-brass side tray curving out from each end. In the finished room, against the back wall, stands the sideboard shown in <IMAGE_REF_2>: a long low natural white-oak sideboard whose doors are covered by a grid of 3 rows x 8 raised soft-rounded square oak panels, on two thick cylindrical oak legs. Reproduce both pieces exactly as in the references: same silhouette, proportions, colours, textures and details.
+
+[0-1.5s] Sketch. On a sheet of warm white drawing paper lying in the lower part of the frame, fine graphite pencil lines draw themselves into a clean designer sketch of the sofa, seen from three-quarters.
+[1.5-3s] Frame. The sketch lines lift off the paper and become a real bare frame of the same sofa: curved light birch plywood ribs and solid wood rails, standing on the paper. Same silhouette, no upholstery yet.
+[3-4.5s] Finished piece. Cream foam and then ivory boucle wrap over the frame, the two bolster backrests round out, the brass trays slide into place. The finished sofa stands on the paper.
+[4.5-6s] Packed. Protective clear film and brown kraft paper wrap around the sofa, then light pine crate slats assemble around it into a closed wooden shipping crate. At the same time the paper sheet unfolds outward into a real room around the crate: light oak herringbone floor, deep burgundy oxblood Venetian plaster walls, the oak sideboard against the back wall, warm daylight.
+[6-8.5s] Unpacking. The front panel of the crate tips forward and lies flat on the floor, the remaining slats fall away to the sides, the kraft paper and the film peel back and slide off by themselves, revealing the ivory boucle sofa standing untouched and perfect in the burgundy room. Packaging slides out of frame.
+[8.5-10s] The camera, almost stationary until now, slowly lowers and pushes in toward the sofa, ending on a balanced vertical frame: the whole sofa in the lower half, the sideboard and the burgundy wall behind it, brass catching the light. Hold the final frame.
+
+Style: modern premium 2027 interior, rich burgundy against ivory and warm oak, editorial lighting, photorealistic boucle pile, oak grain and brushed brass. No people, no hands, no text, no logos, no brand names.
+
+Sound: soft pencil scratch, light wood creak, paper and film rustle, a calm warm ambient tone at the end. No voice, no lyrics.
+
+Keep the sofa the same object from frame to finished piece to unpacking. No cuts, dissolves, crossfades, teleportation or scene replacement. Do not turn the sofa into a straight or angular sofa, do not add cushions or legs to the sofa, do not change the panel grid of the sideboard.
