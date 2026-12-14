@@ -30,6 +30,7 @@ jobs:
         env: { IN_MODE: "${{ github.event.inputs.mode }}" }
       - name: Перевірка ключа (безкоштовно)
         run: python3 scripts/reel_gen.py check
+        env: { CANDS: "1iTA gv_w 5mFQ" }
       - name: Генерація (платно)
         if: steps.m.outputs.mode == 'gen'
         run: python3 scripts/reel_gen.py gen

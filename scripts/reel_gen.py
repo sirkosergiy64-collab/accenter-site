@@ -36,6 +36,9 @@ def check():
     vid = [n for n in names if 'omni' in n or 'veo' in n]
     print('Ключ працює. Моделей:', len(names))
     print('Відеомоделі:', vid or 'немає')
+    for c in os.environ.get('CANDS', '').split():
+        if K.endswith(c):
+            print('Ключ у секреті закінчується на', c)
 
 
 def find_video(o, out):
