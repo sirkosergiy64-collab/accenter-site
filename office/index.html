@@ -727,7 +727,7 @@ async function loadCost(a){
     const uah=RATES&&RATES.USD?' · '+Math.round(fin*RATES.USD).toLocaleString('uk-UA')+' грн':'';
     box.innerHTML=head+
      (j.r.length>1?'<label>Варіант<select id="cv2">'+j.r.map((y,k)=>'<option value="'+k+'"'+(k===costVar?' selected':'')+'>'+esc(y.l)+'</option>').join('')+'</select></label>':'')+
-     '<div class="row"><div class="seg"><button type="button" data-m="r" aria-pressed="'+!sea+'">Залізницею · 30–40 днів</button><button type="button" data-m="s" aria-pressed="'+sea+'">Морем · 2–3 міс.</button></div></div>'+
+     '<div class="row"><div class="seg"><button type="button" data-m="r" aria-pressed="'+!sea+'">Залізницею · 30–40 днів</button><button type="button" data-m="s" aria-pressed="'+sea+'">Морем · 2–2,5 міс.</button></div></div>'+
      '<div class="stack" role="img" aria-label="Структура собівартості">'+PARTS.map(([k,,c])=>'<i style="width:'+(part[k]/cost*100)+'%;background:'+c+'" title="'+esc(k)+'"></i>').join('')+'</div>'+
      '<div class="leg">'+PARTS.map(([k,l,c])=>'<div><s style="background:'+c+'"></s><span>'+esc(k==='cargo'?'Карго '+(sea?'морем $3.5':'залізницею $5.5')+'/кг × '+r.w+' кг':k==='f'?'Фабрика ¥'+Number(r.cny).toLocaleString('uk-UA'):l)+'</span><span class="n">'+usd(part[k])+'</span></div>').join('')+
      '<div class="tot"><s></s><span>Собівартість у Львові</span><span class="n">'+usd(cost)+'</span></div></div>'+

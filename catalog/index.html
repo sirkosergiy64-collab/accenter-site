@@ -231,7 +231,7 @@ img.ti{background:#ece6db}#favbtn{display:none!important}
 
 <header class="top" id="top"><div class="ci">
  <h1 class="ct1">Каталог</h1>
- <p class="cond">Ціни під ключ у Львові: доставка з Китаю, розмитнення й інші витрати вже включені. Доставку по Україні сплачуєте за тарифом перевізника. Виготовлення під замовлення, передоплата від 50%.</p>
+ <p class="cond">Ціни під ключ у Львові: доставка з Китаю, розмитнення й інші витрати вже включені. Доставку по Україні сплачуєте за тарифом перевізника. Виготовлення під замовлення, передоплата 50%.</p>
  <p class="sub" id="cnt"></p>
 </div></header>
 <div class="bar"><div class="barin">
@@ -334,7 +334,7 @@ function card(d){
   <div class="pr">${rows}</div>${noP(d)?'':'<div class="dv"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>Ціна з доставкою залізницею, 30–40 днів</div>'}${seaLine(d)}${moreP}${(FABN[fab(d)]||0)>1&&!(VIEW&&VIEW.kind==='fab')?'<a class="fabl" href="?f='+fab(d)+'">Усі моделі цієї фабрики ('+FABN[fab(d)]+') →</a>':''}${noP(d)?'<div class="rq">Ціна за запитом</div>':''}${!noP(d)&&d.p.some(r=>r[1]!==r[2])?'<div class="pn">«від» — ціна залежить від кольору й оздоблення</div>':''}
   ${det}<div class="act"><a class="pgl" href="/catalog/m/${esc(d.a)}/">Сторінка моделі →</a><button class="askb">Запитати про модель</button><button class="fav${f?' on':''}" aria-pressed="${f}" aria-label="${f?'Прибрати з кошика':'Додати в кошик'}">${f?'✓ У кошику':'+ У кошик'}</button></div></article>`;
 }
-const seaLine=d=>{if(!d.ps||noP(d))return '';const v=d.ps.filter(Boolean).map(s=>s[0]);if(!v.length)return '';const m=Math.min(...v);return `<div class="sea"><b>Морем від ${one(m)}</b> · 2–3 місяці, дешевше</div>`};
+const seaLine=d=>{if(!d.ps||noP(d))return '';const v=d.ps.filter(Boolean).map(s=>s[0]);if(!v.length)return '';const m=Math.min(...v);return `<div class="sea"><b>Морем від ${one(m)}</b> · 2–2,5 місяця, дешевше</div>`};
 const minp=d=>noP(d)?Infinity:Math.min(...d.p.filter(r=>r[1]!=null).map(r=>r[1]));const seam=d=>{const v=(d.ps||[]).filter(Boolean).map(s=>s[0]).filter(x=>x!=null);return v.length?Math.min(...v):Infinity};const lowp=d=>Math.min(minp(d),seam(d));
 let ONLY=null;
 function filtered(){
@@ -409,14 +409,14 @@ function favPanel(){
     const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
     return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${d.o&&d.o.length>1?`<select class="fvc" aria-label="Колір" style="margin-top:6px">${d.o.map((o,i)=>`<option value="${i}"${i===(fq(d.a).c||0)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:''}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fvh fvx" aria-label="Прибрати з кошика"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('');
   return `${vizBlock(it)}<div class="fvl">${rows}</div>
-  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small><div class="dmt" role="group" aria-label="Спосіб доставки"><button data-dm="r" class="${DM==='r'?'on':''}">Залізницею · 30–40 дн.</button><button data-dm="s" class="${DM==='s'?'on':''}">Морем · 2–3 міс.</button></div>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
+  <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small><div class="dmt" role="group" aria-label="Спосіб доставки"><button data-dm="r" class="${DM==='r'?'on':''}">Залізницею · 30–40 дн.</button><button data-dm="s" class="${DM==='s'?'on':''}">Морем · 2–2,5 міс.</button></div>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
   <p class="fnote">Кошик зберігається в цьому браузері. Це не оплата: ви надсилаєте заявку менеджеру, він підтверджує ціни, строки й наявність. Щоб відкрити кошик з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
 }
 function favText(){
   const it=favItems();let tot=0,from=false,req=0;
   const lines=it.map((d,i)=>{const L=favLine(d);if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
     return `${i+1}. ${d.a} — ${d.n}${d.p.length>1||d.p[0]?', '+L.r[0]:''}${clr(d)?', '+clr(d):''} — ${L.lo==null?'ціна за запитом':(L.from?'від ':'')+one(L.lo)}`});
-  return `Добрий день! Мене цікавлять моделі з каталогу Accenter:\n${lines.join('\n')}\nДоставка: ${DM==='s'?'морем (2–3 місяці)':'залізницею (30–40 днів)'}\nРазом: ${tot?(from?'від ':'')+one(tot):'за запитом'}${req?' (+ '+req+' з ціною за запитом)':''}\nДобірка: ${SITE}?sel=${[...FAV].map(encodeURIComponent).join(',')}`;
+  return `Добрий день! Мене цікавлять моделі з каталогу Accenter:\n${lines.join('\n')}\nДоставка: ${DM==='s'?'морем (2–2,5 місяця)':'залізницею (30–40 днів)'}\nРазом: ${tot?(from?'від ':'')+one(tot):'за запитом'}${req?' (+ '+req+' з ціною за запитом)':''}\nДобірка: ${SITE}?sel=${[...FAV].map(encodeURIComponent).join(',')}`;
 }
 function saveQ(){ls.set('accFavQ',FQ)}
 main.addEventListener('click',e=>{const b=e.target.closest('.dmt button');if(!b)return;DM=b.dataset.dm;ls.set('accDM',DM);render()});
@@ -569,7 +569,7 @@ function shipSheet(d){
   $('shT').textContent='Орієнтовна ціна у Львові';$('shm').textContent=`${d.a} · ${d.n}`;
   $('shct').innerHTML=`<table class="shp"><thead><tr><th>Розмір</th><th>Доставка</th><th>Разом</th></tr></thead><tbody>${rows}</tbody></table>`;
   $('shct').onclick=null;
-  $('shn').innerHTML=`Морем «під ключ» до Львова за середньою ставкою $${(SHIP.lo+SHIP.hi)/2} за м³ (у перевізників $${SHIP.lo}–${SHIP.hi}) — фрахт, розмитнення й податки за тарифами перевізників. Об'єм — за габаритами з запасом на упаковку й дерев'яну обрешітку. Розрахунок орієнтовний: точну суму назве менеджер. Доставка 2–3 місяці.`;
+  $('shn').innerHTML=`Морем «під ключ» до Львова за середньою ставкою $${(SHIP.lo+SHIP.hi)/2} за м³ (у перевізників $${SHIP.lo}–${SHIP.hi}) — фрахт, розмитнення й податки за тарифами перевізників. Об'єм — за габаритами з запасом на упаковку й дерев'яну обрешітку. Розрахунок орієнтовний: точну суму назве менеджер. Доставка 2–2,5 місяця.`;
   $('sheet').hidden=false;
 }
 function openSheet(title,sub,links,copy,note){

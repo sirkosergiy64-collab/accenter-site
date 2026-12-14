@@ -60,8 +60,8 @@ fmt = lambda n: f'{n:,}'.replace(',', ' ')
 RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
 SHIP = {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': 0, 'currency': 'USD'},
         'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'UA', 'addressRegion': 'Львівська область'},
-        'deliveryTime': {'@type': 'ShippingDeliveryTime', 'handlingTime': {'@type': 'QuantitativeValue', 'minValue': 0, 'maxValue': 30, 'unitCode': 'DAY'},
-                         'transitTime': {'@type': 'QuantitativeValue', 'minValue': 30, 'maxValue': 90, 'unitCode': 'DAY'}}}  # ціна вже з доставкою до Львова
+        'deliveryTime': {'@type': 'ShippingDeliveryTime', 'handlingTime': {'@type': 'QuantitativeValue', 'minValue': 0, 'maxValue': 21, 'unitCode': 'DAY'},
+                         'transitTime': {'@type': 'QuantitativeValue', 'minValue': 30, 'maxValue': 75, 'unitCode': 'DAY'}}}  # ціна вже з доставкою до Львова
 def price(a, b): return 'за запитом' if a is None else f'${fmt(a)}' if a == b else f'від ${fmt(a)}'
 def pl(n,a,b,c):
     m,h=n%10,n%100
@@ -175,7 +175,7 @@ def page(cat, slug, h1, kw, where, sub=None):
 <section class="wrap about">
  <p class="lead">{esc(lead)}</p>
  {f'<p class="lead">{esc(INTRO[slug])}</p>' if slug in INTRO else ''}
- <p class="note">Ціни під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–3 місяці (дешевше). Оплата в гривнях: безготівково на рахунок ФОП чи ТОВ або в офісі у Львові.</p>
+ <p class="note">Ціни під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–2,5 місяця (дешевше). Оплата в гривнях, безготівково на рахунок ФОП.</p>
  <div class="mgr-cta"><a class="m1" href="https://t.me/accentrua" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
 </section>
 {style_links(cat, sub)}<section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
