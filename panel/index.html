@@ -23,7 +23,8 @@ var R={owner:'власник',mgr:'менеджер (Україна)',agent:'а�
 function show(s){document.getElementById('in').hidden=!!s;document.getElementById('out').hidden=!s;if(s)document.getElementById('who').textContent='Ви увійшли: '+(s.n||'')+' — '+(R[s.role]||s.role)}
 var S=null;try{S=JSON.parse(localStorage.getItem('accMgr')||'null')}catch(e){}show(S);
 document.getElementById('lo').onclick=function(){localStorage.removeItem('accMgr');show(null)};
-document.getElementById('go').onclick=function(){var c=document.getElementById('k').value.trim().toUpperCase(),e=document.getElementById('e');e.textContent='Перевіряю…';
+function normCode(s){var m={'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','Р':'P','С':'C','Т':'T','Х':'X','У':'Y'};s=String(s||'').toUpperCase().replace(/[АВЕКМНРСТХУ]/g,function(c){return m[c]}).replace(/[\u2010-\u2015\u2212\u2043\uFE58\uFE63\uFF0D]/g,'-').replace(/[\s\u00A0\u200B\u200C\u200D\uFEFF]/g,'');if(/^[A-Z0-9]{12}$/.test(s))s=s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8);return s}
+document.getElementById('go').onclick=function(){var c=normCode(document.getElementById('k').value),e=document.getElementById('e');e.textContent='Перевіряю…';
 fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(u){return fetch(u.trim()+'/mgr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})})})
 .then(function(r){return r.json()}).then(function(j){if(j.role){var s={code:c,role:j.role,n:j.n};localStorage.setItem('accMgr',JSON.stringify(s));e.textContent='';show(s)}else e.textContent=j.error==='limit'?'Забагато спроб, спробуйте за годину':'Невірний код'})
 .catch(function(){e.textContent='Немає зв’язку з сервером'})};

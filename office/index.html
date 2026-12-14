@@ -322,10 +322,12 @@ async function office(action,extra){
 const errText=e=>({net:'Google Таблиці не відповідають. Перевірте інтернет і натисніть «Спробувати ще».',code:'Код не прийнято. Увійдіть знову.',limit:'Забагато спроб входу. Спробуйте за годину.',role:'Цей розділ недоступний для вашої ролі.',nourl:'Офіс ще не підключено до таблиць.',fields:'Заповніть імʼя і роль.',bad:'Цю дію виконати не можна.'}[e&&e.code])||('Помилка сервера'+(e&&e.detail?': '+e.detail:e&&e.message?': '+e.message:'')+'.');
 
 /* ---------- вхід ---------- */
+/* Код входу (14.12.2026): кирилиця, схожа на латиницю (з української розкладки), зайві пробіли й «довгі» дефіси виправляються самі. */
+function normCode(s){var m={'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','Р':'P','С':'C','Т':'T','Х':'X','У':'Y'};s=String(s||'').toUpperCase().replace(/[АВЕКМНРСТХУ]/g,function(c){return m[c]}).replace(/[\u2010-\u2015\u2212\u2043\uFE58\uFE63\uFF0D]/g,'-').replace(/[\s\u00A0\u200B\u200C\u200D\uFEFF]/g,'');if(/^[A-Z0-9]{12}$/.test(s))s=s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8);return s}
 function gate(){
   $('app').hidden=true;$('gate').hidden=false;
   $('gate').innerHTML='<div class="panel"><h1>Офіс Accenter</h1><p class="muted">Введіть код доступу команди (той самий, що для панелі менеджера).</p><form id="gf" action="#" method="post"><input id="k" type="password" name="password" placeholder="XXXX-XXXX-XXXX" autocomplete="current-password" autocapitalize="characters"><button class="btn dark" id="go" type="submit" style="width:100%;margin-top:12px">Увійти</button></form><div class="e" id="ge"></div></div>';
-  const go=async()=>{const c=$('k').value.trim().toUpperCase(),e=$('ge');if(!c)return;e.textContent='Перевіряю…';
+  const go=async()=>{const c=normCode($('k').value),e=$('ge');if(!c)return;e.textContent='Перевіряю…';
     try{const {status,j}=await worker('/mgr',{code:c});
       if(j.role){S={code:c,role:j.role,n:j.n,ai:j.ai?1:0};try{localStorage.setItem('accMgr',JSON.stringify(S))}catch(x){}e.textContent='';start()}
       else e.textContent=status===429?'Забагато спроб, спробуйте за годину':'Невірний код'}catch(x){e.textContent='Немає звʼязку з сервером'}};
