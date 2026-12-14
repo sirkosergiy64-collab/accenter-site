@@ -24,7 +24,10 @@ jobs:
       - name: Зібрати сайт без робочих папок
         run: |
           mkdir -p /tmp/site
-          tar --exclude=./.git --exclude=./.github --exclude=./scripts --exclude='./ops/*/*' -cf - . | tar -xf - -C /tmp/site
+          tar --exclude=./.git --exclude=./.github --exclude=./scripts --exclude=./viz --exclude=./README.md --exclude='./ops/*' -cf - . | tar -xf - -C /tmp/site
+          # Безпека (14.12.2026): з ops/ на сайт ідуть лише дві адреси, які потрібні офісу й панелі.
+          # Решта службових файлів (журнали, оцінки, .enc, код Worker у viz/) — тільки в репозиторії.
+          mkdir -p /tmp/site/ops && cp ops/office_url.txt ops/viz_url.txt /tmp/site/ops/
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
           python3 .github/scripts/slim_site.py /tmp/site
           du -sh /tmp/site
