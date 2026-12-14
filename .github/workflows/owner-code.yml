@@ -5,6 +5,10 @@
 name: "Офіс — новий код власника"
 on:
   workflow_dispatch:
+    inputs:
+      ph:
+        description: "sha256 одноразової фрази, яку Сергій пише боту"
+        required: true
 permissions:
   contents: read
 jobs:
@@ -15,6 +19,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TG_TOKEN: ${{ secrets.TG_TOKEN }}
       TG_CHAT: ${{ secrets.TG_CHAT }}
+      PH: ${{ inputs.ph }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "ops/viz_url.txt\nviz/wrangler.toml", sparse-checkout-cone-mode: false }
@@ -37,22 +42,17 @@ jobs:
               d = urllib.parse.urlencode(p).encode()
               with urllib.request.urlopen(f'https://api.telegram.org/bot{tok}/{m}', d, timeout=30) as r:
                   return json.load(r)
-          chat = os.environ.get('TG_CHAT', '').strip()
+          # Чат беремо лише той, що написав боту одноразову фразу (у запуску — тільки її sha256).
+          ph = os.environ.get('PH', '').strip().lower()
+          ups = api('getUpdates').get('result', [])
+          ms = [u.get('message') or {} for u in ups]
+          ids = {str(m['chat']['id']) for m in ms if (m.get('chat') or {}).get('type') == 'private'
+                 and hashlib.sha256((m.get('text') or '').strip().lower().encode()).hexdigest() == ph}
+          chat = ids.pop() if len(ids) == 1 else ''
           if not chat:
-              # Сергій пише боту слово «код». Беремо лише особисті чати з таким словом;
-              # якщо таких чатів більше одного — нічого не надсилаємо.
-              ups = api('getUpdates').get('result', [])
-              ms = [u.get('message') or {} for u in ups]
-              ids = {str(m['chat']['id']) for m in ms
-                     if (m.get('chat') or {}).get('type') == 'private' and 'код' in (m.get('text') or '').lower()}
-              if len(ids) > 1: raise SystemExit('Слово «код» написали з кількох чатів — код не створено')
-              chat = ids.pop() if ids else ''
-          if not chat:
-              wh = api('getWebhookInfo').get('result', {})
-              kinds = sorted({k for u in ups for k in u if k != 'update_id'}) if not os.environ.get('TG_CHAT') else []
-              print('Діагностика: оновлень', len(ups) if not os.environ.get('TG_CHAT') else '-', 'типи', kinds,
-                    'вебхук', 'так' if wh.get('url') else 'ні', 'у черзі', wh.get('pending_update_count'))
-              raise SystemExit('Боту ще не написали слово «код» — код не створено')
+              me = api('getMe').get('result', {})
+              print('Бот: @' + str(me.get('username')), '· оновлень', len(ups))
+              raise SystemExit('Боту ще не написали фразу — код не створено')
           print('::add-mask::' + chat)
           info = api('getChat', chat_id=chat).get('result', {})
           if info.get('type') != 'private':
