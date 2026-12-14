@@ -39,11 +39,15 @@ jobs:
                   return json.load(r)
           chat = os.environ.get('TG_CHAT', '').strip()
           if not chat:
+              # Сергій пише боту слово «код». Беремо лише особисті чати з таким словом;
+              # якщо таких чатів більше одного — нічого не надсилаємо.
               ups = api('getUpdates').get('result', [])
-              chats = [((u.get('message') or {}).get('chat') or {}) for u in ups]
-              chats = [c for c in chats if c.get('type') == 'private']
-              chat = str(chats[-1]['id']) if chats else ''
-          if not chat: raise SystemExit('Не знайдено особистий чат бота — код не створено')
+              ms = [u.get('message') or {} for u in ups]
+              ids = {str(m['chat']['id']) for m in ms
+                     if (m.get('chat') or {}).get('type') == 'private' and 'код' in (m.get('text') or '').lower()}
+              if len(ids) > 1: raise SystemExit('Слово «код» написали з кількох чатів — код не створено')
+              chat = ids.pop() if ids else ''
+          if not chat: raise SystemExit('Боту ще не написали слово «код» — код не створено')
           print('::add-mask::' + chat)
           info = api('getChat', chat_id=chat).get('result', {})
           if info.get('type') != 'private':
