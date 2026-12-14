@@ -200,15 +200,16 @@ async function mgr(body, req, env, o) {
   return json(o, { ...who, ...m });
 }
 
-/* Заявки з кошика (04.12.2026): KV lead:<час>, сповіщення в Telegram (секрети TG_TOKEN, TG_CHAT — необов'язково). */
+/* Заявки з кошика (04.12.2026): KV lead:<час>, сповіщення в Telegram (секрети TG_TOKEN, TG_CHAT). У заявці tg=true/false і tge — причина, якщо не дійшло (14.12.2026). */
 const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
-async function tg(env, text) {
-  if (!env.TG_TOKEN || !env.TG_CHAT) return false;
+async function tg(env, text, st = {}) {
+  if (!env.TG_TOKEN || !env.TG_CHAT) { st.e = 'no-secret'; return false; }
   try {
     const r = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: env.TG_CHAT, text, disable_web_page_preview: true }) });
+    if (!r.ok) { try { st.e = String((await r.json()).description || r.status).slice(0, 120); } catch (_) { st.e = String(r.status); } }
     return r.ok;
-  } catch (_) { return false; }
+  } catch (_) { st.e = 'fetch'; return false; }
 }
 async function lead(body, req, env, o) {
   if (body.hp) return json(o, { ok: 1 });                       // пастка для ботів
@@ -228,7 +229,10 @@ async function lead(body, req, env, o) {
   await kvPut(env, rk, String(n + 1), { expirationTtl: 7200 });
   const kyiv = ts.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const lines = items.map((x, i) => `${i + 1}. ${x.a} — ${x.n}${x.l ? ', ' + x.l : ''}${x.q > 1 ? ' ×' + x.q : ''}${x.p ? ' — ' + x.p : ''}`).join('\n');
-  L.tg = await tg(env, `🛎 Нова заявка з сайту · ${kyiv}\n${name}\n📞 ${phone}${L.via ? ' (' + L.via + ')' : ''}\n${lines || 'без моделей'}${L.tot ? '\nРазом: ' + L.tot : ''}${L.dm ? '\nДоставка: ' + L.dm : ''}${L.msg ? '\n💬 ' + L.msg : ''}\n#${id}`);
+  const st = {};
+  L.tg = await tg(env, `🛎 Нова заявка з сайту · ${kyiv}\n${name}\n📞 ${phone}${L.via ? ' (' + L.via + ')' : ''}\n${lines || 'без моделей'}${L.tot ? '\nРазом: ' + L.tot : ''}${L.dm ? '\nДоставка: ' + L.dm : ''}${L.msg ? '\n💬 ' + L.msg : ''}\n#${id}`, st);
+  if (!L.tg) L.tge = st.e || '';
+  await env.VIZ.put('lead:' + id, JSON.stringify(L));             // зберігаємо, чи дійшло в Telegram
   return json(o, { ok: 1, id });
 }
 // Статистика сайту (Google Analytics) — лише власник. Дані кладе в KV ключ 'stats' той самий конвеєр, що й панель менеджера.

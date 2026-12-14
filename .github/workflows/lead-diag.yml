@@ -1,6 +1,10 @@
 name: "Заявки — діагностика доставки (тимчасово)"
 on:
   workflow_dispatch:
+    inputs:
+      fixchat:
+        description: "Підключити приватний чат бота як TG_CHAT (так/ні)"
+        default: "ні"
 jobs:
   diag:
     runs-on: ubuntu-latest
@@ -8,28 +12,32 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TG_TOKEN: ${{ secrets.TG_TOKEN }}
-      TG_CHAT_SECRET: ${{ secrets.TG_CHAT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Секрети в GitHub (лише так/ні)
-        run: |
-          echo "TG_TOKEN у GitHub: $([ -n "$TG_TOKEN" ] && echo так || echo ні)"
-          echo "TG_CHAT у GitHub: $([ -n "$TG_CHAT_SECRET" ] && echo так || echo ні)"
-      - name: Секрети Worker (лише назви)
-        working-directory: viz
-        run: npx -y wrangler@4 secret list --name accenter-viz 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log('Секрети Worker:',JSON.parse(d).map(x=>x.name).join(', '))}catch(e){console.log('не вдалося прочитати')}})"
-      - name: Заявки в сховищі (лише кількість по місяцях)
+      - name: Розгортання Worker (ключі не змінюються)
         working-directory: viz
         run: |
           npx -y wrangler@4 kv namespace list > /tmp/kv.json
           ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
-          npx -y wrangler@4 kv key list --namespace-id "$ID" --remote --prefix "lead:" > /tmp/keys.json 2>/dev/null || npx -y wrangler@4 kv key list --namespace-id "$ID" --prefix "lead:" > /tmp/keys.json
-          node -e "const k=require('/tmp/keys.json');const m={};for(const x of k){const id=x.name.slice(5);const ym='20'+id.slice(0,2)+'-'+id.slice(2,4);m[ym]=(m[ym]||0)+1}console.log('Усього заявок з кошика:',k.length);console.log(JSON.stringify(m))"
-      - name: Бот Telegram (без ідентифікаторів)
+          echo "$ID" > /tmp/kvid
+          sed -i "s/__KV_ID__/$ID/" wrangler.toml
+          npx -y wrangler@4 deploy > /tmp/dep.txt 2>&1 && echo "Розгорнуто" || { tail -20 /tmp/dep.txt; exit 1; }
+      - name: Підключити чат (лише якщо попросили)
+        if: ${{ inputs.fixchat == 'так' }}
+        working-directory: viz
         run: |
-          [ -n "$TG_TOKEN" ] || { echo "TG_TOKEN немає"; exit 0; }
-          curl -s "https://api.telegram.org/bot$TG_TOKEN/getMe" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);console.log('Бот працює:',j.ok,'@'+((j.result||{}).username||''))})"
-          curl -s "https://api.telegram.org/bot$TG_TOKEN/getWebhookInfo" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const r=JSON.parse(d).result||{};console.log('Вебхук:',r.url?'є':'немає','· непрочитаних оновлень:',r.pending_update_count)})"
-          curl -s "https://api.telegram.org/bot$TG_TOKEN/getUpdates" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const r=JSON.parse(d).result||[];const p=r.map(u=>(u.message||{}).chat).filter(c=>c&&c.type==='private');console.log('Оновлень:',r.length,'· приватних чатів:',new Set(p.map(c=>c.id)).size)})"
+          CID=$(curl -s "https://api.telegram.org/bot$TG_TOKEN/getUpdates" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const c=(JSON.parse(d).result||[]).map(u=>(u.message||{}).chat).filter(c=>c&&c.type==='private').pop();console.log(c?c.id:'')}catch(_){console.log('')}})")
+          [ -n "$CID" ] || { echo "Приватного чату немає"; exit 1; }
+          echo "::add-mask::$CID"; printf '%s' "$CID" | npx -y wrangler@4 secret put TG_CHAT > /dev/null && echo "TG_CHAT оновлено"
+          sleep 5
+      - name: Тестова заявка і результат доставки
+        run: |
+          U=$(cat ops/viz_url.txt)
+          R=$(curl -s -X POST "$U/lead" -H 'Origin: https://accenter.agency' -H 'Content-Type: application/json' \
+            -d '{"name":"ТЕСТ Claude, не відповідати","phone":"0000000000","agree":1,"msg":"ТЕСТ Claude, не відповідати — перевірка сповіщень","items":[{"a":"SB-01001","n":"Комод Мілано"}],"page":"/catalog/?fav"}')
+          ID=$(echo "$R" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).id||'')}catch(_){console.log('')}})")
+          echo "Відповідь сайту: $(echo "$R" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.ok?'ok':JSON.stringify(j))}catch(_){console.log('не JSON')}})") · заявка $ID"
+          [ -n "$ID" ] || exit 1
+          cd viz; npx -y wrangler@4 kv key get "lead:$ID" --namespace-id "$(cat /tmp/kvid)" --remote 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const L=JSON.parse(d);console.log('Telegram доставлено:',L.tg,L.tge?('· причина: '+L.tge):'')}catch(_){console.log('не вдалося прочитати заявку')}})"
