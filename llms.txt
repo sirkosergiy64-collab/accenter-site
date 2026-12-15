@@ -1,0 +1,53 @@
+# Accenter
+
+> Accenter (accenter.agency) — авторські дизайнерські меблі під замовлення з перевірених фабрик Китаю з доставкою в Україну. Каталог моделей з цінами під ключ: столи, буфети й консолі, комоди, ТВ-тумби, дивани, ліжка, крісла, світильники, картини й декор, меблі для тераси. Окрема програма для дизайнерів інтер'єру й дизайн-агенцій.
+
+Основні факти:
+
+- Ціни в каталозі — під ключ, з доставкою з Китаю до Львова, розмитненням і упаковкою. Доставка зі Львова у місто клієнта, підйом на поверх і занесення сплачуються окремо за тарифом перевізника.
+- Оплата — у гривнях, безготівково на рахунок ФОП. Передоплата 50% запускає виготовлення, решту 50% клієнт сплачує, коли меблі прибули до Львова.
+- Обробка замовлення — зазвичай до 3 тижнів: виготовлення на фабриці, доставка на склад у Гуанчжоу, перевірка й пакування.
+- Доставка до Львова залізницею — 30–40 днів у дорозі; морем — 2–2,5 місяця, дешевше.
+- Перед відправкою з Китаю клієнт отримує фото й відео саме свого виробу. Вантаж застрахований у дорозі.
+- Кожна фабрика перед появою в каталозі проходить перевірку за державними реєстрами Китаю.
+- Вироби виготовляються під конкретне замовлення, тому право на обмін і повернення товару належної якості на них не поширюється (закон про захист прав споживачів). Виробничі недоліки усуваємо за гарантією відповідно до законодавства України.
+- Контакти: телефон +380 73 505 85 04, Telegram @accentrua, Viber 073 505 85 04.
+
+## Каталог
+
+- [Увесь каталог](https://accenter.agency/catalog/): усі моделі з цінами
+- [Журнальні столи](https://accenter.agency/catalog/zhurnalni-stoly/)
+- [Обідні столи](https://accenter.agency/catalog/obidni-stoly/)
+- [Приставні столики](https://accenter.agency/catalog/prystavni-stolyky/)
+- [Буфети й консолі](https://accenter.agency/catalog/bufety/)
+- [Комоди](https://accenter.agency/catalog/komody/)
+- [ТВ-тумби](https://accenter.agency/catalog/tv-tumby/)
+- [Шафи й вітрини](https://accenter.agency/catalog/shafy-vitryny/)
+- [Туалетні столики](https://accenter.agency/catalog/tualetni-stolyky/)
+- [Дивани](https://accenter.agency/catalog/miaki-mebli/dyvany/)
+- [Ліжка](https://accenter.agency/catalog/miaki-mebli/lizhka/)
+- [Крісла](https://accenter.agency/catalog/krisla/)
+- [Світильники](https://accenter.agency/catalog/svitylnyky/)
+- [Картини](https://accenter.agency/catalog/kartyny/)
+- [Декор і арт-об'єкти](https://accenter.agency/catalog/dekor/)
+- [Ванни й умивальники](https://accenter.agency/catalog/santekhnika/)
+- [Меблі для тераси](https://accenter.agency/catalog/terasa/)
+- [Вогонь і гриль](https://accenter.agency/catalog/vohon-i-hryl/)
+- [Меблі за стилем інтер'єру](https://accenter.agency/stil/)
+
+## Умови й компанія
+
+- [Доставка й оплата](https://accenter.agency/dostavka/): етапи доставки, що входить у ціну
+- [Питання й відповіді](https://accenter.agency/faq/)
+- [Про нас і як ми працюємо](https://accenter.agency/pro-nas/)
+- [Дизайнерам і агенціям](https://accenter.agency/designers/): партнерська програма
+- [Перевірка фабрик](https://accenter.agency/perevirka/): як перевіряємо фабрики за реєстрами Китаю
+- [Чому напряму з фабрик](https://accenter.agency/fabryky/)
+- [Гарантія, обмін і повернення](https://accenter.agency/garantiya/)
+- [Відгуки й відео](https://accenter.agency/vidguky/)
+
+## Optional
+
+- [Публічна оферта](https://accenter.agency/oferta/)
+- [Політика конфіденційності](https://accenter.agency/privacy/)
+- [Карта сайту](https://accenter.agency/sitemap.xml)
