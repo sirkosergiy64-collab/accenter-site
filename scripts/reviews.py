@@ -8,6 +8,8 @@ RV = json.load(open('ops/reviews.json', encoding='utf-8'))
 D = {x['a']: x for x in json.load(open('catalog/data.json', encoding='utf-8'))}
 os.makedirs('vidguky/img', exist_ok=True)
 fmt = lambda v: f'{v:,.0f}'.replace(',', ' ')
+SOC_HTML = '<!--SOC--><div class="soc" style="flex-basis:100%;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 18px;margin-top:8px"><span>Ми в мережі:</span><a href="https://www.instagram.com/accenter.agency/" target="_blank" rel="noopener" aria-label="Accenter у Instagram" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a href="https://www.threads.com/@accenter.agency" target="_blank" rel="noopener" aria-label="Accenter у Threads" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>Threads</a><a href="https://t.me/accentr_home" target="_blank" rel="noopener" aria-label="Accenter у Telegram" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Telegram</a><a href="https://www.pinterest.com/accenter_home/" target="_blank" rel="noopener" aria-label="Accenter у Pinterest" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9.5"/><path d="M10.6 21.2l1.7-7.8"/><path d="M9.6 10.2c.3-1.9 1.7-3.2 3.6-3.2 2 0 3.4 1.4 3.4 3.3 0 2.5-1.5 4.4-3.6 4.4-1.1 0-1.8-.7-1.6-1.7"/></svg>Pinterest</a></div><!--/SOC-->'
+
 def price(d):
     p = [r[1] for r in d.get('p', []) if r[1] is not None]
     return (f'від ${fmt(min(p))}' if len(set(p)) > 1 else f'${fmt(p[0])}') if p else 'ціна за запитом'
@@ -72,7 +74,7 @@ out = f'''<!DOCTYPE html>
 {chr(10).join(blocks)}
 </main>
 <footer><div class="wrap"><span>Accenter · дизайнерські меблі · 073 505 85 04</span>
-<span><a href="https://t.me/accentrua">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a></span></div></footer>
+<span><a href="https://t.me/accentrua">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a></span>{SOC_HTML}</div></footer>
 </body>
 </html>
 '''
