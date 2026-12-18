@@ -1,0 +1,17 @@
+{
+  "name": "Accenter — дизайнерські меблі з Китаю",
+  "short_name": "Accenter",
+  "description": "Авторські дизайнерські меблі під замовлення з Китаю. Каталог із цінами під ключ в Україні.",
+  "lang": "uk",
+  "id": "/",
+  "start_url": "/?utm_source=pwa&utm_medium=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f1",
+  "theme_color": "#1d1a16",
+  "icons": [
+    {"src": "/assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
