@@ -49,6 +49,8 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           'function axK(){var n=0;try{n=(JSON.parse(localStorage.getItem("accFav")||"[]")||[]).length}catch(_){}var b=document.getElementById("axkn");if(b){b.textContent=n;b.hidden=!n}}'
           'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><script src="/assets/cur.js?v=3" defer></script><script src="/assets/team.js?v=3" defer></script><script src="/assets/cart.js?v=1" defer></script><!--/SH-->')
 CSS = '<link rel="stylesheet" href="/assets/shell.css?v=6">'
+# Застосунок (PWA): маніфест, іконка для iPhone, реєстрація service worker (assets/app.js).
+PWA = '<!--PWA--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Accenter"><script src="/assets/app.js?v=1" defer></script><!--/PWA-->'
 SKIP = ('ops/', 'p/', 'panel/', 'i/', 'social/', 'viz/', 'node_modules/', 'assets/')
 OLDNAV = re.compile(r'<nav><div class="wrap">\s*<a class="brand".*?</div></nav>\n?', re.S)
 n = 0
@@ -63,6 +65,7 @@ for f in glob.glob('**/*.html', recursive=True):
     s = re.sub(r'<a[^>]*href="/"[^>]*>←\s*На головну</a>', '', s)
     s = s.replace('https://t.me/+380735058504', TG)
     if CSS not in s: s = s.replace('</head>', CSS + '\n</head>', 1)
+    s = re.sub(r'<!--PWA-->.*?<!--/PWA-->\n?', '', s, flags=re.S); s = s.replace('</head>', PWA + '\n</head>', 1)
     PRE = '<meta name="theme-color" content="#1d1a16"><style id="pre">html{background:#f7f5f1}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}</style>'
     s = re.sub(r'<meta name="theme-color" content="#1d1a16"><style id="pre">.*?</style>', '', s, flags=re.S)
     if '<head>' in s: s = s.replace('<head>', '<head>' + PRE, 1)
