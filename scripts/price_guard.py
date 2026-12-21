@@ -8,8 +8,8 @@
 Такий варіант прибираємо з цін (p і відповідний рядок ps), нічого не підставляємо;
 інші варіанти моделі лишаються як є. Якщо нормальних цін не лишилось — модель «за запитом». Повідомлення називає артикул, варіант, ціну й джерело.
 
-CLI: python3 scripts/price_guard.py [файл.json ...] — перевіряє catalog/data.json, catalog/prices.json
-і catalog/extra/*.json (або вказані файли), друкує аномалії й завершується з кодом 1, якщо вони є."""
+CLI: python3 scripts/price_guard.py [файл.json ...] — перевіряє catalog/data.json, catalog/prices.json,
+catalog/pending*.json і catalog/extra/*.json (або вказані файли), друкує аномалії й завершується з кодом 1, якщо вони є."""
 import glob, json, os, statistics, sys
 
 CAP = 100_000
@@ -80,7 +80,8 @@ def _items(path):
 def main(paths):
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if not paths:
-        paths = [f'{root}/catalog/data.json', f'{root}/catalog/prices.json'] + sorted(glob.glob(f'{root}/catalog/extra/*.json'))
+        paths = ([f'{root}/catalog/data.json', f'{root}/catalog/prices.json'] + sorted(glob.glob(f'{root}/catalog/pending*.json'))
+                 + sorted(glob.glob(f'{root}/catalog/extra/*.json')))
     found = []
     for p in paths:
         if os.path.exists(p):

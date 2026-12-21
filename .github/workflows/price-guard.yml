@@ -5,7 +5,14 @@ on:
     paths:
       - catalog/data.json
       - catalog/prices.json
+      - catalog/pending*.json
       - catalog/extra/**
+      - catalog/index.html
+      - index.html
+      - assets/price-guard.js
+      - scripts/products.py
+      - scripts/seo.py
+      - scripts/seo_styles.py
       - scripts/pricing.py
       - scripts/price_guard.py
       - scripts/test_price_guard.py
@@ -20,5 +27,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: python -m unittest scripts/test_price_guard.py -v
       - run: python scripts/price_guard.py

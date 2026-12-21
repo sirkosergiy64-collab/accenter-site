@@ -32,6 +32,9 @@ SOC_HTML = '<!--SOC--><div class="soc" style="flex-basis:100%;width:100%;display
 
 def load():
     D = json.load(open('catalog/data.json', encoding='utf-8'))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from price_guard import strip   # ACC-01: аномальну ціну на сторінки стилів не виводимо
+    strip(D, 'catalog/data.json → seo_styles.py')
     try: H = set(json.load(open('catalog/hidden.json', encoding='utf-8')))
     except Exception: H = set()
     return [d for d in D if d['a'] not in H and d['p'] and d['p'][0][1] is not None]

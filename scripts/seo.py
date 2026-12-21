@@ -8,6 +8,9 @@ D = json.load(open('catalog/data.json', encoding='utf-8'))
 import glob as _g
 for _f in sorted(_g.glob('catalog/pending*.json')):
     D += json.load(open(_f, encoding='utf-8'))
+import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from price_guard import strip as _guard   # ACC-01: аномальну ціну на сторінки категорій не виводимо
+_guard(D, 'catalog/data.json + pending → seo.py')
 CATS = list(dict.fromkeys(d['c'] for d in D))
 TODAY = datetime.date.today().isoformat()
 
