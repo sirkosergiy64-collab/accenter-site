@@ -102,7 +102,11 @@ def nice(v):
 
 def apply(items):
     """Перераховує ціни на місці. Повертає (залишені, приховані артикули).
-    Моделі з позначкою v2 вже перераховані — їх не чіпаємо. Моделі без жодної ціни («за запитом») лишаються."""
+    Моделі з позначкою v2 вже перераховані — їх не чіпаємо. Моделі без жодної ціни («за запитом») лишаються.
+    Аномальні ціни (заглушки на кшталт ¥1 000 000 000) спершу прибирає price_guard (ACC-01)."""
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from price_guard import strip
+    strip(items, 'pricing.apply (catalog/extra, конвеєр)')
     keep, hid = [], []
     for x in items:
         if x.get('c') in HIDE_CATS: hid.append(x['a']); continue

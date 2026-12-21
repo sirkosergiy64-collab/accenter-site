@@ -1,0 +1,24 @@
+# ACC-01: перевірка цін перед злиттям — аномальна ціна (напр. заглушка ¥1 000 000 000 з 1688) не проходить у PR.
+name: Перевірка цін
+on:
+  pull_request:
+    paths:
+      - catalog/data.json
+      - catalog/prices.json
+      - catalog/extra/**
+      - scripts/pricing.py
+      - scripts/price_guard.py
+      - scripts/test_price_guard.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest scripts/test_price_guard.py -v
+      - run: python scripts/price_guard.py
