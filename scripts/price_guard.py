@@ -47,14 +47,18 @@ def problems(item, source):
     return out
 
 
-def strip(items, source, log=print):
-    """Прибирає аномальні варіанти на місці. Повертає список повідомлень."""
+def strip(items, source, log=print, keep_labels=False):
+    """Прибирає аномальні варіанти на місці. Повертає список повідомлень.
+    keep_labels=True: у модель пишеться _pl — початковий порядок розмірів, щоб старий вибір у кошику
+    (лише номер розміру) не підмінився сусіднім розміром. Лише для генерації сторінок, не для data.json."""
     msgs = []
     for x in items:
         bad = problems(x, source)
         if not bad:
             continue
         drop = {i for i, _ in bad}
+        if keep_labels:
+            x['_pl'] = [r[0] for r in x['p']]
         left = [r for i, r in enumerate(x['p']) if i not in drop]
         if any(v is not None for r in left for v in r[1:3]):
             x['p'] = left

@@ -106,11 +106,11 @@ class BrowserGuard(unittest.TestCase):
         self.assertEqual(out[0], NORMAL)                  # інша модель без змін
         self.assertEqual(out[1]['p'], CLEAN_P)            # нормальні розміри й ціни без змін
         self.assertEqual(out[1]['ps'], CLEAN_PS)
-        self.assertNotIn('450000000', json.dumps(out))
+        self.assertNotIn('450000000', json.dumps({k: v for k, v in out[1].items() if k != '_pl'}))
 
     def test_js_and_python_agree(self):
         py = json.loads(json.dumps([NORMAL, PEND]))
-        price_guard.strip(py, 'test', lambda m: None)
+        price_guard.strip(py, 'test', lambda m: None, keep_labels=True)
         self.assertEqual(js_guard([NORMAL, PEND]), py)
 
     def test_js_no_false_positives_on_live_data(self):
@@ -143,13 +143,78 @@ class GeneratedPages(unittest.TestCase):
                 r = subprocess.run([sys.executable, os.path.join('scripts', s)], cwd=d, capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stderr[-800:])
                 self.assertIn('DT-90002 · 240×100×75 см', r.stdout)
-            card = flat(read(os.path.join(d, 'catalog', 'm', 'DT-90002', 'index.html')))
+            raw_card = read(os.path.join(d, 'catalog', 'm', 'DT-90002', 'index.html'))
+            card = flat(raw_card)
             cat = flat(read(os.path.join(d, 'catalog', 'obidni-stoly', 'index.html')))
         for big in ('450000000', '400000000'):
             self.assertNotIn(big, card)
             self.assertNotIn(big, cat)
         for ok in ('$2850', '$4000', '$2500', '$3450'):   # нормальні розміри на картці з тими самими цінами
             self.assertIn(ok, card)
+        if shutil.which('node'):                         # картка теж пам'ятає розмір за назвою
+            m = re.search(r'L=(\[.*?\]),P=(\[.*?\]|null);(function vi\(s\)\{.*?return l==null\?-1:L\.indexOf\(l\)\})', raw_card)
+            self.assertTrue(m, 'немає vi() на картці')
+            code = 'const L=%s,P=%s;%s;process.stdout.write(JSON.stringify([vi({i:1}),vi({i:2}),vi({l:"220×100×75 см"}),vi({i:0})]))' % m.groups()
+            r = subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(r.stdout), [-1, 1, 1, 0])
+            self.assertIn('sv("l",L[', raw_card)
+
+
+# ---- Кошик зі збереженим вибором: розмір, прибраний заслоном, не підміняється сусіднім ----
+FIVE = {'a': 'DT-90003', 'n': 'Стіл', 'c': 'Обідні столи',
+        'p': [['160×80×75 см', 2850, 2850], ['180×80×75 см', 3100, 3100], ['200×100×75 см', 3650, 3650],
+              ['220×100×75 см', 4000, 4000], ['240×100×75 см', 450_000_000, 450_000_000]],
+        'ps': [[2500, 2500], [2700, 2700], [3150, 3150], [3450, 3450], [400_000_000, 400_000_000]]}
+
+
+def cart_lines(items, saved):
+    """Справжній код кошика з catalog/index.html (fvx, fvu, favLine) у Node: дані проходять заслін, потім кошик
+    рахує рядок для кожної моделі зі збереженим вибором saved = {артикул: {i, l}}."""
+    page = read(os.path.join(ROOT, 'catalog', 'index.html'))
+    i = page.index('const fvx='); j = page.index('function favPanel(')
+    code = ("const g=require(process.argv[1]);globalThis.window=globalThis;window.accVariant=g.accVariant;"
+            "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{const {items,saved}=JSON.parse(s);"
+            "const FQ=saved,fq=a=>FQ[a]||(FQ[a]={i:0,q:1});let DM='r';const esc=x=>x;" + page[i:j] +
+            "g(items);process.stdout.write(JSON.stringify(items.map(d=>{const L=favLine(d);return{lab:L.r[0],lo:L.lo,ix:fvx(d)}})))})")
+    r = subprocess.run(['node', '-e', code, os.path.join(ROOT, 'assets', 'price-guard.js')],
+                       input=json.dumps({'items': items, 'saved': saved}), capture_output=True, text=True)
+    if r.returncode:
+        raise AssertionError(r.stderr[-1500:])
+    return json.loads(r.stdout)
+
+
+@unittest.skipUnless(shutil.which('node'), 'потрібен Node.js')
+class CartSavedChoice(unittest.TestCase):
+    def test_saved_cut_size_is_unavailable_not_220(self):
+        # старий запис кошика: лише номер 4 (240×100) у початковому порядку
+        [L] = cart_lines([FIVE], {'DT-90003': {'i': 4, 'q': 1}})
+        self.assertEqual(L['ix'], -1)
+        self.assertIsNone(L['lo'])                       # ціни немає, у суму не йде
+        self.assertTrue(L['lab'].startswith('240×100×75 см'))
+        self.assertIn('недоступний', L['lab'])
+
+    def test_neighbour_choices_keep_their_prices(self):
+        for saved, lab, price in (({'i': 3}, '220×100×75 см', 4000), ({'i': 0}, '160×80×75 см', 2850),
+                                  ({'i': 9, 'l': '200×100×75 см'}, '200×100×75 см', 3650)):
+            [L] = cart_lines([FIVE], {'DT-90003': dict(saved, q=1)})
+            self.assertEqual((L['lab'], L['lo']), (lab, price), saved)
+
+    def test_cut_in_the_middle_does_not_shift(self):
+        mid = {'a': 'DT-90004', 'n': 'Стіл', 'c': 'Обідні столи',
+               'p': [['160×80×75 см', 2850, 2850], ['240×100×75 см', 450_000_000, 450_000_000], ['220×100×75 см', 4000, 4000]]}
+        a, b, c = (cart_lines([json.loads(json.dumps(mid))], {'DT-90004': s})[0] for s in ({'i': 1}, {'i': 2}, {'l': '220×100×75 см'}))
+        self.assertEqual(a['ix'], -1)                    # був вибраний 240 → недоступний
+        self.assertEqual((b['lab'], b['lo']), ('220×100×75 см', 4000))
+        self.assertEqual((c['lab'], c['lo']), ('220×100×75 см', 4000))
+
+    def test_model_without_cuts_behaves_as_before(self):
+        [L] = cart_lines([NORMAL], {'DT-90001': {'i': 0, 'q': 1}})
+        self.assertEqual((L['lab'], L['lo']), ('160×80 см', 2700))
+
+    def test_cart_select_saves_size_name(self):
+        page = read(os.path.join(ROOT, 'catalog', 'index.html'))
+        h = page[page.index("e.target.closest('.fvs')"):][:300]
+        self.assertIn('q.l=', h)
 
 
 if __name__ == '__main__':

@@ -31,6 +31,7 @@
     (items || []).forEach(function (x) {
       var b = problems(x); if (!b.length) return;
       var drop = {}; b.forEach(function (p) { drop[p[0]] = 1; if (g.console) console.warn('ЦІНА ВІДСІЧЕНА: ' + x.a + ' · ' + x.p[p[0]][0] + ' · ' + p[1]); });
+      x._pl = x.p.map(function (r) { return r[0]; });   // початковий порядок розмірів: для старих виборів у кошику
       var left = x.p.filter(function (r, i) { return !drop[i]; });
       if (left.some(function (r) { return r[1] != null || r[2] != null; })) {
         x.p = left; if (x.ps) x.ps = x.ps.filter(function (r, i) { return !drop[i]; });
@@ -38,6 +39,21 @@
     });
     return items;
   }
+  /* Який розмір моделі вибрано в кошику чи на картці. s — збережений вибір {i, l}: l — назва розміру,
+     i — номер (старі записи мали тільки номер у початковому порядку). Повертає номер у d.p або -1,
+     якщо вибраний розмір прибрано заслоном (тоді його показуємо недоступним, а не підставляємо сусідній). */
+  function accVariant(d, s) {
+    var L = (d.p || []).map(function (r) { return r[0]; });
+    s = s || {};
+    var l = s.l;
+    if (l == null) {
+      if (!d._pl) return Math.max(0, Math.min(s.i || 0, L.length - 1));   // нічого не прибрано: як було
+      l = d._pl[s.i || 0];
+      if (l == null) return -1;
+    }
+    return L.indexOf(l);
+  }
   g.accGuard = accGuard;
-  if (typeof module !== 'undefined') module.exports = accGuard;
+  g.accVariant = accVariant;
+  if (typeof module !== 'undefined') { module.exports = accGuard; module.exports.accVariant = accVariant; }
 })(typeof window !== 'undefined' ? window : globalThis);
