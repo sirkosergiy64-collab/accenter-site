@@ -1,0 +1,67 @@
+name: "Картки Мілано — нове завдання"
+# Крок 1 (немає ops/deepjob_add.enc): одноразовий ключ RSA → приватний у KV (2 доби), публічний у лог.
+# Крок 2 (є ops/deepjob_add.enc): розшифрувати нові моделі, додати в ops/deepjob.enc (items), order = лише нові, прибрати тимчасове.
+# Далі запускати deep.yml як зазвичай.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/deepadd.yml', 'ops/deepjob_add.enc']
+permissions:
+  contents: write
+concurrency: { group: deepadd, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      IMGKEY: ${{ secrets.IMGKEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: KV
+        working-directory: viz
+        run: |
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          [ -n "$ID" ] || { echo "KV не знайдено"; exit 1; }
+          echo "$ID" > /tmp/kvid
+      - name: Крок 1 — одноразовий ключ
+        if: hashFiles('ops/deepjob_add.enc') == ''
+        working-directory: viz
+        run: |
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/k.pem" 2>/dev/null
+          npx -y wrangler@4 kv key put tmp:deepadd --path "$RUNNER_TEMP/k.pem" --namespace-id "$(cat /tmp/kvid)" --ttl 172800 --remote 2>&1 | tail -1
+          echo "PUBLIC KEY:"; openssl pkey -in "$RUNNER_TEMP/k.pem" -pubout
+          rm -f "$RUNNER_TEMP/k.pem"
+      - name: Крок 2 — додати в завдання
+        if: hashFiles('ops/deepjob_add.enc') != ''
+        run: |
+          umask 077
+          T="$RUNNER_TEMP"
+          (cd viz && npx -y wrangler@4 kv key get tmp:deepadd --namespace-id "$(cat /tmp/kvid)" --remote > "$T/k.pem")
+          grep -q 'PRIVATE KEY' "$T/k.pem" || { echo "Ключ не знайдено в KV"; exit 1; }
+          openssl pkeyutl -decrypt -inkey "$T/k.pem" -pkeyopt rsa_padding_mode:oaep -in ops/deepjob_add.key.enc -out "$T/p.txt"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/p.txt" -in ops/deepjob_add.enc -out "$T/add.json"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/deepjob.enc -out "$T/job.json"
+          python3 - "$T/job.json" "$T/add.json" <<'PY'
+          import json, sys
+          J = json.load(open(sys.argv[1])); A = json.load(open(sys.argv[2]))
+          old = J.get('order_all') or J.get('order') or []
+          J.setdefault('items', {}).update(A['items'])
+          J['order_all'] = old + [a for a in A['order'] if a not in old]
+          J['order'] = A['order']
+          json.dump(J, open(sys.argv[1], 'w'), ensure_ascii=False)
+          print('items', len(J['items']), 'order', len(J['order']))
+          PY
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:IMGKEY -in "$T/job.json" -out ops/deepjob.enc
+          (cd viz && npx -y wrangler@4 kv key delete tmp:deepadd --namespace-id "$(cat /tmp/kvid)" --remote 2>&1 | tail -1)
+          rm -f "$T"/k.pem "$T"/p.txt "$T"/add.json "$T"/job.json
+          git rm -q ops/deepjob_add.enc ops/deepjob_add.key.enc
+          git config user.name "accenter-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add ops/deepjob.enc
+          git commit -m "Картки Мілано: нове завдання"
+          git pull --rebase -q && git push
