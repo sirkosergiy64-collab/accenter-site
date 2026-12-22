@@ -4,6 +4,7 @@ import json, os, re, html, shutil
 from urllib.parse import quote
 import sys as _s0; _s0.path.insert(0, 'scripts')
 from uah import uah, uah_n
+SM = 'ops/sitemap_all.xml'  # робочий список усіх адрес; sitemap.xml і його частини будує scripts/sitemaps.py
 
 SITE = 'https://accenter.agency'
 D = json.load(open('catalog/data.json', encoding='utf-8'))
@@ -419,10 +420,10 @@ for _p, _u in _RP.items():
         _stub('.' + _p.rstrip('/'), _u, '')
 
 # sitemap: доповнюємо сторінками моделей
-sm = open('sitemap.xml', encoding='utf-8').read()
+sm = open(SM, encoding='utf-8').read()
 sm = re.sub(r'\s*<url><loc>[^<]*/catalog/m/[^<]*</loc>.*?</url>', '', sm)
 today = re.search(r'<lastmod>([^<]+)</lastmod>', sm).group(1)
 add = ''.join(f'  <url><loc>{SITE}/catalog/m/{d["a"]}/</loc><lastmod>{today}</lastmod><priority>0.6</priority></url>\n' for d in D)
 sm = sm.replace('</urlset>', add + '</urlset>')
-open('sitemap.xml', 'w', encoding='utf-8').write(sm)
+open(SM, 'w', encoding='utf-8').write(sm)
 print('pages', len(D))

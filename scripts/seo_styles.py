@@ -6,6 +6,7 @@ from urllib.parse import quote
 sys.path.insert(0, 'scripts')
 from styles import STYLES
 from uah import uah
+SM = 'ops/sitemap_all.xml'  # робочий список усіх адрес; sitemap.xml і його частини будує scripts/sitemaps.py
 
 SITE = 'https://accenter.agency'
 TODAY = datetime.date.today().isoformat()
@@ -164,9 +165,9 @@ def build():
              f'cat={quote(c)}' + (f'&sc={sc}' if sc else '') + '&s=' + quote(n))
         urls.append(f'/stil/{sl}/{gs}/')
     # sitemap
-    sm = open('sitemap.xml', encoding='utf-8').read()
+    sm = open(SM, encoding='utf-8').read()
     add = ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{"0.8" if u.count("/") <= 3 else "0.7"}</priority></url>\n' for u in urls if f'{SITE}{u}<' not in sm)
-    open('sitemap.xml', 'w', encoding='utf-8').write(sm.replace('</urlset>', add + '</urlset>'))
+    open(SM, 'w', encoding='utf-8').write(sm.replace('</urlset>', add + '</urlset>'))
     return urls
 
 

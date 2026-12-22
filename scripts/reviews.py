@@ -79,7 +79,8 @@ out = f'''<!DOCTYPE html>
 </html>
 '''
 open('vidguky/index.html', 'w', encoding='utf-8').write(out)
-sm = open('sitemap.xml', encoding='utf-8').read()
+SM = 'ops/sitemap_all.xml'  # робочий список адрес; sitemap.xml будує scripts/sitemaps.py
+sm = open(SM, encoding='utf-8').read()
 if '/vidguky/' not in sm:
-    sm = sm.replace('</urlset>', f'<url><loc>{SITE}/vidguky/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>\n</urlset>'); open('sitemap.xml', 'w', encoding='utf-8').write(sm)
+    sm = sm.replace('</urlset>', f'<url><loc>{SITE}/vidguky/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>\n</urlset>'); open(SM, 'w', encoding='utf-8').write(sm)
 print('vidguky', sum(len(r['items']) for r in RV))

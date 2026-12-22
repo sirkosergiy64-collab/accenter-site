@@ -12,3 +12,5 @@ for f in glob.glob('**/*.html', recursive=True):
     i = s.rfind('</body>'); s = s[:i] + add + '\n' + s[i:]
     open(f, 'w', encoding='utf-8').write(s); n += 1
 print('chat added', n)
+import sys; sys.path.insert(0, 'scripts')
+import sitemaps  # останній крок: sitemap.xml (індекс) і частини з чесними датами — з ops/sitemap_all.xml

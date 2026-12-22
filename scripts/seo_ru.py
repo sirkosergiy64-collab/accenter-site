@@ -11,6 +11,7 @@ import ast, collections, glob, html, json, os, re, datetime
 from urllib.parse import quote
 import sys as _s0; _s0.path.insert(0, 'scripts')
 from uah import uah, uah_n
+SM = 'ops/sitemap_all.xml'  # робочий список усіх адрес; sitemap.xml і його частини будує scripts/sitemaps.py
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Спільні дані беремо прямо з seo.py (без його запуску), щоб російські сторінки не розходилися з українськими.
@@ -242,9 +243,9 @@ for s in done:   # одна сторона без пари — Google ігнор
     if s in bad: os.remove(f'ru/catalog/{s}/index.html')
 done = [s for s in done if s not in bad]
 # sitemap: додаємо російські адреси (seo.py переписує sitemap, тому запускаємо після нього)
-sm = open('sitemap.xml', encoding='utf-8').read()
+sm = open(SM, encoding='utf-8').read()
 sm = re.sub(r'  <url><loc>[^<]*/ru/[^<]*</loc>.*?</url>\n', '', sm)
 TODAY = datetime.date.today().isoformat()
 sm = sm.replace('</urlset>', ''.join(f'  <url><loc>{SITE}{ru_url(s)}</loc><lastmod>{TODAY}</lastmod><priority>0.7</priority></url>\n' for s in done) + '</urlset>')
-open('sitemap.xml', 'w', encoding='utf-8').write(sm)
+open(SM, 'w', encoding='utf-8').write(sm)
 print('ru pages:', done, '| без пари:', bad, '| не перекладено:', sorted(MISS)[:20])
