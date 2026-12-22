@@ -202,3 +202,4 @@ open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset 
     ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + _keep + '</urlset>\n')
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 print('pages:', slugs)
+import seo_ru  # російські версії головних категорій (/ru/) і hreflang на українських — після запису сторінок і sitemap

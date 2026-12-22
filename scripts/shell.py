@@ -48,6 +48,34 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           'document.addEventListener("keydown",function(e){if(e.key==="Escape"){axO(0);var q=document.getElementById("axq");if(q)q.hidden=true}});'
           'function axK(){var n=0;try{n=(JSON.parse(localStorage.getItem("accFav")||"[]")||[]).length}catch(_){}var b=document.getElementById("axkn");if(b){b.textContent=n;b.hidden=!n}}'
           'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><script src="/assets/cur.js?v=3" defer></script><script src="/assets/team.js?v=3" defer></script><script src="/assets/cart.js?v=1" defer></script><!--/SH-->')
+# Шапка для російських сторінок (/ru/, їх робить seo_ru.py): ті самі пункти російською; категорії з російською версією ведуть на /ru/.
+GROUPS_RU = [
+    ('Корпусная мебель', [('Буфеты и консоли', 'bufety'), ('Комоды', 'komody'), ('ТВ-тумбы', 'tv-tumby'),
+                          ('Шкафы и витрины', 'shafy-vitryny'), ('Туалетные столики', 'tualetni-stolyky')]),
+    ('Столы', [('Журнальные столики', 'zhurnalni-stoly'), ('Приставные столики', 'prystavni-stolyky'), ('Обеденные столы', 'obidni-stoly')]),
+    ('Мягкая мебель', [('Диваны', 'miaki-mebli/dyvany'), ('Кровати', 'miaki-mebli/lizhka'), ('Кресла', 'krisla')]),
+    ('Свет', [('Светильники', 'svitylnyky')]),
+    ('Декор и искусство', [('Картины', 'kartyny'), ('Декор и арт-объекты', 'dekor')]),
+    ('Ванная и терраса', [('Ванны и умывальники', 'santekhnika'), ('Мебель для террасы', 'terasa'), ('Огонь и гриль', 'vohon-i-hryl')]),
+]
+def menu_ru():
+    u = lambda s: f'/ru/catalog/{s}/' if os.path.exists(f'ru/catalog/{s}/index.html') else f'/catalog/{s}/'
+    g = ''.join(f'<details><summary>{t}</summary>' + ''.join(f'<a href="{u(s)}">{n}</a>' for n, s in L) + '</details>' for t, L in GROUPS_RU)
+    return ('<a href="/">Главная</a><a class="gold" href="/catalog/">Весь каталог</a>' + g +
+            '<a href="/interier/">Интерьер с ИИ</a><a href="/vidguky/">Отзывы и видео</a><a href="/catalog/?fav">Корзина</a><div class="sep"></div>'
+            '<a href="/pro-nas/">О нас и как мы работаем</a><a href="/fabryky/">Почему напрямую с фабрик</a><a href="/perevirka/">Проверка фабрик</a><a href="/dostavka/">Доставка и оплата</a><a href="/garantiya/">Гарантия, обмен и возврат</a>'
+            '<a href="/faq/">Вопросы и ответы</a><a href="/designers/">Дизайнерам и агентствам</a><a href="https://t.me/accentr_home">Telegram-канал с новинками</a><a href="/privacy/">Политика конфиденциальности</a><a href="/oferta/">Публичная оферта</a>'
+            '<div class="sep"></div><div class="ct">'
+            f'<a href="tel:{PH}">073 505 85 04</a><a href="{TG}">Telegram · @accentrua</a><a href="{VB}">Viber · 073 505 85 04</a></div>'
+            '<p class="axn">Если Viber не открывается из Instagram, откройте сайт в браузере (⋯ → «Открыть в браузере») или напишите в Telegram.</p>')
+HEADER_RU = HEADER.replace(menu(), menu_ru())
+for _uk, _ru in [('Accenter — на головну', 'Accenter — на главную'), ('aria-label="Контакти"', 'aria-label="Контакты"'),
+                 ('Зв’язатися з нами', 'Связаться с нами'), ('aria-label="Кошик"', 'aria-label="Корзина"'), ('Подзвонити · ', 'Позвонить · '),
+                 ('Якщо Viber не відкривається з Instagram — відкрийте сайт у браузері або напишіть у Telegram.',
+                  'Если Viber не открывается из Instagram — откройте сайт в браузере или напишите в Telegram.'),
+                 ('aria-label="Закрити"', 'aria-label="Закрыть"')]:
+    assert _uk in HEADER_RU, _uk
+    HEADER_RU = HEADER_RU.replace(_uk, _ru)
 CSS = '<link rel="stylesheet" href="/assets/shell.css?v=6">'
 # Застосунок (PWA): маніфест, іконка для iPhone, реєстрація service worker (assets/app.js).
 PWA = '<!--PWA--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Accenter"><script src="/assets/app.js?v=1" defer></script><!--/PWA-->'
@@ -69,6 +97,6 @@ for f in glob.glob('**/*.html', recursive=True):
     PRE = '<meta name="theme-color" content="#1d1a16"><style id="pre">html{background:#f7f5f1}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}</style>'
     s = re.sub(r'<meta name="theme-color" content="#1d1a16"><style id="pre">.*?</style>', '', s, flags=re.S)
     if '<head>' in s: s = s.replace('<head>', '<head>' + PRE, 1)
-    m = re.search(r'<body[^>]*>', s); s = s[:m.end()] + '\n' + HEADER + s[m.end():]
+    m = re.search(r'<body[^>]*>', s); s = s[:m.end()] + '\n' + (HEADER_RU if f.startswith('ru/') else HEADER) + s[m.end():]
     if s != s0: open(f, 'w', encoding='utf-8').write(s); n += 1
 print('shell', n)
