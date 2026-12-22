@@ -1,0 +1,61 @@
+name: "Панель менеджера — нові моделі"
+# Крок 1 (немає ops/mgr_add.enc): одноразовий ключ RSA → приватний у KV (2 доби), публічний у лог; схема даних без значень.
+# Крок 2 (є ops/mgr_add.enc): розшифрувати нові моделі, додати в дані панелі, KV, перешифрувати ops/mgr.enc, прибрати тимчасове.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/mgradd.yml', 'ops/mgr_add.enc']
+permissions:
+  contents: write
+concurrency: { group: mgradd, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      IMGKEY: ${{ secrets.IMGKEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: KV
+        working-directory: viz
+        run: |
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          [ -n "$ID" ] || { echo "KV не знайдено"; exit 1; }
+          echo "$ID" > /tmp/kvid
+      - name: Схема даних панелі (без значень)
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/mgr.enc -out "$RUNNER_TEMP/b.json"
+          python3 scripts/mgr_add.py schema "$RUNNER_TEMP/b.json"
+      - name: Крок 1 — одноразовий ключ
+        if: hashFiles('ops/mgr_add.enc') == ''
+        working-directory: viz
+        run: |
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/k.pem" 2>/dev/null
+          npx -y wrangler@4 kv key put tmp:mgradd --path "$RUNNER_TEMP/k.pem" --namespace-id "$(cat /tmp/kvid)" --ttl 172800 --remote 2>&1 | tail -1
+          echo "PUBLIC KEY:"; openssl pkey -in "$RUNNER_TEMP/k.pem" -pubout
+          rm -f "$RUNNER_TEMP/k.pem" "$RUNNER_TEMP/b.json"
+      - name: Крок 2 — додати моделі
+        if: hashFiles('ops/mgr_add.enc') != ''
+        run: |
+          umask 077
+          T="$RUNNER_TEMP"
+          (cd viz && npx -y wrangler@4 kv key get tmp:mgradd --namespace-id "$(cat /tmp/kvid)" --remote > "$T/k.pem")
+          grep -q 'PRIVATE KEY' "$T/k.pem" || { echo "Ключ не знайдено в KV"; exit 1; }
+          openssl pkeyutl -decrypt -inkey "$T/k.pem" -pkeyopt rsa_padding_mode:oaep -in ops/mgr_add.key.enc -out "$T/p.txt"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/p.txt" -in ops/mgr_add.enc -out "$T/d.json"
+          python3 scripts/mgr_add.py merge "$T/b.json" "$T/d.json" "$T/full.json" "$T/ch.json"
+          (cd viz && npx -y wrangler@4 kv bulk put "$T/ch.json" --namespace-id "$(cat /tmp/kvid)" --remote 2>&1 | tail -2)
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:IMGKEY -in "$T/full.json" -out ops/mgr.enc
+          (cd viz && npx -y wrangler@4 kv key delete tmp:mgradd --namespace-id "$(cat /tmp/kvid)" --remote 2>&1 | tail -1)
+          rm -f "$T"/k.pem "$T"/p.txt "$T"/d.json "$T"/full.json "$T"/ch.json "$T"/b.json
+          git rm -q ops/mgr_add.enc ops/mgr_add.key.enc
+          git config user.name "accenter-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add ops/mgr.enc
+          git commit -m "Панель менеджера: дані для нових моделей"
+          git pull --rebase -q && git push
