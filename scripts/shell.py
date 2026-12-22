@@ -47,7 +47,7 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           'document.addEventListener("click",function(e){var q=document.getElementById("axq");if(q&&!q.hidden&&!q.contains(e.target))q.hidden=true});'
           'document.addEventListener("keydown",function(e){if(e.key==="Escape"){axO(0);var q=document.getElementById("axq");if(q)q.hidden=true}});'
           'function axK(){var n=0;try{n=(JSON.parse(localStorage.getItem("accFav")||"[]")||[]).length}catch(_){}var b=document.getElementById("axkn");if(b){b.textContent=n;b.hidden=!n}}'
-          'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><script src="/assets/cur.js?v=3" defer></script><script src="/assets/team.js?v=3" defer></script><script src="/assets/cart.js?v=1" defer></script><!--/SH-->')
+          'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><script src="/assets/cur.js?v=3" defer></script><script src="/assets/team.js?v=3" defer></script><script src="/assets/cart.js?v=1" defer></script><script src="/assets/lead.js?v=1" defer></script><!--/SH-->')
 # Шапка для російських сторінок (/ru/, їх робить seo_ru.py): ті самі пункти російською; категорії з російською версією ведуть на /ru/.
 GROUPS_RU = [
     ('Корпусная мебель', [('Буфеты и консоли', 'bufety'), ('Комоды', 'komody'), ('ТВ-тумбы', 'tv-tumby'),
