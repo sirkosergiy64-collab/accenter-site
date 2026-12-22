@@ -60,10 +60,7 @@ def style_links(cat, sub):
     return '<section class="wrap more"><h2>За стилем</h2><div class="links">' + ''.join(f'<a href="/stil/{sl}/{g[1]}/">{esc(g[2])} {esc(_IN.get(n, n))}</a>' for n, sl, g in L) + '<a href="/stil/">Усі стилі →</a></div></section>'
 fmt = lambda n: f'{n:,}'.replace(',', ' ')
 RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
-SHIP = {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': 0, 'currency': 'USD'},
-        'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'UA', 'addressRegion': 'Львівська область'},
-        'deliveryTime': {'@type': 'ShippingDeliveryTime', 'handlingTime': {'@type': 'QuantitativeValue', 'minValue': 0, 'maxValue': 21, 'unitCode': 'DAY'},
-                         'transitTime': {'@type': 'QuantitativeValue', 'minValue': 30, 'maxValue': 75, 'unitCode': 'DAY'}}}  # ціна вже з доставкою до Львова
+# shippingDetails не додаємо: Google вимагає в ньому термін доставки (deliveryTime), а реального терміну поки немає (Сергій, 22.12)
 def price(a, b): return 'за запитом' if a is None else f'${fmt(a)}' if a == b else f'від ${fmt(a)}'
 def pl(n,a,b,c):
     m,h=n%10,n%100
@@ -135,7 +132,7 @@ def page(cat, slug, h1, kw, where, sub=None):
             '@type': 'Product', 'name': d['n'], 'description': (d.get('x') or d.get('d') or d['n'])[:300], 'sku': d['a'], 'image': f'{SITE}/catalog/img/{d["a"]}.jpg',
             'brand': {'@type': 'Brand', 'name': 'Accenter'},
             **({'offers': {'@type': 'Offer', 'priceCurrency': 'USD', 'price': min(r[1] for r in d['p']),
-                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'shippingDetails': SHIP, 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
+                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
             for n, d in enumerate(items)]}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Accenter', 'item': SITE + '/'},

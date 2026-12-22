@@ -34,10 +34,7 @@ esc = lambda s: html.escape(str(s), quote=True)
 fmt = lambda n: f'{round(n):,}'.replace(',', ' ')
 
 RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
-SHIP = {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': 0, 'currency': 'USD'},
-        'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'UA', 'addressRegion': 'Львівська область'},
-        'deliveryTime': {'@type': 'ShippingDeliveryTime', 'handlingTime': {'@type': 'QuantitativeValue', 'minValue': 0, 'maxValue': 21, 'unitCode': 'DAY'},
-                         'transitTime': {'@type': 'QuantitativeValue', 'minValue': 30, 'maxValue': 75, 'unitCode': 'DAY'}}}  # ціна вже з доставкою до Львова
+# shippingDetails не додаємо: Google вимагає в ньому термін доставки (deliveryTime), а реального терміну поки немає (Сергій, 22.12)
 def dims(label, cat):
     df = DEF.get(cat, [100, 50, 80])
     n = [float(x.replace(',', '.')) for x in re.findall(r'\d+(?:[.,]\d+)?', label)]
@@ -332,9 +329,12 @@ def page(d, rel):
                    f'<p class="ds">{esc(r.get("d", ""))}</p><p>{duo(r)}</p></div></article>' for r in rel)
     desc = f'{n} ({a}) — {d.get("x") or d.get("d", "")}'[:240].rstrip('.') + f'. {'Ціна за запитом.' if nop else f'Ціна від ${fmt(lo)} з доставкою до Львова.'} Виготовлення під замовлення, доставка в Україну та Європу.'
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': n, 'sku': a, 'description': desc,
-          'image': f'{SITE}/catalog/img/{a}.jpg', 'brand': {'@type': 'Brand', 'name': 'Accenter'}, 'category': cat,
-          **({} if nop else {'offers': {'@type': 'AggregateOffer', 'priceCurrency': 'USD', 'lowPrice': lo, 'highPrice': max(r[2] for r in d['p']),
-                     'offerCount': len(d['p']), 'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{a}/', 'shippingDetails': SHIP, 'hasMerchantReturnPolicy': RET}})}
+          'image': f'{SITE}/catalog/img/{a}.jpg', 'brand': {'@type': 'Brand', 'name': 'Accenter'},  # category не даємо: Google чекає тут свою таксономію товарів
+          **({} if nop else {'offers': {'@type': 'Offer', 'priceCurrency': 'USD', 'price': lo,  # Offer (не AggregateOffer): лише так товар може потрапити у вкладку «Покупки»
+                     'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{a}/', 'hasMerchantReturnPolicy': RET}})}
+    _bl = [('Головна', SITE + '/'), ('Каталог', SITE + '/catalog/')] + ([(cat, f'{SITE}/catalog/{slug}/')] if slug else []) + [(n, f'{SITE}/catalog/m/{a}/')]
+    bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': t, 'item': u} for i, (t, u) in enumerate(_bl)]}
     return f'''<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -348,6 +348,7 @@ def page(d, rel):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(bc, ensure_ascii=False)}</script>
 </head>
 <body>
 <nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/">Каталог</a></div></nav>
@@ -394,17 +395,26 @@ for d in D:
     open(f'catalog/m/{d["a"]}/index.html', 'w', encoding='utf-8').write(page(d, common))
 
 # знятим моделям — сторінка-перехід замість 404 (catalog/removed.json: {артикул: slug категорії})
+# Миттєвий meta refresh (0 с) Google вважає постійним перенаправленням, тому без noindex.
+def _stub(path, url, label):
+    os.makedirs(path, exist_ok=True)
+    open(f'{path}/index.html', 'w', encoding='utf-8').write(
+        f'<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<meta http-equiv="refresh" content="0;url={url}"><link rel="canonical" href="{SITE}{url}"><title>Сторінку перенесено — Accenter</title>'
+        '<style>body{font:16px/1.6 Inter,system-ui,sans-serif;background:#f6f3ee;color:#1d1a16;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center;padding:24px}a{color:#9a7a3e;font-weight:600}</style></head>'
+        f'<body><div><p style="font-size:13px;color:#8a8175">{label}</p><h1 style="font:400 26px Georgia,serif">Цієї сторінки вже немає</h1><p>Переходимо до актуальних моделей…</p><p><a href="{url}">Дивитися каталог →</a></p></div></body></html>')
+
 _RM = json.load(open('catalog/removed.json', encoding='utf-8')) if os.path.exists('catalog/removed.json') else {}
 _have = {d['a'] for d in D}
 for _a, _slug in _RM.items():
     if _a in _have: continue
-    os.makedirs(f'catalog/m/{_a}', exist_ok=True)
-    _u = f'/catalog/{_slug}/' if _slug else '/catalog/'
-    open(f'catalog/m/{_a}/index.html', 'w', encoding='utf-8').write(
-        f'<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-        f'<meta http-equiv="refresh" content="2;url={_u}"><link rel="canonical" href="{SITE}{_u}"><title>Модель знято з каталогу — Accenter</title>'
-        '<style>body{font:16px/1.6 Inter,system-ui,sans-serif;background:#f6f3ee;color:#1d1a16;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center;padding:24px}a{color:#9a7a3e;font-weight:600}</style></head>'
-        f'<body><div><p style="font-size:13px;color:#8a8175">{_a}</p><h1 style="font:400 26px Georgia,serif">Цю модель знято з каталогу</h1><p>Переходимо до актуальних моделей…</p><p><a href="{_u}">Дивитися каталог →</a></p></div></body></html>')
+    _stub(f'catalog/m/{_a}', f'/catalog/{_slug}/' if _slug else '/catalog/', _a)
+
+# інші зниклі адреси (напр. стиль × категорія, де не лишилось моделей): {"/шлях/": "/куди/"}
+_RP = json.load(open('catalog/removed_paths.json', encoding='utf-8')) if os.path.exists('catalog/removed_paths.json') else {}
+for _p, _u in _RP.items():
+    if not os.path.exists('.' + _p + 'index.html'):
+        _stub('.' + _p.rstrip('/'), _u, '')
 
 # sitemap: доповнюємо сторінками моделей
 sm = open('sitemap.xml', encoding='utf-8').read()
