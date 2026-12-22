@@ -9,6 +9,8 @@
 Запуск: автоматично в кінці seo.py (або окремо: python3 scripts/seo_ru.py після seo.py). Потім, як завжди, shell.py."""
 import ast, collections, glob, html, json, os, re, datetime
 from urllib.parse import quote
+import sys as _s0; _s0.path.insert(0, 'scripts')
+from uah import uah, uah_n
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Спільні дані беремо прямо з seo.py (без його запуску), щоб російські сторінки не розходилися з українськими.
@@ -16,7 +18,7 @@ _SRC = ast.parse(open('scripts/seo.py', encoding='utf-8').read())
 _L = {t.id: n.value for n in _SRC.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
 _lit = lambda k: ast.literal_eval(_L[k])
 SITE, PIN, TILES, SOC_UK = _lit('SITE'), _lit('PIN'), _lit('TILES'), _lit('SOC_HTML')
-RET, SHIP = _lit('RET'), _lit('SHIP')
+RET = _lit('RET')
 SUBS = {'Світильники': ('svitylnyky', _lit('LSUB')), 'Крісла': ('krisla', _lit('KSUB')), 'Меблі для тераси': ('terasa', _lit('TSUB')),
         'Вогонь і гриль': ('vohon-i-hryl', _lit('FSUB')), "М'які меблі": ('miaki-mebli', _lit('MSUB'))}
 
@@ -145,9 +147,9 @@ def page(cat, sub, slug, h1, kw, where):
     if not items: return None
     mats, stys = tags(items, 'mt', 3), tags(items, 's', 3)
     lo = low(items)
-    title = f'{kw} — цены от ${fmt(lo)} | Accenter'
+    title = f'{kw} — цены от {uah(lo)} | Accenter'
     hw = f'{h1} {where}'.strip()   # «Огонь и гриль на террасу» звучить погано — там where порожній
-    desc = (f'{hw}: цены от ${fmt(lo)}. Материалы: {", ".join(mats)}. '
+    desc = (f'{hw}: цены от {uah(lo)}. Материалы: {", ".join(mats)}. '
             f'Стили: {", ".join(stys)}. Изготовление под заказ, доставка в Украину и Европу.')
     lead = (f'{hw} — цены от ${fmt(lo)}. Самые частые материалы: {", ".join(mats)}; '
             f'стили: {", ".join(stys)}. Изготавливаем под заказ: изменим размер, цвет или отделку. '
@@ -163,8 +165,8 @@ def page(cat, sub, slug, h1, kw, where):
         'itemListElement': [{'@type': 'ListItem', 'position': n + 1, 'item': {
             '@type': 'Product', 'name': name_ru(d['n']), 'sku': d['a'], 'image': f'{SITE}/catalog/img/{d["a"]}.jpg',
             'brand': {'@type': 'Brand', 'name': 'Accenter'},
-            **({'offers': {'@type': 'Offer', 'priceCurrency': 'USD', 'price': min(r[1] for r in d['p']),
-                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'shippingDetails': SHIP, 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
+            **({'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(min(r[1] for r in d['p'])),
+                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
             for n, d in enumerate(items)]}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Accenter', 'item': SITE + '/'},

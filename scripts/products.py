@@ -2,6 +2,8 @@
 Запуск після seo.py: python3 scripts/products.py"""
 import json, os, re, html, shutil
 from urllib.parse import quote
+import sys as _s0; _s0.path.insert(0, 'scripts')
+from uah import uah, uah_n
 
 SITE = 'https://accenter.agency'
 D = json.load(open('catalog/data.json', encoding='utf-8'))
@@ -327,10 +329,10 @@ def page(d, rel):
     relh = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg?v={r.get("iv","")}" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
                    f'<div><span class="art">{esc(r["a"])}</span><h2><a href="/catalog/m/{esc(r["a"])}/" style="text-decoration:none">{esc(r["n"])}</a></h2>'
                    f'<p class="ds">{esc(r.get("d", ""))}</p><p>{duo(r)}</p></div></article>' for r in rel)
-    desc = f'{n} ({a}) — {d.get("x") or d.get("d", "")}'[:240].rstrip('.') + f'. {'Ціна за запитом.' if nop else f'Ціна від ${fmt(lo)} з доставкою до Львова.'} Виготовлення під замовлення, доставка в Україну та Європу.'
+    desc = f'{n} ({a}) — {d.get("x") or d.get("d", "")}'[:240].rstrip('.') + f'. {'Ціна за запитом.' if nop else f'Ціна від {uah(lo)} з доставкою до Львова.'} Виготовлення під замовлення, доставка в Україну та Європу.'
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': n, 'sku': a, 'description': desc,
           'image': f'{SITE}/catalog/img/{a}.jpg', 'brand': {'@type': 'Brand', 'name': 'Accenter'},  # category не даємо: Google чекає тут свою таксономію товарів
-          **({} if nop else {'offers': {'@type': 'Offer', 'priceCurrency': 'USD', 'price': lo,  # Offer (не AggregateOffer): лише так товар може потрапити у вкладку «Покупки»
+          **({} if nop else {'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(lo),  # Offer (не AggregateOffer): лише так товар може потрапити у вкладку «Покупки»
                      'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{a}/', 'hasMerchantReturnPolicy': RET}})}
     _bl = [('Головна', SITE + '/'), ('Каталог', SITE + '/catalog/')] + ([(cat, f'{SITE}/catalog/{slug}/')] if slug else []) + [(n, f'{SITE}/catalog/m/{a}/')]
     bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -340,7 +342,7 @@ def page(d, rel):
 <head>
 {GTAG}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(n)} {esc(a)} — {'ціна за запитом' if nop else f'ціна від ${fmt(lo)}'} | Accenter</title>
+<title>{esc(n)} {esc(a)} — {'ціна за запитом' if nop else f'ціна від {uah(lo)}'} | Accenter</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{SITE}/catalog/m/{a}/">
 <meta property="og:title" content="{esc(n)} — Accenter"><meta property="og:image" content="{SITE}/catalog/img/{a}.jpg"><meta property="og:url" content="{SITE}/catalog/m/{a}/">

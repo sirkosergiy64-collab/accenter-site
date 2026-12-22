@@ -5,6 +5,7 @@ import json, os, html, datetime, sys
 from urllib.parse import quote
 sys.path.insert(0, 'scripts')
 from styles import STYLES
+from uah import uah
 
 SITE = 'https://accenter.agency'
 TODAY = datetime.date.today().isoformat()
@@ -141,8 +142,8 @@ def build():
         sub = ''.join(f'<a href="/stil/{sl}/{g[1]}/">{esc(g[2])}<b>{k}</b></a>' for _, _, g, k in cl)
         oth = ''.join(f'<a href="/stil/{s2}/">{esc(n2)}</a>' for n2, s2, *_ in live if s2 != sl)
         syn = ', '.join(a for a in al if a.lower() != n.lower())
-        page(f'/stil/{sl}/', f'Меблі {IN[n]} — купити, ціни від ${fmt(lo(it))} | Accenter',
-             f'Меблі {IN[n]} ({syn}): дивани, столи, світильники й декор. {len(it)} моделей, ціни від ${fmt(lo(it))}, доставка в Україну.',
+        page(f'/stil/{sl}/', f'Меблі {IN[n]} — купити, ціни від {uah(lo(it))} | Accenter',
+             f'Меблі {IN[n]} ({syn}): дивани, столи, світильники й декор. {len(it)} моделей, ціни від {uah(lo(it))}, доставка в Україну.',
              f'Меблі {IN[n]}', [('Головна', '/'), ('Стилі', '/stil/'), (n, f'/stil/{sl}/')],
              f'{intro} Також шукають як: {syn}.', its,
              (f'<h2>За типом меблів</h2><div class="slinks">{sub}</div>' if sub else '') + f'<h2>Інші стилі</h2><div class="slinks">{oth}</div>',
@@ -154,8 +155,8 @@ def build():
         al = next(a for nn, s2, a, *_ in STYLES if nn == n)
         sib = ''.join(f'<a href="/stil/{sl}/{g2[1]}/">{esc(g2[2])}<b>{k2}</b></a>' for n2, s2, g2, k2 in C if s2 == sl and g2[1] != gs)
         same = ''.join(f'<a href="/stil/{s2}/{gs}/">{esc(gn)} {esc(IN[n2])}</a>' for n2, s2, g2, k2 in C if g2[1] == gs and s2 != sl)
-        page(f'/stil/{sl}/{gs}/', f'{gn} {IN[n]} — купити, ціни від ${fmt(lo(it))} | Accenter',
-             f'{gn} {IN[n]} ({", ".join(al[:3])}): {len(it)} моделей, ціни від ${fmt(lo(it))}. Виготовлення під замовлення, доставка в Україну та Європу.',
+        page(f'/stil/{sl}/{gs}/', f'{gn} {IN[n]} — купити, ціни від {uah(lo(it))} | Accenter',
+             f'{gn} {IN[n]} ({", ".join(al[:3])}): {len(it)} моделей, ціни від {uah(lo(it))}. Виготовлення під замовлення, доставка в Україну та Європу.',
              f'{gn} {IN[n]}', [('Головна', '/'), ('Стилі', '/stil/'), (n, f'/stil/{sl}/'), (gn, f'/stil/{sl}/{gs}/')],
              f'{gn} {IN[n]} — {len(it)} моделей з фабрик, що виготовляють меблі для дизайнерських проєктів. '
              + next(intro for nn, *_, intro in STYLES if nn == n), it,

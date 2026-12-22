@@ -2,6 +2,8 @@
 Запуск з кореня репозиторію: python3 scripts/seo.py"""
 import json, os, re, html, collections, datetime
 from urllib.parse import quote
+import sys as _s0; _s0.path.insert(0, 'scripts')
+from uah import uah, uah_n
 
 SITE = 'https://accenter.agency'
 D = json.load(open('catalog/data.json', encoding='utf-8'))
@@ -89,24 +91,33 @@ LSUB = [('lyustry', 'Люстри та підвіси', 'Дизайнерськ�
         ('bra', 'Бра', 'Дизайнерські бра'), ('nastilni', 'Настільні лампи', 'Дизайнерські настільні лампи'), ('nichnyky', 'Нічники', 'Дизайнерські нічники')]
 KSUB = [('ofisni', 'Офісні крісла', 'Дизайнерські офісні крісла'), ('dlia-vidpochynku', 'Крісла для відпочинку', 'Лаунж-крісла для відпочинку'),
         ('obidni', 'Обідні крісла', 'Обідні крісла та стільці')]
-INTRO = {'santekhnika/smola': 'Ванни й умивальники зі смоли — прозорі, зі світлом, що проходить крізь матеріал. Форми: овальні, круглі, у формі човна чи мушлі, з рельєфом води, а також умивальники-колони з прозорою чашею. Кольори: бурштиновий, винний, блакитний, синій, оливковий, димчастий та інші — відтінок підбираємо під ваш інтер\'єр. Смола — сучасний матеріал: легша за камінь, гладка й тепла на дотик.'}
+INTRO = {'komody': 'У каталозі є сучасні, мінімалістичні та класичні комоди. Класичні моделі з вигнутими фасадами, різьбленням, ручним розписом, золоченням і перламутровою мушлею зібрані в добірці «Класичні комоди».',
+         'komody/klasychni': 'Класичний комод пасує до спальні чи вітальні в класичному стилі або в неокласиці. Тут зібрані моделі з вигнутими фасадами, різьбленим карнизом, канелюрами, ручним розписом і сусальним золотом, а також комоди з фасадами з натуральної перламутрової мушлі. Кожен комод виготовляємо під замовлення, тож розмір, колір і оздоблення можна змінити.',
+         'santekhnika/smola': 'Ванни й умивальники зі смоли — прозорі, зі світлом, що проходить крізь матеріал. Форми: овальні, круглі, у формі човна чи мушлі, з рельєфом води, а також умивальники-колони з прозорою чашею. Кольори: бурштиновий, винний, блакитний, синій, оливковий, димчастий та інші — відтінок підбираємо під ваш інтер\'єр. Смола — сучасний матеріал: легша за камінь, гладка й тепла на дотик.'}
 PIN = {'Крісла': ('CS-15061',), 'Світильники': ('LT-C9016',), 'Сантехніка': ('VN-01002',), 'Меблі для тераси': ('TR-01003',), 'Вогонь і гриль': ('FG-01026',), "М'які меблі": ('SF-01010', 'LZ-01019')}  # перша модель у категорії (і фото для соцмереж)
 BSUB = [('vanny', 'Ванни', 'Окремостоячі ванни з литого каменю'), ('smola', 'Зі смоли', 'Прозорі ванни й умивальники зі смоли'), ('umyvalnyky', 'Накладні умивальники', 'Накладні умивальники'), ('pidlohovi', 'Підлогові умивальники', 'Підлогові умивальники-колони')]
 TSUB = [('dyvany', 'Дивани й комплекти', 'Садові дивани та комплекти'), ('obidni', 'Обідні групи', 'Обідні групи для тераси'), ('krisla', 'Крісла', 'Садові крісла для відпочинку'), ('shezlonhy', 'Шезлонги', 'Шезлонги для басейну'), ('lizhka', 'Вуличні ліжка', 'Вуличні ліжка й дейбеди'), ('hoidalky', 'Гойдалки й підвісні крісла', 'Садові гойдалки та підвісні крісла'), ('parasoli', 'Парасолі', 'Садові парасолі')]
 FSUB = [('kukhni', 'Вуличні кухні', 'Вуличні кухні та барбекю-острови'), ('hryli', 'Грилі й барбекю', 'Газові, вугільні й аргентинські грилі'), ('kamado', 'Камадо', 'Керамічні грилі камадо'), ('pechi', 'Печі для піци', 'Печі для піци на дровах і газі'), ('vohnyshcha', 'Вогнища й каміни', 'Чаші для вогню, вуличні каміни й обігрівачі')]
 MSUB = [('dyvany', 'Дивани', 'Сучасні дивани'), ('kutovi', 'Кутові та модульні', 'Кутові та модульні дивани'), ('lizhka', 'Ліжка', 'Двоспальні ліжка')]
-SUBS = {'Світильники': ('svitylnyky', LSUB), 'Крісла': ('krisla', KSUB), 'Сантехніка': ('santekhnika', BSUB), 'Меблі для тераси': ('terasa', TSUB), 'Вогонь і гриль': ('vohon-i-hryl', FSUB), "М'які меблі": ('miaki-mebli', MSUB)}   # категорія → (slug, підкатегорії)
+KOMSUB = [('klasychni', 'Класичні', 'Класичні комоди')]
+# підсторінки, які відбирають моделі за стилем (поле st), а не за підкатегорією sc
+STSUB = {('Комоди', 'klasychni'): {'Класика', 'Неокласика'}}
+def insub(d, cat, sub):
+    if sub is None: return True
+    if (cat, sub) in STSUB: return bool(STSUB[(cat, sub)] & set(d.get('st') or []))
+    return d.get('sc') == sub
+SUBS = {'Світильники': ('svitylnyky', LSUB), 'Крісла': ('krisla', KSUB), 'Сантехніка': ('santekhnika', BSUB), 'Меблі для тераси': ('terasa', TSUB), 'Вогонь і гриль': ('vohon-i-hryl', FSUB), "М'які меблі": ('miaki-mebli', MSUB), 'Комоди': ('komody', KOMSUB)}   # категорія → (slug, підкатегорії)
 def lchips(sub, cat='Світильники'):
     base, SUB = SUBS[cat]
     L = [x for x in json.load(open('catalog/data.json', encoding='utf-8')) if x['c'] == cat]
-    a = [(base, 'Усі', len(L), sub is None)] + [(f'{base}/{k}', n, sum(1 for x in L if x.get('sc') == k), sub == k) for k, n, _ in SUB]
+    a = [(base, 'Усі', len(L), sub is None)] + [(f'{base}/{k}', n, sum(1 for x in L if insub(x, cat, k)), sub == k) for k, n, _ in SUB]
     return '<div class="chips">' + ''.join(f'<a href="/catalog/{u}/"{" class=on" if on else ""}>{n}</a>' for u, n, c, on in a if c) + '</div>'
 def pl(n):
     return 'модель' if n % 10 == 1 and n % 100 != 11 else ('моделі' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'моделей')
 GTAG = open('scripts/gtag.html', encoding='utf-8').read()
 
 def page(cat, slug, h1, kw, where, sub=None):
-    items = [d for d in D if d['c'] == cat and (sub is None or d.get('sc') == sub)]
+    items = [d for d in D if d['c'] == cat and insub(d, cat, sub)]
     items.sort(key=lambda d: d['a'] not in PIN.get(cat, ()))  # закріплені моделі — першими
     if not items: return None
     chips = lchips(sub, cat) if cat in SUBS else ''
@@ -114,8 +125,8 @@ def page(cat, slug, h1, kw, where, sub=None):
     mats = [m if m.isupper() or '/' in m else m.lower() for m in top(items, 'mt', 3)]
     stys = [s.lower() for s in top(items, 's', 3)]
     lo = low(items)
-    title = f'{kw} — ціни від ${fmt(lo)} | Accenter'
-    desc = (f'{h1} {where}: ціни від ${fmt(lo)}. Матеріали: {", ".join(mats)}. '
+    title = f'{kw} — ціни від {uah(lo)} | Accenter'
+    desc = (f'{h1} {where}: ціни від {uah(lo)}. Матеріали: {", ".join(mats)}. '
             f'Стилі: {", ".join(stys)}. Виготовлення під замовлення, доставка в Україну та Європу.')
     lead = (f'{h1} {where} — ціни від ${fmt(lo)}. Найчастіші матеріали: {", ".join(mats)}; '
             f'стилі: {", ".join(stys)}. Виготовляємо під замовлення: змінимо розмір, колір чи оздоблення. '
@@ -131,7 +142,7 @@ def page(cat, slug, h1, kw, where, sub=None):
         'itemListElement': [{'@type': 'ListItem', 'position': n + 1, 'item': {
             '@type': 'Product', 'name': d['n'], 'description': (d.get('x') or d.get('d') or d['n'])[:300], 'sku': d['a'], 'image': f'{SITE}/catalog/img/{d["a"]}.jpg',
             'brand': {'@type': 'Brand', 'name': 'Accenter'},
-            **({'offers': {'@type': 'Offer', 'priceCurrency': 'USD', 'price': min(r[1] for r in d['p']),
+            **({'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(min(r[1] for r in d['p'])),
                        'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
             for n, d in enumerate(items)]}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -161,11 +172,11 @@ def page(cat, slug, h1, kw, where, sub=None):
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/?cat={quote(cat)}{('&sc='+sub) if sub else ''}">Фільтри й кошик</a></div></nav>
+<nav><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="">ACCENTER</a><a class="btn" href="/catalog/?cat={quote(cat)}{('&sc='+sub) if sub and (cat, sub) not in STSUB else ''}">Фільтри й кошик</a></div></nav>
 <header><div class="wrap">
  <p class="crumbs"><a href="/">Головна</a> / <a href="/catalog/">Каталог</a> / {f'<a href="/catalog/{SUBS[cat][0]}/">{cat}</a> / ' if sub else ''}{esc(h1)}</p>
  <h1>{esc(h1)}</h1>
- <p class="cnt">{esc(CDESC.get(cat,''))}<a class="cfl" hidden href="/catalog/?cat={quote(cat)}{('&sc='+sub) if sub else ''}&f1=1"></a></p>
+ <p class="cnt">{esc(CDESC.get(cat,''))}<a class="cfl" hidden href="/catalog/?cat={quote(cat)}{('&sc='+sub) if sub and (cat, sub) not in STSUB else ''}&f1=1"></a></p>
  {chips}
 </div></header>
 <main class="wrap"><div class="grid g2">
@@ -188,10 +199,12 @@ def page(cat, slug, h1, kw, where, sub=None):
     open(f'catalog/{slug}/index.html', 'w', encoding='utf-8').write(out)
     return slug
 
+SUBKW = {'komody/klasychni': 'Класичні комоди в спальню та вітальню'}
+SUBWHERE = {'komody/klasychni': 'у спальню, вітальню чи передпокій'}
 slugs = [page(*p) for p in PAGES]
 for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
     for _k, _n, _h in _SUB:
-        _s = page(_c, f'{_b}/{_k}', _h, f'{_h}: ціни, фото, доставка в Україну', 'у вітальню, спальню й кабінет', _k)
+        _s = page(_c, f'{_b}/{_k}', _h, SUBKW.get(f'{_b}/{_k}', f'{_h}: ціни, фото, доставка в Україну'), SUBWHERE.get(f'{_b}/{_k}', 'у вітальню, спальню й кабінет'), _k)
         if _s: slugs.append(_s)
 urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/faq/', '0.6'), ('/vidguky/', '0.7'), ('/garantiya/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
 _keep = ''.join(re.findall(r'  <url><loc>[^<]*/stil/[^<]+</loc>.*?</url>\n', open('sitemap.xml', encoding='utf-8').read())) if os.path.exists('sitemap.xml') else ''  # сторінки стилів додає seo_styles.py: не губимо їх при перезапуску
