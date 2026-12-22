@@ -2735,6 +2735,10 @@
 "d": "2026-12-22",
 "h": "d9ce9185e816634f"
 },
+"/catalog/m/FG-40010/": {
+"d": "2026-12-22",
+"h": "cf06fcc71d6215ae"
+},
 "/catalog/m/FG-41001/": {
 "d": "2026-12-22",
 "h": "4e128fe99fd5a77a"
@@ -2742,6 +2746,18 @@
 "/catalog/m/FG-42001/": {
 "d": "2026-12-22",
 "h": "9ef9ef8d247a8607"
+},
+"/catalog/m/FG-43001/": {
+"d": "2026-12-22",
+"h": "9d3a8708741d299c"
+},
+"/catalog/m/FG-43002/": {
+"d": "2026-12-22",
+"h": "fe9234042ffa1c14"
+},
+"/catalog/m/FG-44001/": {
+"d": "2026-12-22",
+"h": "c4fbbf5d3d0b4d7e"
 },
 "/catalog/m/LT-15003/": {
 "d": "2026-12-22",
@@ -7885,11 +7901,11 @@
 },
 "/catalog/vohon-i-hryl/": {
 "d": "2026-12-22",
-"h": "6ae7f5bc72a2033f"
+"h": "ec031e716728b917"
 },
 "/catalog/vohon-i-hryl/hryli/": {
 "d": "2026-12-22",
-"h": "4d682105a058f757"
+"h": "4a0bb1db3c6cf987"
 },
 "/catalog/vohon-i-hryl/kamado/": {
 "d": "2026-12-22",
@@ -7901,11 +7917,11 @@
 },
 "/catalog/vohon-i-hryl/pechi/": {
 "d": "2026-12-22",
-"h": "6c8b40b9d4f87e45"
+"h": "ebc0dd89c9f777f9"
 },
 "/catalog/vohon-i-hryl/vohnyshcha/": {
 "d": "2026-12-22",
-"h": "738fe6e376331652"
+"h": "ec637743ed18d877"
 },
 "/catalog/zhurnalni-stoly/": {
 "d": "2026-12-22",
@@ -7977,7 +7993,7 @@
 },
 "/ru/catalog/vohon-i-hryl/": {
 "d": "2026-12-22",
-"h": "c5f1fe6684c0fc25"
+"h": "8ab5150ab8b8be08"
 },
 "/ru/catalog/zhurnalni-stoly/": {
 "d": "2026-12-22",
