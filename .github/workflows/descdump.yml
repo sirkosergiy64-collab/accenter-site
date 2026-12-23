@@ -1,0 +1,67 @@
+name: "Фото опису — вивантаження (зашифровано)"
+# Крок 1 (немає ops/descdump.enc): одноразовий ключ RSA → приватний у KV (2 доби), публічний у лог.
+# Крок 2 (є ops/descdump.enc): розшифрувати {arts, pub}, вивантажити фото опису + OCR, зашифрувати для одержувача в ops/raw/dimg.enc.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/descdump.yml', 'ops/descdump.enc']
+permissions:
+  contents: write
+concurrency: { group: descdump, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: KV
+        working-directory: viz
+        run: |
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          [ -n "$ID" ] || { echo "KV не знайдено"; exit 1; }
+          echo "$ID" > /tmp/kvid
+      - name: Крок 1 — одноразовий ключ
+        if: hashFiles('ops/descdump.enc') == ''
+        working-directory: viz
+        run: |
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/k.pem" 2>/dev/null
+          npx -y wrangler@4 kv key put tmp:descdump --path "$RUNNER_TEMP/k.pem" --namespace-id "$(cat /tmp/kvid)" --ttl 172800 --remote 2>&1 | tail -1
+          echo "PUBLIC KEY:"; openssl pkey -in "$RUNNER_TEMP/k.pem" -pubout
+          rm -f "$RUNNER_TEMP/k.pem"
+      - uses: actions/setup-python@v5
+        if: hashFiles('ops/descdump.enc') != ''
+        with: { python-version: '3.12' }
+      - name: Крок 2 — кандидати
+        if: hashFiles('ops/descdump.enc') != ''
+        env: { OMP_THREAD_LIMIT: '1' }
+        run: |
+          umask 077
+          T="$RUNNER_TEMP"
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-chi-sim > /dev/null
+          pip install -q pillow pytesseract
+          (cd viz && npx -y wrangler@4 kv key get tmp:descdump --namespace-id "$(cat /tmp/kvid)" --remote > "$T/k.pem")
+          grep -q 'PRIVATE KEY' "$T/k.pem" || { echo "Ключ не знайдено в KV"; exit 1; }
+          openssl pkeyutl -decrypt -inkey "$T/k.pem" -pkeyopt rsa_padding_mode:oaep -in ops/descdump.key.enc -out "$T/p.txt"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/p.txt" -in ops/descdump.enc -out "$T/j.json"
+          python scripts/desc_dump.py "$T/j.json" "$T/out"
+          python -c "import json,sys;open(sys.argv[2],'w').write(json.load(open(sys.argv[1]))['pub'])" "$T/j.json" "$T/rcpt.pem"
+          tar -C "$T/out" -czf "$T/o.tgz" .
+          openssl rand -hex 32 > "$T/q.txt"
+          mkdir -p ops/raw
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/q.txt" -in "$T/o.tgz" -out ops/raw/dimg.enc
+          openssl pkeyutl -encrypt -pubin -inkey "$T/rcpt.pem" -pkeyopt rsa_padding_mode:oaep -in "$T/q.txt" -out ops/raw/dimg.key.enc
+          (cd viz && npx -y wrangler@4 kv key delete tmp:descdump --namespace-id "$(cat /tmp/kvid)" --remote 2>&1 | tail -1)
+          rm -rf "$T"/k.pem "$T"/p.txt "$T"/j.json "$T"/q.txt "$T"/out "$T"/o.tgz
+          git rm -q ops/descdump.enc ops/descdump.key.enc
+          git config user.name "accenter-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add ops/raw/dimg.enc ops/raw/dimg.key.enc
+          git commit -q -m "Фото опису: вивантаження (зашифровано, тимчасово)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
