@@ -65,7 +65,7 @@ header.hero .hxa li,header.hero .hxe,header.hero .prt{color:#4a443d!important}
 .hx .hs input{color:#262321!important}
 .hxd{color:#262321!important;border-color:#d9d0c2!important}
 /* кнопки: графіт замість золота, без «пілюль» */
-.btn.g,header:not(.axh) .btn,.cta .p,.cta .mfav,.mgr-cta .m1,.stb,.alf .alo,#curs .cfb,.hs button,.hlpb,.dl,.lfbt,.e404 .go,.go a,.up{background:#262321!important;color:#F2EDE4!important;border-color:#262321!important}
+.btn.g,header:not(.axh) .btn,.cta .p,.cta .mfav,.mgr-cta .m1,.hsf,.stb,.hs button,.hlpb,.dl,.lfbt,.alf .alb,.e404 .go,.go a,.up{background:#262321!important;color:#F2EDE4!important;border-color:#262321!important}
 .chips a.on,.cur button.on,#curs button.on,.dmt button.on,.lfv button.on,.tabs a.on,.vzs button.on,.fav.on,.hnd span.on{background:#262321!important;color:#F2EDE4!important;border-color:#262321!important}
 .q,.cta .o,.ctb,.mgr-cta .m2,.pdfc button,.slinks a,.links a{border-color:#262321!important;color:#262321!important}
 .q:hover{background:#262321!important;color:#F2EDE4!important}
@@ -81,10 +81,3 @@ header.hero .hxa li,header.hero .hxe,header.hero .prt{color:#4a443d!important}
 @media(max-width:700px){.cats .cat:nth-child(3n+1){grid-column:1/-1}}
 .ft{background:#262321!important}
 .ft a:hover{color:#A8865A!important}
-/* правки після перевірки на телефоні (23.12) */
-.axmk stop{stop-color:#A8865A!important}
-.alf .alb,.hsf{background:#A8865A!important;color:#262321!important}
-.achat{background:#262321!important;box-shadow:0 6px 16px rgba(38,35,33,.25)!important}.achat svg{fill:#F2EDE4!important}
-header:not(.axh) .cnt,header:not(.axh) p{color:#4a443d!important}
-#curs span{border-color:#262321!important}#curs button{color:#262321!important}#curs button.on{color:#F2EDE4!important}#curs small{color:#6f675c!important}
-.prt span{color:#4a443d!important}

@@ -70,7 +70,7 @@ for _uk, _ru in [('Accenter — на головну', 'Accenter — на гла�
     HEADER_RU = HEADER_RU.replace(_uk, _ru)
 CSS = '<link rel="stylesheet" href="/assets/shell.css?v=6">'
 # Новий стиль (Сергій 23.12: «Ставимо»): assets/theme.css останнім у <head>; Google-шрифти Lora/Inter не вантажимо — theme.css дає ці імена Cormorant Garamond і Manrope.
-THEME = '<!--TH--><link rel="stylesheet" href="/assets/theme.css?v=2"><!--/TH-->'
+THEME = '<!--TH--><link rel="stylesheet" href="/assets/theme.css?v=1"><!--/TH-->'
 GFONT = re.compile(r'<link href="https://fonts\.googleapis\.com/css2\?family=Lora[^"]*" rel="stylesheet">\n?')
 # Застосунок (PWA): маніфест, іконка для iPhone, реєстрація service worker (assets/app.js).
 PWA = '<!--PWA--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Accenter"><script src="/assets/app.js?v=1" defer></script><!--/PWA-->'
