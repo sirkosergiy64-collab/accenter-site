@@ -350,6 +350,8 @@ def main():
     J = json.load(open(sys.argv[1])); IT = J['items']
     D = {d['a']: d for d in json.load(open('catalog/data.json', encoding='utf-8'))}
     arts = [x.strip() for x in open('ops/desctr_list.txt') if x.strip()]
+    SH, NSH = int(os.environ.get('SHARD', '0')), int(os.environ.get('NSHARD', '1'))
+    arts = arts[SH::NSH]                                   # паралельні частини: кожна бере свій кожен N-й артикул
     stat = {'arts': len(arts), 'nodesc': 0, 'done': 0, 'photos': 0}
     for a in arts:
         if spent >= BUDGET: print('STOP: бюджет', round(spent, 3)); break
@@ -410,7 +412,7 @@ def main():
         stat['done'] += 1; stat['photos'] += n
         print(a, 'панелей', len(P), 'взято моделлю', len(keep), 'фото', n, 'витрачено', round(spent, 3), flush=True)
     stat['spent'] = round(spent, 4); print('ПІДСУМОК', json.dumps(stat))
-    json.dump(stat, open(f'{OUT}/_run.json', 'w'))
+    json.dump(stat, open(f'{OUT}/_run_{SH}.json', 'w'))
 
 
 if __name__ == '__main__':

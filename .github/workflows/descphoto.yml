@@ -12,6 +12,9 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7] }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "scripts\ncatalog/data.json\ncatalog/img/g\nops/deepjob.enc\nops/desctr_list.txt", sparse-checkout-cone-mode: false }
@@ -23,7 +26,10 @@ jobs:
         run: |
           [ -f ops/desctr_list.txt ] || exit 0
           umask 077
-          export BUDGET=$(grep -m1 '^#budget' ops/desctr_list.txt | awk '{print $2}'); export BUDGET=${BUDGET:-0.3}
+          export NSHARD=$(grep -m1 '^#shards' ops/desctr_list.txt | awk '{print $2}'); export NSHARD=${NSHARD:-1}
+          export SHARD=${{ matrix.shard }}
+          [ "$SHARD" -lt "$NSHARD" ] || { echo "частина $SHARD не потрібна"; exit 0; }
+          export BUDGET=$(grep -m1 '^#budget' ops/desctr_list.txt | awk -v n=$NSHARD '{printf "%.4f", $2/n}'); export BUDGET=${BUDGET:-0.3}
           grep -v '^#' ops/desctr_list.txt > "$RUNNER_TEMP/list.txt"; cp "$RUNNER_TEMP/list.txt" ops/desctr_list.txt
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/deepjob.enc -out "$RUNNER_TEMP/job.json"
           python scripts/desctr.py "$RUNNER_TEMP/job.json"
@@ -32,6 +38,6 @@ jobs:
         run: |
           git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
           git sparse-checkout disable 2>/dev/null || true
-          git rm -q --cached ops/desctr_list.txt 2>/dev/null; rm -f ops/desctr_list.txt
-          git add -A ops/raw/desctr; git commit -q -m "Фото опису: переклад написів (на перевірку)" || exit 0
+          if [ "${{ matrix.shard }}" = 0 ]; then git rm -q --cached ops/desctr_list.txt 2>/dev/null; rm -f ops/desctr_list.txt; else git checkout -q -- ops/desctr_list.txt 2>/dev/null || true; fi
+          git add -A ops/raw/desctr; git commit -q -m "Фото опису: переклад написів, частина ${{ matrix.shard }} (на перевірку)" || exit 0
           for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin main && break; sleep 7; done
