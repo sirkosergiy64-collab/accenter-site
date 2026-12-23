@@ -29,11 +29,11 @@
 },
 "/catalog/krisla/": {
 "d": "2026-12-23",
-"h": "ab7cb1c4b5fcc750"
+"h": "dc1ee60e67b87b03"
 },
 "/catalog/krisla/dlia-vidpochynku/": {
 "d": "2026-12-23",
-"h": "3b3183072edddb4b"
+"h": "35c0fe20a3b0e7a7"
 },
 "/catalog/krisla/obidni/": {
 "d": "2026-12-23",
@@ -1593,7 +1593,11 @@
 },
 "/catalog/m/CS-46001/": {
 "d": "2026-12-23",
-"h": "7ba68fbbb7dabdf6"
+"h": "a547bf5226bec7fb"
+},
+"/catalog/m/CS-47001/": {
+"d": "2026-12-23",
+"h": "b01ba8293d776921"
 },
 "/catalog/m/CT-01001/": {
 "d": "2026-12-23",
@@ -7965,7 +7969,7 @@
 },
 "/materialy/": {
 "d": "2026-12-23",
-"h": "9d153d4d5adb0e42"
+"h": "765e4ad1eb9b4760"
 },
 "/materialy/bukle/": {
 "d": "2026-12-23",
@@ -8065,27 +8069,27 @@
 },
 "/materialy/shkira/": {
 "d": "2026-12-23",
-"h": "d53ce5078bb8766b"
+"h": "1f346518fb88da88"
 },
 "/materialy/shkira/dyvany/": {
 "d": "2026-12-23",
-"h": "93fc09bf43150451"
+"h": "192cfdb2abf72d8f"
 },
 "/materialy/shkira/krisla/": {
 "d": "2026-12-23",
-"h": "01d43da7de655ad3"
+"h": "3e46d2fd845cd97d"
 },
 "/materialy/shkira/kutovi-dyvany/": {
 "d": "2026-12-23",
-"h": "028140e06aaaa29a"
+"h": "827e3513668fd39e"
 },
 "/materialy/shkira/lizhka/": {
 "d": "2026-12-23",
-"h": "093c35e177c74ca0"
+"h": "3382934f11624ae7"
 },
 "/materialy/shkira/tualetni-stolyky/": {
 "d": "2026-12-23",
-"h": "97ec49c7624dbe8c"
+"h": "1aaacea672c52ff0"
 },
 "/materialy/travertyn/": {
 "d": "2026-12-23",
@@ -8133,7 +8137,7 @@
 },
 "/ru/catalog/krisla/": {
 "d": "2026-12-23",
-"h": "1ada8c212f7e4443"
+"h": "419319b8e7c40f34"
 },
 "/ru/catalog/miaki-mebli/dyvany/": {
 "d": "2026-12-23",
@@ -8169,7 +8173,7 @@
 },
 "/stil/": {
 "d": "2026-12-23",
-"h": "d38a9a9192ab760d"
+"h": "1d599dbd5a265567"
 },
 "/stil/ar-deko/": {
 "d": "2026-12-23",
@@ -8361,115 +8365,115 @@
 },
 "/stil/mid-senchuri/": {
 "d": "2026-12-23",
-"h": "1c6adfc0657ebf2f"
+"h": "651e11e32db3e6ad"
 },
 "/stil/mid-senchuri/bufety/": {
 "d": "2026-12-23",
-"h": "0291b7e54c4af9ee"
+"h": "d077bfde15c4f297"
 },
 "/stil/mid-senchuri/dyvany/": {
 "d": "2026-12-23",
-"h": "611bda86d8038ce3"
+"h": "b62276e92e3ca994"
 },
 "/stil/mid-senchuri/komody/": {
 "d": "2026-12-23",
-"h": "700ff0a3fe9cefe5"
+"h": "683cad60dad2b825"
 },
 "/stil/mid-senchuri/krisla/": {
 "d": "2026-12-23",
-"h": "cf04ade8cdd7761c"
+"h": "7808130207de6f7d"
 },
 "/stil/mid-senchuri/kutovi-dyvany/": {
 "d": "2026-12-23",
-"h": "8705c8cde10dcc58"
+"h": "4cbba64df9a1cff0"
 },
 "/stil/mid-senchuri/svitylnyky/": {
 "d": "2026-12-23",
-"h": "12ebc73117b166c4"
+"h": "1719ca45cb28d63a"
 },
 "/stil/mid-senchuri/torshery/": {
 "d": "2026-12-23",
-"h": "5386be361ee76b35"
+"h": "c752f9562c9fd8c5"
 },
 "/stil/mid-senchuri/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "3b465c3f4f83a246"
+"h": "bd7356479c0c070b"
 },
 "/stil/minimalizm/": {
 "d": "2026-12-23",
-"h": "f37653e85ab02e35"
+"h": "e27465d7ea91e068"
 },
 "/stil/minimalizm/bufety/": {
 "d": "2026-12-23",
-"h": "73cea0dab956449d"
+"h": "1733ec1ceaca2138"
 },
 "/stil/minimalizm/dyvany/": {
 "d": "2026-12-23",
-"h": "6b21f72627839103"
+"h": "4acd27e9223a4a19"
 },
 "/stil/minimalizm/kartyny/": {
 "d": "2026-12-23",
-"h": "9a39a96c92969036"
+"h": "5fe8b36b07db16c9"
 },
 "/stil/minimalizm/komody/": {
 "d": "2026-12-23",
-"h": "3c563ddc233fb2ed"
+"h": "1b8c255cfb14991d"
 },
 "/stil/minimalizm/krisla/": {
 "d": "2026-12-23",
-"h": "df39e1c70c4bb295"
+"h": "9174e19ff1f29f5a"
 },
 "/stil/minimalizm/kutovi-dyvany/": {
 "d": "2026-12-23",
-"h": "252a185d428f2e2f"
+"h": "6cb92899069c5fbd"
 },
 "/stil/minimalizm/lizhka/": {
 "d": "2026-12-23",
-"h": "89ef740e89df8df0"
+"h": "11fa6a1b0de3810a"
 },
 "/stil/minimalizm/lyustry/": {
 "d": "2026-12-23",
-"h": "5cc0f7bb2787e5e0"
+"h": "d0d680623e90b0ce"
 },
 "/stil/minimalizm/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "faf924eecece660a"
+"h": "123404586ee22fe2"
 },
 "/stil/minimalizm/prystavni-stolyky/": {
 "d": "2026-12-23",
-"h": "01fd115574281f21"
+"h": "75d73e76c3c01a82"
 },
 "/stil/minimalizm/shafy-vitryny/": {
 "d": "2026-12-23",
-"h": "5505a3fce6ab7d8f"
+"h": "2225cf5feb94e835"
 },
 "/stil/minimalizm/svitylnyky/": {
 "d": "2026-12-23",
-"h": "9f11747378d22551"
+"h": "e4d2fc05372bf27b"
 },
 "/stil/minimalizm/terasa/": {
 "d": "2026-12-23",
-"h": "c3f586e2316d0f6e"
+"h": "6641f999da9c8085"
 },
 "/stil/minimalizm/torshery/": {
 "d": "2026-12-23",
-"h": "c6fb3863d6277ecd"
+"h": "077410656d0cd4d7"
 },
 "/stil/minimalizm/tualetni-stolyky/": {
 "d": "2026-12-23",
-"h": "d254e133636897a5"
+"h": "b17fbb8673fad87f"
 },
 "/stil/minimalizm/tv-tumby/": {
 "d": "2026-12-23",
-"h": "3f1ed6657dd599d8"
+"h": "1282c22a6ede0779"
 },
 "/stil/minimalizm/vanny/": {
 "d": "2026-12-23",
-"h": "8d4a460e1778321f"
+"h": "9dc9f56d916b2fea"
 },
 "/stil/minimalizm/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "c061601976e8fa0a"
+"h": "ef12cafe3486a043"
 },
 "/stil/neoklasyka/": {
 "d": "2026-12-23",
