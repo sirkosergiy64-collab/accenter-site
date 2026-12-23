@@ -163,7 +163,7 @@ The images are panels from the factory's 1688 description page, numbered 0..{n}.
 Return JSON {{"panels":[{{"i":0,"keep":true,"why":"..."}}...], "lines":{{"<id>":"<Ukrainian text>"}}}}.
 keep=false for: custom-made / made-to-order / any-size / customisation offers, brand / series name slides, slogans or poetry only, company/factory info, certificates, shipping/payment/after-sale notes, QR codes, shop banners, price tables, other products, watermarked or very blurry panels.
 keep=true for: size drawings, material/structure callouts, fabric/foam/frame/hardware details, colour options, product photos (with or without text).
-For every line of a kept panel give the Ukrainian translation: short, natural, accurate, no new facts. Units: "cm"→"см", "mm"→"мм", "kg"→"кг".
+For every line of a kept panel give the Ukrainian translation: short, natural, accurate, no new facts. Units: "cm"→"см", "mm"→"мм", "kg"→"кг". Never use the word "масив"/"масивний" (forbidden on the site): solid wood (实木) → "натуральне дерево".
 "=" keeps the line exactly (pure numbers/sizes like 180cm, 1380MPa). "-" erases it (brand, series, factory, slogan, decoration text, factory model/article numbers like 9810-135, claims of Italian/European origin or "new arrival").
 Never write brand names, series names, factory or shop names, 1688, prices, phone numbers, WeChat.
 Lines: {lines}"""
