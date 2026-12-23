@@ -272,12 +272,17 @@ INFO_TABS = ('<section class="itb" aria-label="Доставка, оплата, �
  '.itp{display:none;font-size:15px;line-height:1.6;color:#4a453e}#it1:checked~.p1,#it2:checked~.p2,#it3:checked~.p3{display:block}'
  '.itp p{margin:0 0 8px}.itp ul{margin:0 0 10px;padding-left:18px}.itp li{margin:0 0 6px}.itp a{font-weight:600;color:#7a5c25;text-decoration:none}</style>')
 
+# Фабричні коди (артикул, модель, номер сертифіката) на сайт не виводимо: за ними легко знайти фабрику (23.12.2026)
+HIDE_SP = {'артикул', 'модель', 'моделі', 'номер сертифіката', 'номер сертифіката 3c'}
+def spv(d):
+    return [(k, v) for k, v in (d.get('sp') or []) if k.strip().lower() not in HIDE_SP]
+
 def spec_block(d):
     a, n, k = d['a'], d['n'], d.get('g') or 0
     srcs = [gsrc(d, i) for i in range(1, min(k, 3) + 1)] or [f'/catalog/img/{a}.jpg?v={d.get("iv","")}']
     cls = {1: ' s1', 2: ' s2'}.get(len(srcs), '')
     imgs = ''.join(f'<img data-src="{u}" alt="">' for u in srcs)
-    sp = ''.join(f'<tr><td>{esc(kk)}</td><td>{esc(v)}</td></tr>' for kk, v in (d.get('sp') or []))
+    sp = ''.join(f'<tr><td>{esc(kk)}</td><td>{esc(v)}</td></tr>' for kk, v in spv(d))
     rows = ''
     if d.get('m'): rows += f'<tr><td>Матеріали</td><td>{esc(", ".join(d["m"]))}</td></tr>'
     if d.get('s'): rows += f'<tr><td>Стиль</td><td>{esc(", ".join(d["s"]))}</td></tr>'
@@ -328,7 +333,7 @@ def page(d, rel):
                'if(k==="i")hl(cur)})})()</script>')
     if d.get('m'): kv += f'<div class="kv"><b>Матеріали</b>{esc(", ".join(d["m"]))}</div>'
     if d.get('s'): kv += f'<div class="kv"><b>Стиль</b>{esc(", ".join(d["s"]))}</div>'
-    if d.get('sp'): kv += '<div class="kv"><b>Характеристики</b><table class="spt">' + ''.join(f'<tr><td>{esc(k)}</td><td>{esc(v)}</td></tr>' for k, v in d['sp']) + '</table></div>'
+    if spv(d): kv += '<div class="kv"><b>Характеристики</b><table class="spt">' + ''.join(f'<tr><td>{esc(k)}</td><td>{esc(v)}</td></tr>' for k, v in spv(d)) + '</table></div>'
     relh = ''.join(f'<article class="c"><a href="/catalog/m/{esc(r["a"])}/"><img src="/catalog/img/{esc(r["a"])}.jpg?v={r.get("iv","")}" alt="{esc(r["n"])}" loading="lazy" width="400" height="400"></a>'
                    f'<div><span class="art">{esc(r["a"])}</span><h2><a href="/catalog/m/{esc(r["a"])}/" style="text-decoration:none">{esc(r["n"])}</a></h2>'
                    f'<p class="ds">{esc(r.get("d", ""))}</p><p>{duo(r)}</p></div></article>' for r in rel)
