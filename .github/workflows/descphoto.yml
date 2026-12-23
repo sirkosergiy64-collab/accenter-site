@@ -1,0 +1,37 @@
+name: "Фото опису 1688 з українськими написами"
+# Правило Сергія 23.12.2026: фото опису з 1688 у картку, китайський текст → український.
+# Запуск: ops/desctr_list.txt (перший рядок «#budget 0.30», далі артикули). Результат — ops/raw/desctr/АРТ/NN.jpg
+# на перевірку (не на сайті: ops/* не публікується). Після перевірки фото переносяться в catalog/img/g/АРТ/ окремим комітом.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ops/desctr_list.txt']
+permissions: { contents: write }
+concurrency: { group: descphoto, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\ncatalog/data.json\ncatalog/img/g\nops/deepjob.enc\nops/desctr_list.txt", sparse-checkout-cone-mode: false }
+      - run: |
+          [ -f ops/desctr_list.txt ] || { echo "немає списку"; exit 0; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-chi-sim fonts-inter > /dev/null
+          pip install -q pillow numpy opencv-python-headless pytesseract
+      - env: { K: "${{ secrets.OPENROUTER_API_KEY }}", IMGKEY: "${{ secrets.IMGKEY }}", OMP_THREAD_LIMIT: '1' }
+        run: |
+          [ -f ops/desctr_list.txt ] || exit 0
+          umask 077
+          export BUDGET=$(grep -m1 '^#budget' ops/desctr_list.txt | awk '{print $2}'); export BUDGET=${BUDGET:-0.3}
+          grep -v '^#' ops/desctr_list.txt > "$RUNNER_TEMP/list.txt"; cp "$RUNNER_TEMP/list.txt" ops/desctr_list.txt
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/deepjob.enc -out "$RUNNER_TEMP/job.json"
+          python scripts/desctr.py "$RUNNER_TEMP/job.json"
+          rm -f "$RUNNER_TEMP/job.json"
+      - if: always()
+        run: |
+          git config user.name "accenter-bot"; git config user.email "actions@users.noreply.github.com"
+          git sparse-checkout disable 2>/dev/null || true
+          git rm -q --cached ops/desctr_list.txt 2>/dev/null; rm -f ops/desctr_list.txt
+          git add -A ops/raw/desctr; git commit -q -m "Фото опису: переклад написів (на перевірку)" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin main && break; sleep 7; done

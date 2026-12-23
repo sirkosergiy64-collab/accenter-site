@@ -1,0 +1,306 @@
+"""desctr.py — фото опису з 1688 з українськими написами (правило Сергія 23.12.2026).
+
+Запускається лише в GitHub Actions (descphoto.yml). Вхід: розшифрований job (АРТ → desc: картинки опису)
+і ops/desctr_list.txt (артикули). Для кожної моделі:
+  1) картинки опису → панелі (довгі картинки ріжемо по білих смугах);
+  2) tesseract знаходить рядки тексту (китайський/англійський);
+  3) модель OpenRouter бачить панелі й рядки → яку панель брати, переклад кожного рядка українською
+     («-» = стерти: бренд, серія, гасло; «=» = лишити: цифри й одиниці);
+  4) стираємо текст (рівне тло — заливка, фото — inpaint), пишемо український, квадрат 1000×1000;
+  5) дублі галереї (dHash проти фото, що вже в картці) і порожні панелі відкидаємо.
+Вихід: ops/raw/desctr/АРТ/NN.jpg + _meta.json (лише кількості). Нічого з job (посилання, ціни) у лог і файли не йде.
+Бюджет: стоп, коли витрачено BUDGET $ (usage.cost OpenRouter)."""
+import json, os, sys, io, re, base64, time, urllib.request, urllib.error
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+import pytesseract
+
+K = os.environ['K'].strip(); MODEL = os.environ.get('MODEL', 'anthropic/claude-haiku-5.5')
+BUDGET = float(os.environ.get('BUDGET', '1')); OUT = 'ops/raw/desctr'
+R2 = 'https://pub-f0b7a707678b4368b5401dcab3609e1b.r2.dev/g/'
+UA = {'User-Agent': 'Mozilla/5.0', 'Referer': 'https://www.1688.com/'}
+FD = '/usr/share/fonts/opentype/inter/'
+FONT = {w: (FD + f'Inter-{w}.otf' if os.path.exists(FD + f'Inter-{w}.otf') else '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+        for w in ('Regular', 'Medium', 'SemiBold', 'Bold')}
+spent = 0.0
+CJK = re.compile(r'[\u3400-\u9fff\uff00-\uffef]')
+
+
+def fetch(url, t=30):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=t).read()
+
+
+def img(url):
+    try:
+        return Image.open(io.BytesIO(fetch(url))).convert('RGB')
+    except Exception:
+        return None
+
+
+def b64(im, side=640, q=75):
+    im = im.copy(); im.thumbnail((side, side * 3)); o = io.BytesIO(); im.save(o, 'JPEG', quality=q)
+    return 'data:image/jpeg;base64,' + base64.b64encode(o.getvalue()).decode()
+
+
+def dhash(im):
+    g = np.asarray(im.convert('L').resize((9, 8)), dtype=int)
+    return (g[:, 1:] > g[:, :-1]).flatten()
+
+
+def panels(im):
+    """Ширина 1000; довгі картинки — по білих/однотонних смугах на шматки ~ 600–1300 px."""
+    w, h = im.size
+    if w < 300 or h < 200: return []
+    im = im.resize((1000, round(h * 1000 / w))); h = im.size[1]
+    if h <= 1300: return [im]
+    g = np.asarray(im.convert('L'), dtype=float)
+    flat = (g.std(axis=1) < 4)                      # однотонний рядок
+    out, y0 = [], 0
+    while h - y0 > 1300:
+        lo, hi = y0 + 600, min(y0 + 1300, h - 300)
+        cand = [y for y in range(hi, lo, -1) if flat[y - 6:y + 6].all()]
+        cut = cand[0] if cand else hi
+        out.append(im.crop((0, y0, 1000, cut))); y0 = cut
+    out.append(im.crop((0, y0, 1000, h)))
+    return [p for p in out if p.size[1] > 150]
+
+
+def lines(p):
+    """Рядки тексту tesseract (два проходи, psm 11 і 6): [{'b':(x0,y0,x1,y1),'t':текст}] з ієрогліфами або латиницею."""
+    out = []
+    for psm in (11, 6):
+        for ln in _lines(p, psm):
+            b = ln['b']
+            if not any(_ov(b, o['b']) > 0.3 for o in out): out.append(ln)
+    a = np.asarray(p).astype(int)
+    for ln in out: ln['b'] = _grow(a, ln['b'])
+    keep = []
+    for ln in sorted(out, key=lambda l: -(l['b'][2] - l['b'][0])):   # після розширення рядки можуть злитися
+        if not any(_ov(ln['b'], k['b']) > 0.5 for k in keep): keep.append(ln)
+    return groups(keep)
+
+
+def groups(L):
+    """Рядки одного абзацу (один під одним, схожа висота, перекриття по x) → один блок {'b','t','parts':[рамки рядків]}."""
+    L = sorted(L, key=lambda l: (l['b'][1], l['b'][0])); G = []
+    for ln in L:
+        b = ln['b']; h = b[3] - b[1]
+        for g in G:
+            lb = g['parts'][-1]; lh = lb[3] - lb[1]
+            xo = max(0, min(b[2], lb[2]) - max(b[0], lb[0])) / max(1, min(b[2] - b[0], lb[2] - lb[0]))
+            if 0 <= b[1] - lb[3] <= 1.1 * max(h, lh) and 0.65 < h / max(1, lh) < 1.5 and (xo > 0.4 or abs(b[0] - lb[0]) < 25):
+                g['parts'].append(b); g['t'] += ' ' + ln['t']
+                gb = g['b']; g['b'] = [min(gb[0], b[0]), min(gb[1], b[1]), max(gb[2], b[2]), max(gb[3], b[3])]; break
+        else:
+            G.append({'b': list(b), 't': ln['t'], 'parts': [list(b)]})
+    return G
+
+
+def _grow(a, b):
+    """Добрати пропущені OCR ієрогліфи того ж рядка: розширюємо рамку, поки поруч є «чорнило» на рівному тлі."""
+    x0, y0, x1, y1 = b; H, W = a.shape[:2]; h = max(8, y1 - y0)
+    band = a[y0:y1]; rg = ring(a.astype(np.uint8), b); bg = np.median(rg, axis=0)
+    if rg.std(axis=0).mean() >= 10: return b                      # тло — фото, не розширюємо
+    ink = (np.abs(band - bg).sum(axis=2) > 120).any(axis=0)
+    gap = int(h * 1.3)
+    x = x0
+    while x > 0 and ink[max(0, x - gap):x].any(): x = max(0, x - gap) + int(np.argmax(ink[max(0, x - gap):x]))
+    nx0 = x; x = x1
+    while x < W and ink[x:min(W, x + gap)].any(): x = x + int(np.nonzero(ink[x:min(W, x + gap)])[0][-1]) + 1
+    nx1 = x
+    if (nx1 - nx0) > 3 * (x1 - x0) + 200: return b                # з'їли б картинку — лишаємо як є
+    return [nx0, y0, nx1, y1]
+
+
+def _ov(a, b):
+    ix = max(0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    s = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])) or 1
+    return ix * iy / s
+
+
+def residue(im):
+    """Скільки ієрогліфів лишилось після заміни (контроль якості)."""
+    d = pytesseract.image_to_data(im, lang='chi_sim', config='--psm 11', output_type=pytesseract.Output.DICT)
+    return sum(len(CJK.findall(t)) for t, c in zip(d['text'], d['conf']) if float(c) > 55)
+
+
+def _lines(p, psm):
+    d = pytesseract.image_to_data(p, lang='chi_sim+eng', config=f'--psm {psm}', output_type=pytesseract.Output.DICT)
+    grp = {}
+    for i, t in enumerate(d['text']):
+        t = t.strip()
+        if not t or float(d['conf'][i]) < 45: continue
+        k = (d['block_num'][i], d['par_num'][i], d['line_num'][i])
+        x, y, ww, hh = d['left'][i], d['top'][i], d['width'][i], d['height'][i]
+        g = grp.setdefault(k, {'b': [x, y, x + ww, y + hh], 't': []})
+        b = g['b']; g['b'] = [min(b[0], x), min(b[1], y), max(b[2], x + ww), max(b[3], y + hh)]; g['t'].append(t)
+    out = []
+    for g in grp.values():
+        t = ' '.join(g['t'])
+        if CJK.search(t) or re.search(r'[A-Za-z]{3,}', t):
+            out.append({'b': g['b'], 't': t})
+    return out
+
+
+PROMPT = """You prepare product photos for a Ukrainian premium furniture shop. Product: {cat} — {name}.
+The images are panels from the factory's 1688 description page, numbered 0..{n}. For each panel, OCR found text lines (ids below, with OCR text — OCR may be imperfect, look at the image).
+Return JSON {{"panels":[{{"i":0,"keep":true,"why":"..."}}...], "lines":{{"<id>":"<Ukrainian text>"}}}}.
+keep=false for: brand / series name slides, slogans or poetry only, company/factory info, certificates, shipping/payment/after-sale notes, QR codes, shop banners, price tables, other products, watermarked or very blurry panels.
+keep=true for: size drawings, material/structure callouts, fabric/foam/frame/hardware details, colour options, product photos (with or without text).
+For every line of a kept panel give the Ukrainian translation: short, natural, accurate, no new facts. Units: "cm"→"см", "mm"→"мм", "kg"→"кг".
+"=" keeps the line exactly (pure numbers/sizes like 180cm, 1380MPa). "-" erases it (brand, series, factory, slogan, decoration text).
+Never write brand names, series names, factory or shop names, 1688, prices, phone numbers, WeChat.
+Lines: {lines}"""
+
+
+def ask(parts):
+    global spent
+    bd = {'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': 4000,
+          'response_format': {'type': 'json_object'}, 'usage': {'include': True}}
+    rq = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions', json.dumps(bd).encode(),
+                                {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + K})
+    for t in range(3):
+        try:
+            r = json.load(urllib.request.urlopen(rq, timeout=240)); break
+        except urllib.error.HTTPError as e:
+            print('http', e.code, flush=True)
+            if e.code in (401, 402, 403): print('STOP: баланс/ключ'); return 'STOP'
+            time.sleep(20 * (t + 1)); r = None
+        except Exception as e:
+            print('err', type(e).__name__); time.sleep(10); r = None
+    if not r: return None
+    spent += float((r.get('usage') or {}).get('cost') or 0)
+    txt = (r['choices'][0]['message'].get('content') or '').strip()
+    if txt.startswith('```'): txt = txt.strip('`').split('\n', 1)[1].rsplit('```', 1)[0]
+    try:
+        return json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
+    except Exception:
+        print('parse fail'); return None
+
+
+def ring(a, b, pad=6):
+    x0, y0, x1, y1 = b; H, W = a.shape[:2]
+    X0, Y0, X1, Y1 = max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad)
+    r = np.concatenate([a[Y0:y0, X0:X1].reshape(-1, 3), a[y1:Y1, X0:X1].reshape(-1, 3),
+                        a[Y0:Y1, X0:x0].reshape(-1, 3), a[Y0:Y1, x1:X1].reshape(-1, 3)])
+    return r if len(r) else a[y0:y1, x0:x1].reshape(-1, 3)
+
+
+def fit(d, s, maxw, maxh, h1):
+    """Шрифт від висоти рядка оригіналу вниз, поки абзац (з переносами) не влізе в maxw × maxh."""
+    sz = max(12, int(h1 * 1.0))
+    while sz >= 11:
+        f = ImageFont.truetype(FONT['Medium'], sz); out, cur = [], ''
+        for w in s.split():
+            t = (cur + ' ' + w).strip()
+            if cur and d.textlength(t, font=f) > maxw: out.append(cur); cur = w
+            else: cur = t
+        out.append(cur)
+        if max(d.textlength(x, font=f) for x in out) <= maxw and len(out) * sz * 1.25 <= maxh: return f, out
+        sz -= 1
+    return f, out
+
+
+def render(p, G, tr):
+    a = np.asarray(p).copy(); H, W = a.shape[:2]
+    jobs = []
+    for i, g in enumerate(G):
+        t = (tr.get(str(i)) or '').strip()
+        if t == '=': continue
+        if t in ('', '-') and len(CJK.findall(g['t'])) + len(re.findall(r'[A-Za-z]', g['t'])) < 3: continue   # шум OCR на фото — не чіпаємо
+        cols, bgs = [], []
+        for x0, y0, x1, y1 in g['parts']:
+            x0, y0, x1, y1 = max(0, x0 - 3), max(0, y0 - 3), min(W, x1 + 3), min(H, y1 + 3)
+            rg = ring(a, (x0, y0, x1, y1)); bg = np.median(rg, axis=0)
+            box = a[y0:y1, x0:x1].astype(int); diff = np.abs(box - bg).sum(axis=2); ink = box[diff > 120]
+            if len(ink): cols.append(np.median(ink, axis=0))
+            bgs.append(rg.std(axis=0).mean())
+            if rg.std(axis=0).mean() < 10:
+                a[y0:y1, x0:x1] = bg.astype(np.uint8)
+            else:
+                m = np.zeros((H, W), np.uint8); m[y0:y1, x0:x1] = (diff > 90).astype(np.uint8) * 255
+                m = cv2.dilate(m, np.ones((5, 5), np.uint8))
+                a = cv2.cvtColor(cv2.inpaint(cv2.cvtColor(a, cv2.COLOR_RGB2BGR), m, 7, cv2.INPAINT_TELEA), cv2.COLOR_BGR2RGB)
+        col = tuple(int(v) for v in (np.median(cols, axis=0) if cols else (30, 30, 30)))
+        if t and t != '-': jobs.append((g, t, col))
+    im = Image.fromarray(a); d = ImageDraw.Draw(im)
+    for g, t, col in jobs:
+        x0, y0, x1, y1 = g['b']; h1 = max(b[3] - b[1] for b in g['parts']); cx = (x0 + x1) / 2
+        left, right = x0 < W * 0.35, x1 > W * 0.65
+        room = (W - 20 - x0) if left and not right else (x1 - 20) if right and not left else min(W - 20, 2 * min(cx, W - cx) - 20)
+        maxw = min(room, max(x1 - x0, 0.5 * room))          # трохи ширше за оригінал, якщо є місце
+        f, ls = fit(d, t, maxw, max(y1 - y0, h1) * 1.15, h1)
+        lh = f.size * 1.25; y = y0 + max(0, (y1 - y0) - lh * len(ls)) / 2
+        for s_ in ls:
+            tw = d.textlength(s_, font=f)
+            x = x0 if left and not right else (x1 - tw if right and not left else cx - tw / 2)
+            d.text((max(10, min(W - 10 - tw, x)), y), s_, font=f, fill=col); y += lh
+    return im
+
+
+def square(im, S=1000):
+    w, h = im.size
+    a = np.asarray(im); edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    bg = tuple(int(v) for v in np.median(edge, axis=0))
+    c = Image.new('RGB', (S, S), bg); k = S / max(w, h)
+    fg = im.resize((round(w * k), round(h * k)), Image.LANCZOS); c.paste(fg, ((S - fg.size[0]) // 2, (S - fg.size[1]) // 2))
+    return c
+
+
+def have_hashes(d):
+    hs = []
+    for i in range(1, (d.get('g') or 1) + 1):
+        if d.get('gr'):
+            gi = d.get('gi') or list(range(1, d['g'] + 1)); v = gi[i - 1]
+            p = f'catalog/img/g/{d["a"]}/{v[1:]}.jpg' if isinstance(v, str) else None
+            im = Image.open(p) if p and os.path.exists(p) else img(f'{R2}{d["a"]}/{v}.webp')
+        else:
+            p = f'catalog/img/g/{d["a"]}/{i}.jpg'; im = Image.open(p) if os.path.exists(p) else None
+        if im: hs.append(dhash(im))
+    return hs
+
+
+def main():
+    J = json.load(open(sys.argv[1])); IT = J['items']
+    D = {d['a']: d for d in json.load(open('catalog/data.json', encoding='utf-8'))}
+    arts = [x.strip() for x in open('ops/desctr_list.txt') if x.strip()]
+    stat = {'arts': len(arts), 'nodesc': 0, 'done': 0, 'photos': 0}
+    for a in arts:
+        if spent >= BUDGET: print('STOP: бюджет', round(spent, 3)); break
+        it, d = IT.get(a) or {}, D.get(a)
+        urls = (it.get('desc') or [])[:30]
+        if not d or not urls: stat['nodesc'] += 1; print(a, 'немає картинок опису'); continue
+        P = [p for u in urls for im in [img(u)] if im for p in panels(im)][:24]
+        if not P: stat['nodesc'] += 1; print(a, 'картинки не завантажились'); continue
+        L = [lines(p) for p in P]
+        ids, flat = {}, []
+        for pi, ls in enumerate(L):
+            for li, ln in enumerate(ls):
+                k = len(flat); ids[k] = (pi, li); flat.append({'id': k, 'panel': pi, 'ocr': ln['t'][:80]})
+        parts = [{'type': 'text', 'text': PROMPT.format(cat=d['c'], name=d['n'], n=len(P) - 1, lines=json.dumps(flat, ensure_ascii=False)[:6000])}]
+        for pi, p in enumerate(P):
+            parts += [{'type': 'text', 'text': f'Panel {pi}:'}, {'type': 'image_url', 'image_url': {'url': b64(p)}}]
+        r = ask(parts)
+        if r == 'STOP': break
+        if not r: print(a, 'немає відповіді'); continue
+        keep = {int(x.get('i', -1)) for x in r.get('panels', []) if x.get('keep')}
+        tr = r.get('lines') or {}
+        old = have_hashes(d); os.makedirs(f'{OUT}/{a}', exist_ok=True); n = 0
+        for pi, p in enumerate(P):
+            if pi not in keep: continue
+            loc = {str(li): tr.get(str(k), '-') for k, (q, li) in ids.items() if q == pi}
+            out = square(render(p, L[pi], loc))
+            if residue(out) > 2: stat['residue'] = stat.get('residue', 0) + 1; continue   # лишились ієрогліфи — не брати
+            h = dhash(out)
+            if any((h != o).sum() <= 8 for o in old): continue
+            old.append(h); n += 1
+            out.save(f'{OUT}/{a}/{n:02d}.jpg', quality=86)
+        json.dump({'panels': len(P), 'kept': n}, open(f'{OUT}/{a}/_meta.json', 'w'))
+        stat['done'] += 1; stat['photos'] += n
+        print(a, 'панелей', len(P), 'фото', n, 'витрачено', round(spent, 3), flush=True)
+    stat['spent'] = round(spent, 4); print('ПІДСУМОК', json.dumps(stat))
+    json.dump(stat, open(f'{OUT}/_run.json', 'w'))
+
+
+if __name__ == '__main__':
+    main()
