@@ -73,8 +73,7 @@ out = f'''<!DOCTYPE html>
 <main class="wrap">
 {chr(10).join(blocks)}
 </main>
-<footer><div class="wrap"><span>Accenter · дизайнерські меблі · 073 505 85 04</span>
-<span><a href="https://t.me/accentrua">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a></span>{SOC_HTML}</div></footer>
+<footer><div class="wrap"><span>Accenter · дизайнерські меблі · 073 505 85 04</span>{SOC_HTML}</div></footer>
 </body>
 </html>
 '''
