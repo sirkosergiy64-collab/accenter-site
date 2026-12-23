@@ -164,14 +164,14 @@ Return JSON {{"panels":[{{"i":0,"keep":true,"why":"..."}}...], "lines":{{"<id>":
 keep=false for: custom-made / made-to-order / any-size / customisation offers, brand / series name slides, slogans or poetry only, company/factory info, certificates, shipping/payment/after-sale notes, QR codes, shop banners, price tables, other products, watermarked or very blurry panels.
 keep=true for: size drawings, material/structure callouts, fabric/foam/frame/hardware details, colour options, product photos (with or without text).
 For every line of a kept panel give the Ukrainian translation: short, natural, accurate, no new facts. Units: "cm"→"см", "mm"→"мм", "kg"→"кг".
-"=" keeps the line exactly (pure numbers/sizes like 180cm, 1380MPa). "-" erases it (brand, series, factory, slogan, decoration text).
+"=" keeps the line exactly (pure numbers/sizes like 180cm, 1380MPa). "-" erases it (brand, series, factory, slogan, decoration text, factory model/article numbers like 9810-135, claims of Italian/European origin or "new arrival").
 Never write brand names, series names, factory or shop names, 1688, prices, phone numbers, WeChat.
 Lines: {lines}"""
 
 
 QA = """Left: original panel from a Chinese factory page. Right: our version with Ukrainian text, for a premium furniture shop. Product: {name}.
 Many panels have nothing to translate (only numbers, sx/dx, or no text): that is fine, keep them. Close-up detail shots, material/fabric/wood samples, size drawings and module diagrams are welcome.
-Answer JSON {{"ok":true|false,"why":"..."}}. ok=false if ANY: Chinese characters remain; a Ukrainian label is wrong or sits on the wrong item compared with the original (e.g. colour names on wrong swatches, wrong numbers); texts overlap or are cut; the image is a strip of floor/sky/background or an unrelated scene (workshop, raw logs) with no product or detail; it shows a brand, logo, shop or factory name; it offers custom sizes/colours or made-to-order work; it looks messy. ok=true only for a clean, accurate, good-looking catalog image."""
+Answer JSON {{"ok":true|false,"why":"..."}}. ok=false if ANY: Chinese characters remain; a Ukrainian label is wrong or sits on the wrong item compared with the original (e.g. colour names on wrong swatches, wrong numbers); texts overlap or are cut; the image is a strip of floor/sky/background or an unrelated scene (workshop, raw logs) with no product or detail; it shows a brand, logo, shop or factory name; it offers custom sizes/colours or made-to-order work; it shows a factory model/article number (like 9810-135) or claims Italian/European origin; it looks messy. ok=true only for a clean, accurate, good-looking catalog image."""
 
 
 def qa(orig, out, name):
@@ -311,6 +311,8 @@ def main():
         if spent >= BUDGET: print('STOP: бюджет', round(spent, 3)); break
         it, d = IT.get(a) or {}, D.get(a)
         urls = (it.get('desc') or [])[:30]
+        if not d and urls:                               # картки ще немає (нові моделі): назва з завдання, без порівняння з галереєю
+            d = {'a': a, 'n': it.get('n') or it.get('name') or 'модель', 'c': it.get('c') or 'Меблі'}
         if not d or not urls: stat['nodesc'] += 1; print(a, 'немає картинок опису'); continue
         P = [p for u in urls for im in [img(u)] if im for p in panels(im)][:24]
         if not P: stat['nodesc'] += 1; print(a, 'картинки не завантажились'); continue
