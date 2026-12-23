@@ -130,9 +130,13 @@ def _ov(a, b):
     return ix * iy / s
 
 
-def residue(im):
-    """Скільки ієрогліфів лишилось після заміни (контроль якості)."""
-    d = pytesseract.image_to_data(im, lang='chi_sim', config='--psm 11', output_type=pytesseract.Output.DICT)
+def residue(im, G):
+    """Скільки ієрогліфів лишилось там, де був текст (решту фото не перевіряємо: tesseract «бачить» ієрогліфи у фактурах)."""
+    a = np.asarray(im).copy(); m = np.zeros(a.shape[:2], bool)
+    for g in G:
+        x0, y0, x1, y1 = g['b']; m[max(0, y0 - 15):y1 + 15, max(0, x0 - 40):x1 + 40] = True
+    a[~m] = 255
+    d = pytesseract.image_to_data(Image.fromarray(a), lang='chi_sim', config='--psm 11', output_type=pytesseract.Output.DICT)
     return sum(len(CJK.findall(t)) for t, c in zip(d['text'], d['conf']) if float(c) > 55)
 
 
@@ -175,7 +179,9 @@ def qa(orig, out, name):
     for _ in range(2):
         r = ask([{'type': 'text', 'text': QA.format(name=name)}, {'type': 'image_url', 'image_url': {'url': b64(c, 1130)}}], 1500)
         if r == 'STOP': return r
-        if r and 'ok' in r: return bool(r.get('ok'))
+        if r and 'ok' in r:
+            if not r.get('ok'): print('  qa:', str(r.get('why', ''))[:140].replace('\n', ' '))
+            return bool(r.get('ok'))
     return False
 
 
@@ -321,8 +327,8 @@ def main():
         for pi, p in enumerate(P):
             if pi not in keep: continue
             loc = {str(li): tr.get(str(k), '-') for k, (q, li) in ids.items() if q == pi}
-            out = square(render(p, L[pi], loc))
-            rz = residue(out)
+            rd = render(p, L[pi], loc); out = square(rd)
+            rz = residue(rd, L[pi])
             if rz > 1:                                   # лишились ієрогліфи — на сайт не йде (копія для перевірки)
                 stat['residue'] = stat.get('residue', 0) + 1; out.save(f'{OUT}/{a}/rej_{pi:02d}_{rz}.jpg', quality=70); continue
             h = dhash(out)
