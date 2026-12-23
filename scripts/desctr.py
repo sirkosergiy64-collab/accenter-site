@@ -206,7 +206,7 @@ def cleancrops(p, G, mx=2):
         bands.append((y, y1)); y = y1
     out = []
     for b0, b1 in bands:
-        if b1 - b0 < 320: continue
+        if b1 - b0 < 500: continue
         col = diff[b0:b1].mean(axis=0) > 0.15; x = 0
         while x < W:
             if not col[x]: x += 1; continue
@@ -215,7 +215,7 @@ def cleancrops(p, G, mx=2):
             rows = diff[b0:b1, x:x1].mean(axis=1) > 0.15; rr = np.where(rows)[0]
             if len(rr):
                 y0c, y1c = b0 + rr[0], b0 + rr[-1] + 1; w_, h_ = x1 - x, y1c - y0c
-                if min(w_, h_) >= 320 and 0.6 <= w_ / h_ <= 1.7: out.append((w_ * h_, (x, y0c, x1, y1c)))
+                if min(w_, h_) >= 500 and 0.6 <= w_ / h_ <= 1.7: out.append((w_ * h_, (x, y0c, x1, y1c)))
             x = x1 + 1
     return [p.crop(b) for _, b in sorted(out, reverse=True)[:mx]]
 
