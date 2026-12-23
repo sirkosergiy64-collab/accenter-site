@@ -186,6 +186,50 @@ def qa(orig, out, name):
     return False
 
 
+CROPQA = """Product: {name}. Is this image a clean catalog photo for a premium furniture shop gallery?
+Answer JSON {{"ok":true|false,"why":"..."}}. ok=true only if: it shows the product whole, a clear detail of it, or the product in a real scene; there is no text, letters, numbers, logo, icon, watermark or arrow anywhere; the crop does not cut awkwardly through the main object; it is sharp. ok=false for background strips, fragments, collages with gaps, other products, or anything with text."""
+
+
+def cleancrops(p, G, mx=2):
+    """Фото без тексту, вирізані з панелі опису там, де переклад не вдався: смуги без рядків тексту, в них — суцільні ділянки фото."""
+    a = np.asarray(p).astype(int); H, W = a.shape[:2]
+    txt = np.zeros(H, bool)
+    for g in G:
+        x0, y0, x1, y1 = g['b']; txt[max(0, y0 - 14):min(H, y1 + 14)] = True
+    edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]); bg = np.median(edge, axis=0)
+    diff = np.abs(a - bg).sum(axis=2) > 30
+    bands, y = [], 0
+    while y < H:
+        if txt[y]: y += 1; continue
+        y1 = y
+        while y1 < H and not txt[y1]: y1 += 1
+        bands.append((y, y1)); y = y1
+    out = []
+    for b0, b1 in bands:
+        if b1 - b0 < 320: continue
+        col = diff[b0:b1].mean(axis=0) > 0.15; x = 0
+        while x < W:
+            if not col[x]: x += 1; continue
+            x1 = x
+            while x1 < W and (col[x1] or (x1 + 20 < W and col[x1:x1 + 20].any())): x1 += 1
+            rows = diff[b0:b1, x:x1].mean(axis=1) > 0.15; rr = np.where(rows)[0]
+            if len(rr):
+                y0c, y1c = b0 + rr[0], b0 + rr[-1] + 1; w_, h_ = x1 - x, y1c - y0c
+                if min(w_, h_) >= 320 and 0.6 <= w_ / h_ <= 1.7: out.append((w_ * h_, (x, y0c, x1, y1c)))
+            x = x1 + 1
+    return [p.crop(b) for _, b in sorted(out, reverse=True)[:mx]]
+
+
+def cropqa(im, name):
+    for _ in range(2):
+        r = ask([{'type': 'text', 'text': CROPQA.format(name=name)}, {'type': 'image_url', 'image_url': {'url': b64(im, 640)}}], 800)
+        if r == 'STOP': return r
+        if r and 'ok' in r:
+            if not r.get('ok'): print('  cropqa:', str(r.get('why', ''))[:120].replace('\n', ' '))
+            return bool(r.get('ok'))
+    return False
+
+
 def ask(parts, maxtok=9000):
     global spent
     bd = {'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': maxtok,
@@ -340,17 +384,27 @@ def main():
             if pi not in keep: continue
             loc = {str(li): tr.get(str(k), '-') for k, (q, li) in ids.items() if q == pi}
             rd = render(p, L[pi], loc); out = square(rd, L[pi])
-            rz = residue(rd, L[pi])
+            rz = residue(rd, L[pi]); q = None
             if rz > 1:                                   # лишились ієрогліфи — на сайт не йде (копія для перевірки)
-                stat['residue'] = stat.get('residue', 0) + 1; out.save(f'{OUT}/{a}/rej_{pi:02d}_{rz}.jpg', quality=70); continue
-            h = dhash(out)
-            if any((h != o).sum() <= 8 for o in old): continue
-            q = qa(p, out, d['n'])
-            if q == 'STOP': stop = True; break
-            if not q:
-                stat['qa'] = stat.get('qa', 0) + 1; out.save(f'{OUT}/{a}/qa_{pi:02d}.jpg', quality=70); continue
-            old.append(h); n += 1
-            out.save(f'{OUT}/{a}/{n:02d}.jpg', quality=86)
+                stat['residue'] = stat.get('residue', 0) + 1; out.save(f'{OUT}/{a}/rej_{pi:02d}_{rz}.jpg', quality=70)
+            else:
+                h = dhash(out)
+                if any((h != o).sum() <= 8 for o in old): continue
+                q = qa(p, out, d['n'])
+                if q == 'STOP': stop = True; break
+                if q:
+                    old.append(h); n += 1; out.save(f'{OUT}/{a}/{n:02d}.jpg', quality=86); continue
+                stat['qa'] = stat.get('qa', 0) + 1; out.save(f'{OUT}/{a}/qa_{pi:02d}.jpg', quality=70)
+            for ci, cp in enumerate(cleancrops(p, L[pi])):   # переклад не вдався — беремо чисті фото з панелі без тексту
+                if lines(cp): continue
+                out = square(cp); h = dhash(out)
+                if any((h != o).sum() <= 8 for o in old): continue
+                q = cropqa(out, d['n'])
+                if q == 'STOP': stop = True; break
+                if not q: out.save(f'{OUT}/{a}/cq_{pi:02d}_{ci}.jpg', quality=70); continue
+                old.append(h); n += 1; stat['crops'] = stat.get('crops', 0) + 1
+                out.save(f'{OUT}/{a}/{n:02d}.jpg', quality=86)
+            if stop: break
         json.dump({'panels': len(P), 'kept': n}, open(f'{OUT}/{a}/_meta.json', 'w'))
         if stop: break
         stat['done'] += 1; stat['photos'] += n
