@@ -48,21 +48,33 @@ def dhash(im):
 
 
 def panels(im):
-    """Ширина 1000; довгі картинки — по білих/однотонних смугах на шматки ~ 600–1300 px."""
+    """Ширина 1000. Ріжемо лише по широких однотонних смугах (≥ 24 рядки), потім склеюємо сусідні шматки,
+    щоб панель була близька до квадрата (0,6–1,3 висоти до ширини). Смуги-обрізки відкидаємо."""
     w, h = im.size
     if w < 300 or h < 200: return []
     im = im.resize((1000, round(h * 1000 / w))); h = im.size[1]
-    if h <= 1300: return [im]
     g = np.asarray(im.convert('L'), dtype=float)
-    flat = (g.std(axis=1) < 4)                      # однотонний рядок
-    out, y0 = [], 0
-    while h - y0 > 1300:
-        lo, hi = y0 + 600, min(y0 + 1300, h - 300)
-        cand = [y for y in range(hi, lo, -1) if flat[y - 6:y + 6].all()]
-        cut = cand[0] if cand else hi
-        out.append(im.crop((0, y0, 1000, cut))); y0 = cut
-    out.append(im.crop((0, y0, 1000, h)))
-    return [p for p in out if p.size[1] > 150]
+    flat = g.std(axis=1) < 3
+    cuts, run = [0], 0
+    for y in range(h):
+        run = run + 1 if flat[y] else 0
+        if run == 24: cuts.append(y - 12)
+    cuts.append(h)
+    seg = [(a, b) for a, b in zip(cuts, cuts[1:]) if b - a > 40]
+    out, cur = [], None
+    for a, b in seg:
+        if cur is None: cur = [a, b]
+        elif b - cur[0] <= 1300: cur[1] = b
+        else: out.append(cur); cur = [a, b]
+    if cur: out.append(cur)
+    res, sd = [], g.std(axis=1)
+    while out:
+        a, b = out.pop(0)
+        if b - a > 1400:                                   # довга суцільна: ріжемо по найспокійнішому рядку в середній третині
+            lo, hi = a + (b - a) // 3, a + 2 * (b - a) // 3
+            y = lo + int(np.argmin(sd[lo:hi])); out[:0] = [(a, y), (y, b)]; continue
+        if b - a >= 600: res.append(im.crop((0, a, 1000, b)))
+    return res
 
 
 def lines(p):
@@ -153,9 +165,20 @@ Never write brand names, series names, factory or shop names, 1688, prices, phon
 Lines: {lines}"""
 
 
-def ask(parts):
+QA = """Left: original panel from a Chinese factory page. Right: our version with Ukrainian text, for a premium furniture shop. Product: {name}.
+Answer JSON {{"ok":true|false,"why":"..."}}. ok=false if ANY: Chinese characters remain; a Ukrainian label is wrong or sits on the wrong item compared with the original (e.g. colour names on wrong swatches, wrong numbers); texts overlap or are cut; the image is a fragment or a strip (product cut off, mostly floor/sky/background); it shows a brand, logo, shop or factory name; it looks messy. ok=true only for a clean, accurate, good-looking catalog image."""
+
+
+def qa(orig, out, name):
+    W = 560; a = orig.copy(); a.thumbnail((W, W)); b = out.copy(); b.thumbnail((W, W))
+    c = Image.new('RGB', (W * 2 + 10, max(a.size[1], b.size[1])), 'white'); c.paste(a, (0, 0)); c.paste(b, (W + 10, 0))
+    r = ask([{'type': 'text', 'text': QA.format(name=name)}, {'type': 'image_url', 'image_url': {'url': b64(c, 1130)}}], 300)
+    return r if r == 'STOP' else bool(r and r.get('ok'))
+
+
+def ask(parts, maxtok=9000):
     global spent
-    bd = {'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': 9000,
+    bd = {'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': maxtok,
           'response_format': {'type': 'json_object'}, 'usage': {'include': True}}
     rq = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions', json.dumps(bd).encode(),
                                 {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + K})
@@ -297,13 +320,18 @@ def main():
             loc = {str(li): tr.get(str(k), '-') for k, (q, li) in ids.items() if q == pi}
             out = square(render(p, L[pi], loc))
             rz = residue(out)
-            if rz > 2:                                   # лишились ієрогліфи — на сайт не йде (копія для перевірки)
+            if rz > 1:                                   # лишились ієрогліфи — на сайт не йде (копія для перевірки)
                 stat['residue'] = stat.get('residue', 0) + 1; out.save(f'{OUT}/{a}/rej_{pi:02d}_{rz}.jpg', quality=70); continue
             h = dhash(out)
             if any((h != o).sum() <= 8 for o in old): continue
+            q = qa(p, out, d['n'])
+            if q == 'STOP': stop = True; break
+            if not q:
+                stat['qa'] = stat.get('qa', 0) + 1; out.save(f'{OUT}/{a}/qa_{pi:02d}.jpg', quality=70); continue
             old.append(h); n += 1
             out.save(f'{OUT}/{a}/{n:02d}.jpg', quality=86)
         json.dump({'panels': len(P), 'kept': n}, open(f'{OUT}/{a}/_meta.json', 'w'))
+        if stop: break
         stat['done'] += 1; stat['photos'] += n
         print(a, 'панелей', len(P), 'взято моделлю', len(keep), 'фото', n, 'витрачено', round(spent, 3), flush=True)
     stat['spent'] = round(spent, 4); print('ПІДСУМОК', json.dumps(stat))
