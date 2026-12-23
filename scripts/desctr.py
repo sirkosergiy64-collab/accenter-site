@@ -155,7 +155,7 @@ Lines: {lines}"""
 
 def ask(parts):
     global spent
-    bd = {'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': 4000,
+    bd = {'model': MODEL, 'messages': [{'role': 'user', 'content': parts}], 'temperature': 0, 'max_tokens': 9000,
           'response_format': {'type': 'json_object'}, 'usage': {'include': True}}
     rq = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions', json.dumps(bd).encode(),
                                 {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + K})
@@ -175,7 +175,7 @@ def ask(parts):
     try:
         return json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
     except Exception:
-        print('parse fail'); return None
+        print('parse fail', r['choices'][0].get('finish_reason'), len(txt)); return None
 
 
 def ring(a, b, pad=6):
@@ -277,27 +277,35 @@ def main():
         for pi, ls in enumerate(L):
             for li, ln in enumerate(ls):
                 k = len(flat); ids[k] = (pi, li); flat.append({'id': k, 'panel': pi, 'ocr': ln['t'][:80]})
-        parts = [{'type': 'text', 'text': PROMPT.format(cat=d['c'], name=d['n'], n=len(P) - 1, lines=json.dumps(flat, ensure_ascii=False)[:6000])}]
-        for pi, p in enumerate(P):
-            parts += [{'type': 'text', 'text': f'Panel {pi}:'}, {'type': 'image_url', 'image_url': {'url': b64(p)}}]
-        r = ask(parts)
-        if r == 'STOP': break
-        if not r: print(a, 'немає відповіді'); continue
-        keep = {int(x.get('i', -1)) for x in r.get('panels', []) if x.get('keep')}
-        tr = r.get('lines') or {}
+        keep, tr, stop = set(), {}, False
+        for c0 in range(0, len(P), 12):
+            ch = range(c0, min(len(P), c0 + 12))
+            fl = [x for x in flat if x['panel'] in ch]
+            parts = [{'type': 'text', 'text': PROMPT.format(cat=d['c'], name=d['n'], n=len(P) - 1, lines=json.dumps(fl, ensure_ascii=False)[:7000])}]
+            for pi in ch:
+                parts += [{'type': 'text', 'text': f'Panel {pi}:'}, {'type': 'image_url', 'image_url': {'url': b64(P[pi], 560)}}]
+            r = ask(parts)
+            if r == 'STOP': stop = True; break
+            if not r: continue
+            keep |= {int(x.get('i', -1)) for x in r.get('panels', []) if x.get('keep')}
+            tr.update(r.get('lines') or {})
+        if stop: break
+        if not keep: print(a, 'немає відповіді або нічого не взято'); continue
         old = have_hashes(d); os.makedirs(f'{OUT}/{a}', exist_ok=True); n = 0
         for pi, p in enumerate(P):
             if pi not in keep: continue
             loc = {str(li): tr.get(str(k), '-') for k, (q, li) in ids.items() if q == pi}
             out = square(render(p, L[pi], loc))
-            if residue(out) > 2: stat['residue'] = stat.get('residue', 0) + 1; continue   # лишились ієрогліфи — не брати
+            rz = residue(out)
+            if rz > 2:                                   # лишились ієрогліфи — на сайт не йде (копія для перевірки)
+                stat['residue'] = stat.get('residue', 0) + 1; out.save(f'{OUT}/{a}/rej_{pi:02d}_{rz}.jpg', quality=70); continue
             h = dhash(out)
             if any((h != o).sum() <= 8 for o in old): continue
             old.append(h); n += 1
             out.save(f'{OUT}/{a}/{n:02d}.jpg', quality=86)
         json.dump({'panels': len(P), 'kept': n}, open(f'{OUT}/{a}/_meta.json', 'w'))
         stat['done'] += 1; stat['photos'] += n
-        print(a, 'панелей', len(P), 'фото', n, 'витрачено', round(spent, 3), flush=True)
+        print(a, 'панелей', len(P), 'взято моделлю', len(keep), 'фото', n, 'витрачено', round(spent, 3), flush=True)
     stat['spent'] = round(spent, 4); print('ПІДСУМОК', json.dumps(stat))
     json.dump(stat, open(f'{OUT}/_run.json', 'w'))
 
