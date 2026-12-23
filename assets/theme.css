@@ -1,0 +1,83 @@
+/* theme.css — новий стиль сайту (Сергій 23.12.2026: «Ставимо» на превʼю «Accenter новий стиль»).
+   Шрифти: імена Lora/Inter, які вже стоять у всіх сторінках, тепер ведуть на Cormorant Garamond і Manrope.
+   Кольори: слонова кістка #F2EDE4, графіт #262321, бронза #A8865A. Гострі кути, без тіней. Підключає scripts/shell.py. */
+@font-face{font-family:Lora;font-style:normal;font-weight:400;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpHtKky2F7i6C.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:Lora;font-style:normal;font-weight:400;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYrXtKky2F7i6C.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:Lora;font-style:normal;font-weight:400;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKky2F7i6C.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Lora;font-style:normal;font-weight:400;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Lora;font-style:normal;font-weight:500;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpHtKky2F7i6C.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:Lora;font-style:normal;font-weight:600 700;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpHtKky2F7i6C.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:Lora;font-style:normal;font-weight:500;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYrXtKky2F7i6C.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:Lora;font-style:normal;font-weight:600 700;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYrXtKky2F7i6C.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:Lora;font-style:normal;font-weight:500;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKky2F7i6C.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Lora;font-style:normal;font-weight:600 700;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKky2F7i6C.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Lora;font-style:normal;font-weight:500;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Lora;font-style:normal;font-weight:600 700;font-display:swap;size-adjust:112%;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggqxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggOxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggmxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSvfedN4.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggqxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggOxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggmxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSvfedN4.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggqxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggOxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggmxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSvfedN4.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggqxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggOxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggmxSvfedN62Zw.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSvfedN4.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+:root{--gold:#A8865A;--gold2:#8a6c44;--bg:#F2EDE4;--band:#262321;--band2:#2f2b28;--line:#ddd4c6}
+html,body{background:#F2EDE4}
+/* гострі кути всюди, кружечки лишаються кружечками */
+*,*::before,*::after{border-radius:0!important}
+.axi,.axb,.axc a,#axkn,.achat,.achat i,.hsp i,.dot,.hnd span,.hnv button,.sts b,.up,.vi,.gb,.fvx,.ic,.lb button,.ct i,.sh .ct i,.axq i,.alf .alx,.dlv span::before,.dlv span:before,.plist li::before,ol.st li::before,ol.st li:before,.vzp2,.vzp2::after,.vzspin,.hf,.hxl img,.axc .tel i,input[type=radio]{border-radius:50%!important}
+.btn,.hx .cta .btn,.stb,.hlpb,.hsp i,.stf img{box-shadow:none!important}
+/* шапка й меню: світлі */
+.axh{background:#F2EDE4!important;color:#262321!important;border-bottom:1px solid #d9d0c2!important}
+.axl,.axt,.axh .axl span{color:#262321!important}
+.axi,.axb{color:#262321!important}
+.axi:hover,.axb:hover{background:#e7e0d4!important}
+#axkn{background:#262321!important;color:#F2EDE4!important;border-color:#F2EDE4!important}
+.axp{background:#F2EDE4!important;color:#262321!important;box-shadow:none!important;border-right:1px solid #d9d0c2}
+.axp .hd{border-color:#d9d0c2!important}.axp .hd b{color:#262321}
+.axp a,.axp summary,.axp .x{color:#262321!important}
+.axp details a{color:#4a443d!important}
+.axp a:hover,.axp summary:hover{background:#e7e0d4!important}
+.axp details summary::after,.axp details summary:after{color:#8a6c44!important}
+.axp .sep{background:#d9d0c2!important}
+.axp .gold{color:#262321!important;text-decoration:underline;text-decoration-color:#A8865A;text-underline-offset:4px}
+.axp .ct a{border-color:#d9d0c2!important}
+.axn{color:#6f675c!important}
+.axq{background:#fbf8f3!important;border-color:#d9d0c2!important;box-shadow:0 10px 24px rgba(38,35,33,.12)!important}
+.axq a{color:#262321!important}.axq a:hover{background:#efe8dc!important}.axq b,.axq small{color:#6f675c!important}
+.axq i{border-color:#262321!important}.axq i svg{fill:#262321!important}
+.qsrch{background:#F2EDE4!important;border-top:1px solid #d9d0c2!important;box-shadow:0 10px 24px rgba(38,35,33,.12)!important}
+.qsrch .hs{background:#fff!important;box-shadow:inset 0 0 0 1px #cfc5b5!important}
+.qsrch .hs input{color:#262321!important}.qsrch .hs button{color:#262321!important}
+/* верхні смуги сторінок (головна, категорії, стилі, матеріали): світлі */
+header:not(.axh),header.hero{--cream:#262321;--mute:#6f675c;--gold:#8a6c44;background:#F2EDE4!important;color:#262321!important;border-bottom:1px solid #d9d0c2}
+header:not(.axh) a{color:inherit}
+header.hero .hxa li,header.hero .hxe,header.hero .prt{color:#4a443d!important}
+.hx .hs{background:#fff!important;box-shadow:inset 0 0 0 1px #cfc5b5!important;color:#262321!important}
+.hx .hs input{color:#262321!important}
+.hxd{color:#262321!important;border-color:#d9d0c2!important}
+/* кнопки: графіт замість золота, без «пілюль» */
+.btn.g,header:not(.axh) .btn,.cta .p,.cta .mfav,.mgr-cta .m1,.hsf,.stb,.hs button,.hlpb,.dl,.lfbt,.alf .alb,.e404 .go,.go a,.up{background:#262321!important;color:#F2EDE4!important;border-color:#262321!important}
+.chips a.on,.cur button.on,#curs button.on,.dmt button.on,.lfv button.on,.tabs a.on,.vzs button.on,.fav.on,.hnd span.on{background:#262321!important;color:#F2EDE4!important;border-color:#262321!important}
+.q,.cta .o,.ctb,.mgr-cta .m2,.pdfc button,.slinks a,.links a{border-color:#262321!important;color:#262321!important}
+.q:hover{background:#262321!important;color:#F2EDE4!important}
+.btn.o{color:#262321!important;border-color:#262321!important}
+/* смуга «Дизайнерам і агенціям» і подібні темні плашки: тонкі лінії замість темної картки */
+.ptn a,.prt{background:transparent!important;color:#4a443d!important;border-top:1px solid #cfc5b5;border-bottom:1px solid #cfc5b5;padding-left:0!important;padding-right:0!important}
+.ptn b,.prt b{color:#262321!important}
+.ptn i,.prt i{color:#262321!important;border-color:#262321!important;background:transparent!important}
+/* плитки: тонка лінія, без тіні */
+.c,.card,.cat,.dir,.sel,.mc,.vc{box-shadow:none!important}
+.c{border:1px solid #e2d9cb!important}
+/* на телефоні плитки категорій різного розміру: кожна третя на всю ширину */
+@media(max-width:700px){.cats .cat:nth-child(3n+1){grid-column:1/-1}}
+.ft{background:#262321!important}
+.ft a:hover{color:#A8865A!important}
