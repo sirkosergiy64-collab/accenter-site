@@ -69,9 +69,6 @@ for _uk, _ru in [('Accenter — на головну', 'Accenter — на гла�
     assert _uk in HEADER_RU, _uk
     HEADER_RU = HEADER_RU.replace(_uk, _ru)
 CSS = '<link rel="stylesheet" href="/assets/shell.css?v=6">'
-# Новий стиль (Сергій 23.12: «Ставимо»): assets/theme.css останнім у <head>; Google-шрифти Lora/Inter не вантажимо — theme.css дає ці імена Cormorant Garamond і Manrope.
-THEME = '<!--TH--><link rel="stylesheet" href="/assets/theme.css?v=1"><!--/TH-->'
-GFONT = re.compile(r'<link href="https://fonts\.googleapis\.com/css2\?family=Lora[^"]*" rel="stylesheet">\n?')
 # Застосунок (PWA): маніфест, іконка для iPhone, реєстрація service worker (assets/app.js).
 PWA = '<!--PWA--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Accenter"><script src="/assets/app.js?v=1" defer></script><!--/PWA-->'
 SKIP = ('ops/', 'p/', 'panel/', 'i/', 'social/', 'viz/', 'node_modules/', 'assets/')
@@ -89,9 +86,8 @@ for f in glob.glob('**/*.html', recursive=True):
     s = s.replace('https://t.me/+380735058504', TG)
     if CSS not in s: s = s.replace('</head>', CSS + '\n</head>', 1)
     s = re.sub(r'<!--PWA-->.*?<!--/PWA-->\n?', '', s, flags=re.S); s = s.replace('</head>', PWA + '\n</head>', 1)
-    s = GFONT.sub('', s); s = re.sub(r'<!--TH-->.*?<!--/TH-->\n?', '', s, flags=re.S); s = s.replace('</head>', THEME + '\n</head>', 1)
-    PRE = '<meta name="theme-color" content="#F2EDE4"><style id="pre">html{background:#F2EDE4}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}</style>'
-    s = re.sub(r'<meta name="theme-color" content="#[0-9A-Fa-f]{6}"><style id="pre">.*?</style>', '', s, flags=re.S)
+    PRE = '<meta name="theme-color" content="#1d1a16"><style id="pre">html{background:#f7f5f1}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}</style>'
+    s = re.sub(r'<meta name="theme-color" content="#1d1a16"><style id="pre">.*?</style>', '', s, flags=re.S)
     if '<head>' in s: s = s.replace('<head>', '<head>' + PRE, 1)
     m = re.search(r'<body[^>]*>', s); s = s[:m.end()] + '\n' + (HEADER_RU if f.startswith('ru/') else HEADER) + s[m.end():]
     if s != s0: open(f, 'w', encoding='utf-8').write(s); n += 1
