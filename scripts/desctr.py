@@ -157,7 +157,7 @@ def _lines(p, psm):
 PROMPT = """You prepare product photos for a Ukrainian premium furniture shop. Product: {cat} — {name}.
 The images are panels from the factory's 1688 description page, numbered 0..{n}. For each panel, OCR found text lines (ids below, with OCR text — OCR may be imperfect, look at the image).
 Return JSON {{"panels":[{{"i":0,"keep":true,"why":"..."}}...], "lines":{{"<id>":"<Ukrainian text>"}}}}.
-keep=false for: brand / series name slides, slogans or poetry only, company/factory info, certificates, shipping/payment/after-sale notes, QR codes, shop banners, price tables, other products, watermarked or very blurry panels.
+keep=false for: custom-made / made-to-order / any-size / customisation offers, brand / series name slides, slogans or poetry only, company/factory info, certificates, shipping/payment/after-sale notes, QR codes, shop banners, price tables, other products, watermarked or very blurry panels.
 keep=true for: size drawings, material/structure callouts, fabric/foam/frame/hardware details, colour options, product photos (with or without text).
 For every line of a kept panel give the Ukrainian translation: short, natural, accurate, no new facts. Units: "cm"→"см", "mm"→"мм", "kg"→"кг".
 "=" keeps the line exactly (pure numbers/sizes like 180cm, 1380MPa). "-" erases it (brand, series, factory, slogan, decoration text).
@@ -166,14 +166,17 @@ Lines: {lines}"""
 
 
 QA = """Left: original panel from a Chinese factory page. Right: our version with Ukrainian text, for a premium furniture shop. Product: {name}.
-Answer JSON {{"ok":true|false,"why":"..."}}. ok=false if ANY: Chinese characters remain; a Ukrainian label is wrong or sits on the wrong item compared with the original (e.g. colour names on wrong swatches, wrong numbers); texts overlap or are cut; the image is a fragment or a strip (product cut off, mostly floor/sky/background); it shows a brand, logo, shop or factory name; it looks messy. ok=true only for a clean, accurate, good-looking catalog image."""
+Answer JSON {{"ok":true|false,"why":"..."}}. ok=false if ANY: Chinese characters remain; a Ukrainian label is wrong or sits on the wrong item compared with the original (e.g. colour names on wrong swatches, wrong numbers); texts overlap or are cut; the image is a fragment or a strip (product cut off, mostly floor/sky/background); it shows a brand, logo, shop or factory name; it offers custom sizes/colours or made-to-order work; it looks messy. ok=true only for a clean, accurate, good-looking catalog image."""
 
 
 def qa(orig, out, name):
     W = 560; a = orig.copy(); a.thumbnail((W, W)); b = out.copy(); b.thumbnail((W, W))
     c = Image.new('RGB', (W * 2 + 10, max(a.size[1], b.size[1])), 'white'); c.paste(a, (0, 0)); c.paste(b, (W + 10, 0))
-    r = ask([{'type': 'text', 'text': QA.format(name=name)}, {'type': 'image_url', 'image_url': {'url': b64(c, 1130)}}], 300)
-    return r if r == 'STOP' else bool(r and r.get('ok'))
+    for _ in range(2):
+        r = ask([{'type': 'text', 'text': QA.format(name=name)}, {'type': 'image_url', 'image_url': {'url': b64(c, 1130)}}], 1500)
+        if r == 'STOP': return r
+        if r and 'ok' in r: return bool(r.get('ok'))
+    return False
 
 
 def ask(parts, maxtok=9000):
