@@ -9,39 +9,39 @@
 },
 "/catalog/bufety/": {
 "d": "2026-12-23",
-"h": "043bd1a47a8604fc"
+"h": "6aedb446f4d30b99"
 },
 "/catalog/dekor/": {
 "d": "2026-12-23",
-"h": "fc6be5cc805ad242"
+"h": "392f56fa63f90a95"
 },
 "/catalog/kartyny/": {
 "d": "2026-12-23",
-"h": "6769874625718a14"
+"h": "2991c6ca910c23da"
 },
 "/catalog/komody/": {
 "d": "2026-12-23",
-"h": "05e6c3d182826b1c"
+"h": "6cfa736607da7db6"
 },
 "/catalog/komody/klasychni/": {
 "d": "2026-12-23",
-"h": "f553aa217e411e71"
+"h": "61906baddc95adb4"
 },
 "/catalog/krisla/": {
 "d": "2026-12-23",
-"h": "a86a56dbc0f74349"
+"h": "ab7cb1c4b5fcc750"
 },
 "/catalog/krisla/dlia-vidpochynku/": {
 "d": "2026-12-23",
-"h": "392858b80f1a8c76"
+"h": "3b3183072edddb4b"
 },
 "/catalog/krisla/obidni/": {
 "d": "2026-12-23",
-"h": "536d50e75a849556"
+"h": "89a8175f9e64daf1"
 },
 "/catalog/krisla/ofisni/": {
 "d": "2026-12-23",
-"h": "97a0c301e94df0e4"
+"h": "5c1aa07e2d3a4ba2"
 },
 "/catalog/m/AR-A1001/": {
 "d": "2026-12-23",
@@ -1590,6 +1590,10 @@
 "/catalog/m/CS-17001/": {
 "d": "2026-12-23",
 "h": "f4da11d61f2e15b0"
+},
+"/catalog/m/CS-46001/": {
+"d": "2026-12-23",
+"h": "7ba68fbbb7dabdf6"
 },
 "/catalog/m/CT-01001/": {
 "d": "2026-12-23",
@@ -7797,51 +7801,51 @@
 },
 "/catalog/miaki-mebli/": {
 "d": "2026-12-23",
-"h": "3afbd20048208c4e"
+"h": "a37d4602b3efdb7e"
 },
 "/catalog/miaki-mebli/dyvany/": {
 "d": "2026-12-23",
-"h": "65d57d1b663f4baf"
+"h": "1c20569c742b51ee"
 },
 "/catalog/miaki-mebli/kutovi/": {
 "d": "2026-12-23",
-"h": "70e97ed2ef72b182"
+"h": "968c163aa0127968"
 },
 "/catalog/miaki-mebli/lizhka/": {
 "d": "2026-12-23",
-"h": "b558986491c19e36"
+"h": "7a1c63d89cd36589"
 },
 "/catalog/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "f15dd634555e7daa"
+"h": "dd27aa963f97e4c1"
 },
 "/catalog/prystavni-stolyky/": {
 "d": "2026-12-23",
-"h": "450d6eb0be120017"
+"h": "baa2abd3b5a5e5b5"
 },
 "/catalog/santekhnika/": {
 "d": "2026-12-23",
-"h": "c71d1b5df9f05a58"
+"h": "97aea7ed73bbe289"
 },
 "/catalog/santekhnika/pidlohovi/": {
 "d": "2026-12-23",
-"h": "b0395a104aa3672b"
+"h": "555bb09cf2c7c50a"
 },
 "/catalog/santekhnika/smola/": {
 "d": "2026-12-23",
-"h": "2b34da9e2c352b77"
+"h": "8f83fb32646ce672"
 },
 "/catalog/santekhnika/umyvalnyky/": {
 "d": "2026-12-23",
-"h": "336707424a94169f"
+"h": "ae434d0964caf02f"
 },
 "/catalog/santekhnika/vanny/": {
 "d": "2026-12-23",
-"h": "e7fd281c09a87b73"
+"h": "a781fa1e5838b2a3"
 },
 "/catalog/shafy-vitryny/": {
 "d": "2026-12-23",
-"h": "f2d9eea5918bf5b1"
+"h": "1cf64d11792add47"
 },
 "/catalog/svitylnyky/": {
 "d": "2026-12-23",
@@ -7849,7 +7853,7 @@
 },
 "/catalog/svitylnyky/bra/": {
 "d": "2026-12-23",
-"h": "9818b11e6eafe671"
+"h": "7a3c5409a0676ac6"
 },
 "/catalog/svitylnyky/lyustry/": {
 "d": "2026-12-23",
@@ -7857,83 +7861,83 @@
 },
 "/catalog/svitylnyky/nastilni/": {
 "d": "2026-12-23",
-"h": "3d0bd1af651f345a"
+"h": "54522f2101de7bf1"
 },
 "/catalog/svitylnyky/nichnyky/": {
 "d": "2026-12-23",
-"h": "2b1f7ffceebd50b7"
+"h": "9d038a102ddfc26a"
 },
 "/catalog/svitylnyky/torshery/": {
 "d": "2026-12-23",
-"h": "161b7aefd56bfcd6"
+"h": "ffcdce9bca20ec11"
 },
 "/catalog/terasa/": {
 "d": "2026-12-23",
-"h": "38e4a00af701c6ba"
+"h": "e71dadfef38d4825"
 },
 "/catalog/terasa/dyvany/": {
 "d": "2026-12-23",
-"h": "700d7ac2ca1a759d"
+"h": "5537715d820f6cba"
 },
 "/catalog/terasa/hoidalky/": {
 "d": "2026-12-23",
-"h": "19b76900593e4d19"
+"h": "38e905a110a03caf"
 },
 "/catalog/terasa/krisla/": {
 "d": "2026-12-23",
-"h": "84f0e2ae1322d02c"
+"h": "1fbe2e4e6fc93828"
 },
 "/catalog/terasa/lizhka/": {
 "d": "2026-12-23",
-"h": "9e2490eee4285d23"
+"h": "297bbc82f4db19c5"
 },
 "/catalog/terasa/obidni/": {
 "d": "2026-12-23",
-"h": "667689b925721975"
+"h": "bcbb2c2f93e457a8"
 },
 "/catalog/terasa/parasoli/": {
 "d": "2026-12-23",
-"h": "9ee63dbb21eac940"
+"h": "a4aac43ff76104a2"
 },
 "/catalog/terasa/shezlonhy/": {
 "d": "2026-12-23",
-"h": "b24b6fdea45631ea"
+"h": "d76b95e0da6ca1e1"
 },
 "/catalog/tualetni-stolyky/": {
 "d": "2026-12-23",
-"h": "31ad01aa37aaec80"
+"h": "19ddc5065f4a057f"
 },
 "/catalog/tv-tumby/": {
 "d": "2026-12-23",
-"h": "1dd55e5e79da80dc"
+"h": "0fe0ba1a5d26e1ee"
 },
 "/catalog/vohon-i-hryl/": {
 "d": "2026-12-23",
-"h": "27e1502461f73d8f"
+"h": "40da4ddca6e66155"
 },
 "/catalog/vohon-i-hryl/hryli/": {
 "d": "2026-12-23",
-"h": "5fd519008133624b"
+"h": "9214b05373ac86dc"
 },
 "/catalog/vohon-i-hryl/kamado/": {
 "d": "2026-12-23",
-"h": "5c0fb1d8f08e86fa"
+"h": "74dc8fe3c0451cf1"
 },
 "/catalog/vohon-i-hryl/kukhni/": {
 "d": "2026-12-23",
-"h": "7abf9c19b0cefc08"
+"h": "d8516ccdf84faa55"
 },
 "/catalog/vohon-i-hryl/pechi/": {
 "d": "2026-12-23",
-"h": "7b3d390d34c6c45f"
+"h": "862a7f36d1471b72"
 },
 "/catalog/vohon-i-hryl/vohnyshcha/": {
 "d": "2026-12-23",
-"h": "9f54bb7a64f7f036"
+"h": "71b01ea69b300245"
 },
 "/catalog/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "6d458ce3db9cb2a3"
+"h": "262772eb27a60077"
 },
 "/designers/": {
 "d": "2026-12-23",
@@ -7965,155 +7969,155 @@
 },
 "/materialy/bukle/": {
 "d": "2026-12-23",
-"h": "4c00752d2ab52f71"
+"h": "3c4c1954409f9e11"
 },
 "/materialy/bukle/dyvany/": {
 "d": "2026-12-23",
-"h": "c9d704d31170e5a3"
+"h": "56ae1750e0b13047"
 },
 "/materialy/dub/": {
 "d": "2026-12-23",
-"h": "b61fcb64a2882daa"
+"h": "bf549c459bcbc977"
 },
 "/materialy/dub/bufety/": {
 "d": "2026-12-23",
-"h": "c7a2f9c2f44c40ad"
+"h": "1e754d0299d16610"
 },
 "/materialy/dub/lizhka/": {
 "d": "2026-12-23",
-"h": "d4f9cb20fc48f636"
+"h": "48b9c701739fac75"
 },
 "/materialy/dub/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "33a310abbb0c2e83"
+"h": "860a53afc2cfcb04"
 },
 "/materialy/horikh/": {
 "d": "2026-12-23",
-"h": "0a56da2e6c176aa5"
+"h": "72b69bd95d2a8660"
 },
 "/materialy/horikh/bufety/": {
 "d": "2026-12-23",
-"h": "db21008007ef6c47"
+"h": "3c2d723659b3ec12"
 },
 "/materialy/horikh/komody/": {
 "d": "2026-12-23",
-"h": "7c1d7d86b691d67d"
+"h": "a79b2a0ff9be2d79"
 },
 "/materialy/horikh/lizhka/": {
 "d": "2026-12-23",
-"h": "32a515dd9a7d4005"
+"h": "f6024ca90a04a46f"
 },
 "/materialy/horikh/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "750d8aa7747a6e18"
+"h": "2bde3d6084ca5326"
 },
 "/materialy/latun/": {
 "d": "2026-12-23",
-"h": "2ac6424f399d4b0c"
+"h": "90107048e08f221c"
 },
 "/materialy/latun/lyustry/": {
 "d": "2026-12-23",
-"h": "711cbae07cb901f5"
+"h": "97db1b097ea001f6"
 },
 "/materialy/latun/svitylnyky/": {
 "d": "2026-12-23",
-"h": "6054b494e8e3eb3f"
+"h": "bf147f77a3b295da"
 },
 "/materialy/marmur/": {
 "d": "2026-12-23",
-"h": "5cf46a62dc168da4"
+"h": "e2ac764999c5a6d1"
 },
 "/materialy/marmur/bufety/": {
 "d": "2026-12-23",
-"h": "ab5cf0d71f524515"
+"h": "d0c489de7e9bd5fd"
 },
 "/materialy/marmur/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "46a2254500f6f72d"
+"h": "383375ff385daf7e"
 },
 "/materialy/marmur/prystavni-stolyky/": {
 "d": "2026-12-23",
-"h": "27a2871ab8cba88b"
+"h": "6cb94e6a0e93b124"
 },
 "/materialy/marmur/svitylnyky/": {
 "d": "2026-12-23",
-"h": "d567c5222fcabd04"
+"h": "8c643b2e3f470354"
 },
 "/materialy/marmur/terasa/": {
 "d": "2026-12-23",
-"h": "6a8a5367e0cd1699"
+"h": "ebb53d8b51e83966"
 },
 "/materialy/marmur/torshery/": {
 "d": "2026-12-23",
-"h": "86a7ce40f0b4c5bf"
+"h": "2956a5824f05869f"
 },
 "/materialy/marmur/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "2ad9e51614dfa02e"
+"h": "0f5334b1f9aedf32"
 },
 "/materialy/rotanh/": {
 "d": "2026-12-23",
-"h": "3f8fa05f793d4504"
+"h": "3e83cb7853b4413e"
 },
 "/materialy/rotanh/terasa/": {
 "d": "2026-12-23",
-"h": "bf82528d01093218"
+"h": "0ce35045b94378b4"
 },
 "/materialy/shkira/": {
 "d": "2026-12-23",
-"h": "04c3b4a1d748b1e2"
+"h": "d53ce5078bb8766b"
 },
 "/materialy/shkira/dyvany/": {
 "d": "2026-12-23",
-"h": "eb567a3983144609"
+"h": "93fc09bf43150451"
 },
 "/materialy/shkira/krisla/": {
 "d": "2026-12-23",
-"h": "243802319661492b"
+"h": "01d43da7de655ad3"
 },
 "/materialy/shkira/kutovi-dyvany/": {
 "d": "2026-12-23",
-"h": "9519ca0d3e11eb1b"
+"h": "028140e06aaaa29a"
 },
 "/materialy/shkira/lizhka/": {
 "d": "2026-12-23",
-"h": "d4a9ef158d2b3653"
+"h": "093c35e177c74ca0"
 },
 "/materialy/shkira/tualetni-stolyky/": {
 "d": "2026-12-23",
-"h": "c90bcf7acea59225"
+"h": "97ec49c7624dbe8c"
 },
 "/materialy/travertyn/": {
 "d": "2026-12-23",
-"h": "3ba8a7a5249a2391"
+"h": "f9c0c6b233933e9a"
 },
 "/materialy/travertyn/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "56e09ad43ee6b482"
+"h": "1079bd4f5fe2e7db"
 },
 "/materialy/travertyn/prystavni-stolyky/": {
 "d": "2026-12-23",
-"h": "b7b2a993df1fd44b"
+"h": "984d32a520a37196"
 },
 "/materialy/travertyn/svitylnyky/": {
 "d": "2026-12-23",
-"h": "a1eec4a2f4a1c41c"
+"h": "62221385ca5b321c"
 },
 "/materialy/travertyn/vanny/": {
 "d": "2026-12-23",
-"h": "579d3dcd454a9488"
+"h": "f791b2f4d67f8399"
 },
 "/materialy/travertyn/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "6a83604d10b36e90"
+"h": "836319d52864bc62"
 },
 "/materialy/veliur/": {
 "d": "2026-12-23",
-"h": "6399cb5ec782cf0a"
+"h": "53b82d3ccf3f4946"
 },
 "/materialy/veliur/lizhka/": {
 "d": "2026-12-23",
-"h": "3b5e304fae407cf0"
+"h": "103ee307193544b1"
 },
 "/perevirka/": {
 "d": "2026-12-23",
@@ -8125,27 +8129,27 @@
 },
 "/ru/catalog/komody/": {
 "d": "2026-12-23",
-"h": "58b01b4481538c56"
+"h": "0bfe5ea12ae472d3"
 },
 "/ru/catalog/krisla/": {
 "d": "2026-12-23",
-"h": "942841cce2529275"
+"h": "1ada8c212f7e4443"
 },
 "/ru/catalog/miaki-mebli/dyvany/": {
 "d": "2026-12-23",
-"h": "73541d7e8405cf6c"
+"h": "7689065d3bca9965"
 },
 "/ru/catalog/miaki-mebli/kutovi/": {
 "d": "2026-12-23",
-"h": "5f32d61cc4222746"
+"h": "835093a00675c73b"
 },
 "/ru/catalog/miaki-mebli/lizhka/": {
 "d": "2026-12-23",
-"h": "4512c52e6da3178a"
+"h": "38465fe909ee14f6"
 },
 "/ru/catalog/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "c5faf2893eb7e55f"
+"h": "58e1bc225fd6e563"
 },
 "/ru/catalog/svitylnyky/": {
 "d": "2026-12-23",
@@ -8153,63 +8157,63 @@
 },
 "/ru/catalog/terasa/": {
 "d": "2026-12-23",
-"h": "0bf6cf598aae63b4"
+"h": "0fb62cc444f42852"
 },
 "/ru/catalog/vohon-i-hryl/": {
 "d": "2026-12-23",
-"h": "55859db618c7ce66"
+"h": "1560abb718ffad63"
 },
 "/ru/catalog/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "10d36fb5aff2456e"
+"h": "fb7d78974c8d14f8"
 },
 "/stil/": {
 "d": "2026-12-23",
-"h": "9688506ef4863679"
+"h": "d38a9a9192ab760d"
 },
 "/stil/ar-deko/": {
 "d": "2026-12-23",
-"h": "d84bd46ee1ce085a"
+"h": "531ee98d39a58413"
 },
 "/stil/ar-deko/bufety/": {
 "d": "2026-12-23",
-"h": "0ef7d658428bf461"
+"h": "2805c2f293671aac"
 },
 "/stil/ar-deko/dyvany/": {
 "d": "2026-12-23",
-"h": "c1c94efc0a4e2e1c"
+"h": "7f193a5e1fdf68a8"
 },
 "/stil/ar-deko/kartyny/": {
 "d": "2026-12-23",
-"h": "d5524469f92e9a9f"
+"h": "445aa7b4ca007aa0"
 },
 "/stil/ar-deko/lizhka/": {
 "d": "2026-12-23",
-"h": "e455d4cf7d19fd95"
+"h": "de32a07144a6e42c"
 },
 "/stil/ar-deko/lyustry/": {
 "d": "2026-12-23",
-"h": "b7d3ee151bb8fdcb"
+"h": "9b02e8a03e70f17c"
 },
 "/stil/ar-deko/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "a3f3dea68a17145e"
+"h": "0232aa7a9976c063"
 },
 "/stil/ar-deko/prystavni-stolyky/": {
 "d": "2026-12-23",
-"h": "e50faed583b77823"
+"h": "8355199b4a346550"
 },
 "/stil/ar-deko/shafy-vitryny/": {
 "d": "2026-12-23",
-"h": "349230397559b912"
+"h": "280c15d1bbc0eb03"
 },
 "/stil/ar-deko/svitylnyky/": {
 "d": "2026-12-23",
-"h": "2d04589ab0ae2a91"
+"h": "7a4a5780b44f9421"
 },
 "/stil/ar-deko/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "80692dda2a73d5fa"
+"h": "d043ce7ab177ee62"
 },
 "/stil/boho/": {
 "d": "2026-12-23",
@@ -8221,103 +8225,103 @@
 },
 "/stil/boho/lizhka/": {
 "d": "2026-12-23",
-"h": "48efc4db8fc907b5"
+"h": "a2a7a03872d2e301"
 },
 "/stil/boho/lyustry/": {
 "d": "2026-12-23",
-"h": "b1346c221034b6b7"
+"h": "b7fa54afa80359c0"
 },
 "/stil/boho/svitylnyky/": {
 "d": "2026-12-23",
-"h": "9ef6601da6690f8b"
+"h": "c6c9c96bdf1f7fde"
 },
 "/stil/boho/terasa/": {
 "d": "2026-12-23",
-"h": "8842ebfa1023feb1"
+"h": "93b787099d29ae08"
 },
 "/stil/boho/torshery/": {
 "d": "2026-12-23",
-"h": "5ef2b6df9db1ec49"
+"h": "72efcb872cc47793"
 },
 "/stil/dzhapandi/": {
 "d": "2026-12-23",
-"h": "f0ab257313080ffd"
+"h": "9b629ac66e5b8eed"
 },
 "/stil/dzhapandi/dyvany/": {
 "d": "2026-12-23",
-"h": "c09ce0939fa88441"
+"h": "e8146b725939a210"
 },
 "/stil/dzhapandi/lyustry/": {
 "d": "2026-12-23",
-"h": "83098184573064c3"
+"h": "cf14c241fbc61b57"
 },
 "/stil/dzhapandi/svitylnyky/": {
 "d": "2026-12-23",
-"h": "b341af1aff46005a"
+"h": "8abc970db904428c"
 },
 "/stil/dzhapandi/terasa/": {
 "d": "2026-12-23",
-"h": "b69129571ac8b67d"
+"h": "5acd3ff740c07ea6"
 },
 "/stil/dzhapandi/torshery/": {
 "d": "2026-12-23",
-"h": "f714db2668caa84c"
+"h": "1c96dd62564d0c83"
 },
 "/stil/dzhapandi/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "18762ed3427461b9"
+"h": "344e802c51df2ddd"
 },
 "/stil/glem/": {
 "d": "2026-12-23",
-"h": "28e26c9364dd624c"
+"h": "e4752f4fc02afd39"
 },
 "/stil/glem/bufety/": {
 "d": "2026-12-23",
-"h": "6aa200ce5b30f4b6"
+"h": "7c8668bb30ef38c7"
 },
 "/stil/glem/dyvany/": {
 "d": "2026-12-23",
-"h": "8e0b0993034b98e3"
+"h": "9b48bc4a88ca4d10"
 },
 "/stil/glem/komody/": {
 "d": "2026-12-23",
-"h": "d1128a572e0967c4"
+"h": "23090239f24054c0"
 },
 "/stil/glem/lizhka/": {
 "d": "2026-12-23",
-"h": "43719b49562f7d67"
+"h": "90edcd900503695d"
 },
 "/stil/glem/lyustry/": {
 "d": "2026-12-23",
-"h": "cc04a1bfdd35bf08"
+"h": "a67ba28b7d1a571f"
 },
 "/stil/glem/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "a51b9426b177144d"
+"h": "df41f62edf68d742"
 },
 "/stil/glem/prystavni-stolyky/": {
 "d": "2026-12-23",
-"h": "5ab088eeeea5aaa0"
+"h": "4e6cda602c0081aa"
 },
 "/stil/glem/shafy-vitryny/": {
 "d": "2026-12-23",
-"h": "c7899f84db877a67"
+"h": "20c768e473f58110"
 },
 "/stil/glem/svitylnyky/": {
 "d": "2026-12-23",
-"h": "51b934ff93930534"
+"h": "0a23b1250b4d5384"
 },
 "/stil/glem/tualetni-stolyky/": {
 "d": "2026-12-23",
-"h": "569609115a756e98"
+"h": "1582178c02962d8a"
 },
 "/stil/glem/tv-tumby/": {
 "d": "2026-12-23",
-"h": "15c3717cc86ca8d4"
+"h": "669e598c98c2f783"
 },
 "/stil/glem/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "bf808ab24818896f"
+"h": "57ad651f67aa3b9f"
 },
 "/stil/klasyka/": {
 "d": "2026-12-23",
@@ -8325,83 +8329,83 @@
 },
 "/stil/klasyka/bufety/": {
 "d": "2026-12-23",
-"h": "9cbf08dd5bf3915f"
+"h": "c6ce2f300c2b1914"
 },
 "/stil/klasyka/lizhka/": {
 "d": "2026-12-23",
-"h": "6f97edf19d69601c"
+"h": "98aa484d282a64dd"
 },
 "/stil/klasyka/lyustry/": {
 "d": "2026-12-23",
-"h": "c53d261382d2b96d"
+"h": "96910ee691d4e7eb"
 },
 "/stil/klasyka/svitylnyky/": {
 "d": "2026-12-23",
-"h": "ed8b287fd1c31ca8"
+"h": "e7e3bf2e075426c2"
 },
 "/stil/loft/": {
 "d": "2026-12-23",
-"h": "3f1ece29debfa43c"
+"h": "0511f140a667de43"
 },
 "/stil/loft/dyvany/": {
 "d": "2026-12-23",
-"h": "dd1bb2cc11bb1f2e"
+"h": "ab12fcd73f5bd606"
 },
 "/stil/loft/svitylnyky/": {
 "d": "2026-12-23",
-"h": "6cf82c12ae78ceae"
+"h": "de3be01536f04226"
 },
 "/stil/loft/terasa/": {
 "d": "2026-12-23",
-"h": "1ee8c82279dac4ed"
+"h": "61ebedd7b3540bfc"
 },
 "/stil/mid-senchuri/": {
 "d": "2026-12-23",
-"h": "6a2213f7abaa14f9"
+"h": "1c6adfc0657ebf2f"
 },
 "/stil/mid-senchuri/bufety/": {
 "d": "2026-12-23",
-"h": "d4c269d65ab18fab"
+"h": "0291b7e54c4af9ee"
 },
 "/stil/mid-senchuri/dyvany/": {
 "d": "2026-12-23",
-"h": "c427112c5e15ad24"
+"h": "611bda86d8038ce3"
 },
 "/stil/mid-senchuri/komody/": {
 "d": "2026-12-23",
-"h": "4beb2ad4a0447239"
+"h": "700ff0a3fe9cefe5"
 },
 "/stil/mid-senchuri/krisla/": {
 "d": "2026-12-23",
-"h": "6c7d092b5312d162"
+"h": "cf04ade8cdd7761c"
 },
 "/stil/mid-senchuri/kutovi-dyvany/": {
 "d": "2026-12-23",
-"h": "f5a7723f31e22695"
+"h": "8705c8cde10dcc58"
 },
 "/stil/mid-senchuri/svitylnyky/": {
 "d": "2026-12-23",
-"h": "15042f50118f8460"
+"h": "12ebc73117b166c4"
 },
 "/stil/mid-senchuri/torshery/": {
 "d": "2026-12-23",
-"h": "af4f9c5d31c279a1"
+"h": "5386be361ee76b35"
 },
 "/stil/mid-senchuri/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "2328089ff3ae388c"
+"h": "3b465c3f4f83a246"
 },
 "/stil/minimalizm/": {
 "d": "2026-12-23",
-"h": "ce86107f67a5938b"
+"h": "f37653e85ab02e35"
 },
 "/stil/minimalizm/bufety/": {
 "d": "2026-12-23",
-"h": "e903451ca24c72f4"
+"h": "73cea0dab956449d"
 },
 "/stil/minimalizm/dyvany/": {
 "d": "2026-12-23",
-"h": "9af63d8a91177233"
+"h": "6b21f72627839103"
 },
 "/stil/minimalizm/kartyny/": {
 "d": "2026-12-23",
@@ -8409,63 +8413,63 @@
 },
 "/stil/minimalizm/komody/": {
 "d": "2026-12-23",
-"h": "29b80bbb76093126"
+"h": "3c563ddc233fb2ed"
 },
 "/stil/minimalizm/krisla/": {
 "d": "2026-12-23",
-"h": "6e41f9d5dff24649"
+"h": "df39e1c70c4bb295"
 },
 "/stil/minimalizm/kutovi-dyvany/": {
 "d": "2026-12-23",
-"h": "0660d7a0132d5b7f"
+"h": "252a185d428f2e2f"
 },
 "/stil/minimalizm/lizhka/": {
 "d": "2026-12-23",
-"h": "69594e407e069e80"
+"h": "89ef740e89df8df0"
 },
 "/stil/minimalizm/lyustry/": {
 "d": "2026-12-23",
-"h": "2ab714cfd0526957"
+"h": "5cc0f7bb2787e5e0"
 },
 "/stil/minimalizm/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "a13a60461b38af13"
+"h": "faf924eecece660a"
 },
 "/stil/minimalizm/prystavni-stolyky/": {
 "d": "2026-12-23",
-"h": "134283cbca998d53"
+"h": "01fd115574281f21"
 },
 "/stil/minimalizm/shafy-vitryny/": {
 "d": "2026-12-23",
-"h": "6453ee9605d59fba"
+"h": "5505a3fce6ab7d8f"
 },
 "/stil/minimalizm/svitylnyky/": {
 "d": "2026-12-23",
-"h": "60e8c3a35cf09576"
+"h": "9f11747378d22551"
 },
 "/stil/minimalizm/terasa/": {
 "d": "2026-12-23",
-"h": "b1b751a51e3bd70f"
+"h": "c3f586e2316d0f6e"
 },
 "/stil/minimalizm/torshery/": {
 "d": "2026-12-23",
-"h": "833004ca18700ea1"
+"h": "c6fb3863d6277ecd"
 },
 "/stil/minimalizm/tualetni-stolyky/": {
 "d": "2026-12-23",
-"h": "2f406888bcc6e856"
+"h": "d254e133636897a5"
 },
 "/stil/minimalizm/tv-tumby/": {
 "d": "2026-12-23",
-"h": "584a6a2ec2187192"
+"h": "3f1ed6657dd599d8"
 },
 "/stil/minimalizm/vanny/": {
 "d": "2026-12-23",
-"h": "7406cb7d00f552da"
+"h": "8d4a460e1778321f"
 },
 "/stil/minimalizm/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "243128e25ca88e86"
+"h": "c061601976e8fa0a"
 },
 "/stil/neoklasyka/": {
 "d": "2026-12-23",
@@ -8473,27 +8477,27 @@
 },
 "/stil/neoklasyka/bufety/": {
 "d": "2026-12-23",
-"h": "0307255e96f0ebb6"
+"h": "ca62a97ccbf35f73"
 },
 "/stil/neoklasyka/dyvany/": {
 "d": "2026-12-23",
-"h": "1ab77128255d66ec"
+"h": "edc98f5a89b249a2"
 },
 "/stil/neoklasyka/komody/": {
 "d": "2026-12-23",
-"h": "337920d988c04ca3"
+"h": "3d5d00fa025676a7"
 },
 "/stil/neoklasyka/lizhka/": {
 "d": "2026-12-23",
-"h": "a0737b39a219032f"
+"h": "49f60c6d8f49da60"
 },
 "/stil/neoklasyka/lyustry/": {
 "d": "2026-12-23",
-"h": "cbf07b4e41968b76"
+"h": "149b8317e9d3d1fc"
 },
 "/stil/neoklasyka/svitylnyky/": {
 "d": "2026-12-23",
-"h": "37e3b36f1da2b72a"
+"h": "edc73bc56986ee29"
 },
 "/stil/skandynavskyi/": {
 "d": "2026-12-23",
@@ -8501,11 +8505,11 @@
 },
 "/stil/skandynavskyi/bufety/": {
 "d": "2026-12-23",
-"h": "f4549e7ff668dfa9"
+"h": "530a3e5c50a79fec"
 },
 "/stil/skandynavskyi/dyvany/": {
 "d": "2026-12-23",
-"h": "731233ea69c2369d"
+"h": "ff50089e33c4a1c9"
 },
 "/stil/skandynavskyi/kartyny/": {
 "d": "2026-12-23",
@@ -8513,171 +8517,171 @@
 },
 "/stil/skandynavskyi/krisla/": {
 "d": "2026-12-23",
-"h": "2a1bf1bf991a3b4f"
+"h": "7c3fc7aec0d415b0"
 },
 "/stil/skandynavskyi/kutovi-dyvany/": {
 "d": "2026-12-23",
-"h": "82fe6485f2a1bb98"
+"h": "b641ef8234c56f4d"
 },
 "/stil/skandynavskyi/lizhka/": {
 "d": "2026-12-23",
-"h": "f7e3dc86dfaa97a5"
+"h": "be135a7099421c6d"
 },
 "/stil/skandynavskyi/lyustry/": {
 "d": "2026-12-23",
-"h": "f7b1fe06e59081c3"
+"h": "9363276227b789ed"
 },
 "/stil/skandynavskyi/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "14980ce7e2c5a78c"
+"h": "e1a3ada561b7a88f"
 },
 "/stil/skandynavskyi/svitylnyky/": {
 "d": "2026-12-23",
-"h": "0881e8be03b07a68"
+"h": "71f5a1f3a542f1e8"
 },
 "/stil/skandynavskyi/terasa/": {
 "d": "2026-12-23",
-"h": "14ba48c2975e8749"
+"h": "2eefd0c7bb96d2e6"
 },
 "/stil/skandynavskyi/torshery/": {
 "d": "2026-12-23",
-"h": "3187835fb8423d76"
+"h": "2392df8c9fd85a1a"
 },
 "/stil/skhidnyi/": {
 "d": "2026-12-23",
-"h": "3c351bbf3318a98a"
+"h": "c450c5c91501b7c1"
 },
 "/stil/skhidnyi/bufety/": {
 "d": "2026-12-23",
-"h": "9db0a0583edec236"
+"h": "bfff74e14279d2af"
 },
 "/stil/skhidnyi/komody/": {
 "d": "2026-12-23",
-"h": "852fa392443bdd39"
+"h": "2354ddb3d395334c"
 },
 "/stil/skhidnyi/lyustry/": {
 "d": "2026-12-23",
-"h": "0516b74d7bb8e6fa"
+"h": "b39dd9fd977b912e"
 },
 "/stil/skhidnyi/shafy-vitryny/": {
 "d": "2026-12-23",
-"h": "803786699f6fb9b0"
+"h": "3e57537909d87ad3"
 },
 "/stil/skhidnyi/svitylnyky/": {
 "d": "2026-12-23",
-"h": "d6658243b25cc9d9"
+"h": "2735d2b8262f4195"
 },
 "/stil/suchasnyi/": {
 "d": "2026-12-23",
-"h": "8722b9cfcd3c26c5"
+"h": "4e2857028cafc0ca"
 },
 "/stil/suchasnyi/bufety/": {
 "d": "2026-12-23",
-"h": "c5e19b3948bdcfd7"
+"h": "03ef8a234a0ce8cd"
 },
 "/stil/suchasnyi/dyvany/": {
 "d": "2026-12-23",
-"h": "3b0a36ccf892bca4"
+"h": "4ad518c0d24fc402"
 },
 "/stil/suchasnyi/kartyny/": {
 "d": "2026-12-23",
-"h": "974aaef40eaede6c"
+"h": "c80b2d6de1d9237d"
 },
 "/stil/suchasnyi/komody/": {
 "d": "2026-12-23",
-"h": "527a586c691921a8"
+"h": "d117d1988ecd5b97"
 },
 "/stil/suchasnyi/krisla/": {
 "d": "2026-12-23",
-"h": "57dd6cf426c25fee"
+"h": "1f7a6aa0342141ba"
 },
 "/stil/suchasnyi/kutovi-dyvany/": {
 "d": "2026-12-23",
-"h": "ad42d50d37cea6b6"
+"h": "a95e32d115a83aeb"
 },
 "/stil/suchasnyi/lizhka/": {
 "d": "2026-12-23",
-"h": "269e2cf27c54fc77"
+"h": "1874de7f4c16b34c"
 },
 "/stil/suchasnyi/lyustry/": {
 "d": "2026-12-23",
-"h": "2ed697fec6694fce"
+"h": "d634179d478c92ae"
 },
 "/stil/suchasnyi/obidni-stoly/": {
 "d": "2026-12-23",
-"h": "6d51e9e6a2beb1ec"
+"h": "b3326f6a09c9a1af"
 },
 "/stil/suchasnyi/prystavni-stolyky/": {
 "d": "2026-12-23",
-"h": "62427fc5ccfc633f"
+"h": "531c9f0def293446"
 },
 "/stil/suchasnyi/shafy-vitryny/": {
 "d": "2026-12-23",
-"h": "46089cc41ab4a018"
+"h": "a5644a422ad04b0a"
 },
 "/stil/suchasnyi/svitylnyky/": {
 "d": "2026-12-23",
-"h": "5d25ac4fce6c9a78"
+"h": "265d20265a22c12f"
 },
 "/stil/suchasnyi/terasa/": {
 "d": "2026-12-23",
-"h": "3955f935ef717e3c"
+"h": "a362849be03caa10"
 },
 "/stil/suchasnyi/torshery/": {
 "d": "2026-12-23",
-"h": "70617ca773751a19"
+"h": "9783213e7f6f73b3"
 },
 "/stil/suchasnyi/tualetni-stolyky/": {
 "d": "2026-12-23",
-"h": "c4548e76e36b1328"
+"h": "d9dc6e16a0105d2f"
 },
 "/stil/suchasnyi/tv-tumby/": {
 "d": "2026-12-23",
-"h": "4619a4582ae8ae64"
+"h": "cffe415c58031d76"
 },
 "/stil/suchasnyi/vanny/": {
 "d": "2026-12-23",
-"h": "8adbccee48aa5202"
+"h": "2f9530f6ee8e0b0c"
 },
 "/stil/suchasnyi/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "021bcfbaefd594ca"
+"h": "5d26cd69f18de7c4"
 },
 "/stil/vabi-sabi/": {
 "d": "2026-12-23",
-"h": "a73ebd82bc0c5db0"
+"h": "5eb89d2fe10f1ae4"
 },
 "/stil/vabi-sabi/bufety/": {
 "d": "2026-12-23",
-"h": "b67daa42b0f06520"
+"h": "8f4d55974130e1f7"
 },
 "/stil/vabi-sabi/kartyny/": {
 "d": "2026-12-23",
-"h": "5e27a3b23bfc2296"
+"h": "1c5cff0bdd7375ee"
 },
 "/stil/vabi-sabi/lyustry/": {
 "d": "2026-12-23",
-"h": "43c0263021467688"
+"h": "9741e024b36753ec"
 },
 "/stil/vabi-sabi/svitylnyky/": {
 "d": "2026-12-23",
-"h": "725251a92e82cd4a"
+"h": "d58693e6c470de6b"
 },
 "/stil/vabi-sabi/terasa/": {
 "d": "2026-12-23",
-"h": "36d6772861da8430"
+"h": "5e8e11c0080b058a"
 },
 "/stil/vabi-sabi/torshery/": {
 "d": "2026-12-23",
-"h": "6c4d944c741d18c2"
+"h": "da8a3b74767d93c5"
 },
 "/stil/vabi-sabi/vanny/": {
 "d": "2026-12-23",
-"h": "c2faec61b578d68a"
+"h": "b3e1813df443ea06"
 },
 "/stil/vabi-sabi/zhurnalni-stoly/": {
 "d": "2026-12-23",
-"h": "c739a868ef308cb8"
+"h": "f84728fc0d13ea27"
 },
 "/vidguky/": {
 "d": "2026-12-23",
