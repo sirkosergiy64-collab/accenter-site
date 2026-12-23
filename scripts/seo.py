@@ -55,12 +55,19 @@ import sys as _sys; _sys.path.insert(0, 'scripts')
 try:
     import seo_styles as _ss; _CMB = _ss.combos(_ss.load()); _IN = _ss.IN
 except Exception: _CMB, _IN = [], {}
+try:
+    import seo_materials as _sm; _MD = _sm.load(); _MCMB = [(m, g) for m in _sm.MATS if len(_sm.items_of(_MD, m)) >= _sm.MIN_MAT for g in _ss.GROUPS if len(_sm.items_of(_MD, m, g)) >= _sm.MIN_COMBO]
+except Exception: _MCMB = []
 SOC_HTML = '<!--SOC--><div class="soc" style="flex-basis:100%;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 18px;margin-top:8px"><span>Ми в мережі:</span><a href="https://www.instagram.com/accenter.agency/" target="_blank" rel="noopener" aria-label="Accenter у Instagram" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a href="https://www.facebook.com/accenter.agency" target="_blank" rel="noopener" aria-label="Accenter у Facebook" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook</a><a href="https://www.threads.com/@accenter.agency" target="_blank" rel="noopener" aria-label="Accenter у Threads" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>Threads</a><a href="https://t.me/accentr_home" target="_blank" rel="noopener" aria-label="Accenter у Telegram" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>Telegram</a><a href="https://www.pinterest.com/accenter_home/" target="_blank" rel="noopener" aria-label="Accenter у Pinterest" style="display:inline-flex;align-items:center;gap:6px;padding:6px 0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9.5"/><path d="M10.6 21.2l1.7-7.8"/><path d="M9.6 10.2c.3-1.9 1.7-3.2 3.6-3.2 2 0 3.4 1.4 3.4 3.3 0 2.5-1.5 4.4-3.6 4.4-1.1 0-1.8-.7-1.6-1.7"/></svg>Pinterest</a></div><!--/SOC-->'
 
 def style_links(cat, sub):
     L = [(n, sl, g) for n, sl, g, k in _CMB if g[0][0] == cat and (sub is None or g[0][1] in (sub, None))]
     if not L: return ''
     return '<section class="wrap more"><h2>За стилем</h2><div class="links">' + ''.join(f'<a href="/stil/{sl}/{g[1]}/">{esc(g[2])} {esc(_IN.get(n, n))}</a>' for n, sl, g in L) + '<a href="/stil/">Усі стилі →</a></div></section>'
+def mat_links(cat, sub):
+    L = [(m, g) for m, g in _MCMB if g[0][0] == cat and (sub is None or g[0][1] in (sub, None))]
+    if not L: return ''
+    return '<section class="wrap more"><h2>За матеріалом</h2><div class="links">' + ''.join(f'<a href="/materialy/{m[1]}/{g[1]}/">{esc(g[2])} {esc(m[2])}</a>' for m, g in L) + '<a href="/materialy/">Усі матеріали →</a></div></section>'
 fmt = lambda n: f'{n:,}'.replace(',', ' ')
 RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
 # shippingDetails не додаємо: Google вимагає в ньому термін доставки (deliveryTime), а реального терміну поки немає (Сергій, 22.12)
@@ -189,7 +196,7 @@ def page(cat, slug, h1, kw, where, sub=None):
  <p class="note">Ціни під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–2,5 місяця (дешевше). Оплата в гривнях, безготівково на рахунок ФОП.</p>
  <div class="mgr-cta"><a class="m1" href="https://t.me/accentrua" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
 </section>
-{style_links(cat, sub)}<section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
+{style_links(cat, sub)}{mat_links(cat, sub)}<section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
 <span><a href="https://t.me/accentrua">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a></span>{SOC_HTML}</div></footer>
 <script src="/assets/fav.js?v=2" defer></script>
@@ -207,8 +214,8 @@ for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
     for _k, _n, _h in _SUB:
         _s = page(_c, f'{_b}/{_k}', _h, SUBKW.get(f'{_b}/{_k}', f'{_h}: ціни, фото, доставка в Україну'), SUBWHERE.get(f'{_b}/{_k}', 'у вітальню, спальню й кабінет'), _k)
         if _s: slugs.append(_s)
-urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/faq/', '0.6'), ('/vidguky/', '0.7'), ('/garantiya/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
-_keep = ''.join(re.findall(r'  <url><loc>[^<]*/stil/[^<]+</loc>.*?</url>\n', open(SM, encoding='utf-8').read())) if os.path.exists(SM) else ''  # сторінки стилів додає seo_styles.py: не губимо їх при перезапуску
+urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/materialy/', '0.8'), ('/faq/', '0.6'), ('/vidguky/', '0.7'), ('/garantiya/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
+_keep = ''.join(re.findall(r'  <url><loc>[^<]*/(?:stil|materialy)/[^<]+</loc>.*?</url>\n', open(SM, encoding='utf-8').read())) if os.path.exists(SM) else ''  # сторінки стилів додає seo_styles.py: не губимо їх при перезапуску
 open(SM, 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + _keep + '</urlset>\n')
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
