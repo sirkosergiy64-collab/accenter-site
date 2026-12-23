@@ -1,14 +1,11 @@
 """shell.py — спільна шапка на всіх публічних сторінках: бургер-меню з категоріями й розділами, логотип, контакти.
 Шапка закріплена вгорі при скролі. Стару навігацію-смугу прибирає, «← На головну» прибирає,
-посилання Telegram на номер замінює на @accentrua. Ідемпотентно: блок між <!--SH--> і <!--/SH--> замінюється."""
+посилання Telegram на номер замінює на @accentrua. Контакти в шапці й меню — лише телефон (23.12.2026). Ідемпотентно: блок між <!--SH--> і <!--/SH--> замінюється."""
 import glob, os, re
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PH = '+380735058504'
 TG = 'https://t.me/accentrua'
-VB = 'viber://chat?number=%2B380735058504'
 I_PH = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>'
-I_TG = '<svg viewBox="0 0 24 24"><path d="M2.5 11.3 20.6 4.3c.8-.3 1.6.4 1.3 1.3l-3 14.2c-.2.9-1.2 1.3-2 .7l-4.6-3.4-2.3 2.2c-.3.3-.8.1-.8-.3l.2-3.6 8.2-7.4-10.1 6.3-4.3-1.4c-.9-.3-.9-1.5-.7-1.6z"/></svg>'
-I_VB = '<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>'
 GROUPS = [
     ('Корпусні меблі', [('Буфети й консолі', 'bufety'), ('Комоди', 'komody'), ('ТВ-тумби', 'tv-tumby'),
                         ('Шафи й вітрини', 'shafy-vitryny'), ('Туалетні столики', 'tualetni-stolyky')]),
@@ -25,8 +22,7 @@ def menu():
             '<a href="/pro-nas/">Про нас і як ми працюємо</a><a href="/fabryky/">Чому напряму з фабрик</a><a href="/perevirka/">Перевірка фабрик</a><a href="/dostavka/">Доставка й оплата</a><a href="/garantiya/">Гарантія, обмін і повернення</a>'
             '<a href="/faq/">Питання й відповіді</a><a href="/designers/">Дизайнерам і агенціям</a><a href="https://t.me/accentr_home">Telegram-канал з новинками</a><a href="/privacy/">Політика конфіденційності</a><a href="/oferta/">Публічна оферта</a>'
             '<div class="sep"></div><div class="ct">'
-            f'<a href="tel:{PH}">073 505 85 04</a><a href="{TG}">Telegram · @accentrua</a><a href="{VB}">Viber · 073 505 85 04</a></div>'
-            '<p class="axn">Якщо Viber не відкривається з Instagram, відкрийте сайт у браузері (⋯ → «Відкрити в браузері») або напишіть у Telegram.</p>')
+            f'<a href="tel:{PH}">073 505 85 04</a></div>')
 HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           '<button class="axb" type="button" aria-label="Меню" aria-controls="axd" aria-expanded="false" onclick="axO(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
           '<a class="axl" href="/" aria-label="Accenter — на головну"><svg class="axmk" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="axg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE8DC" stop-opacity=".12"/><stop offset="1" stop-color="#EEE8DC" stop-opacity=".7"/></linearGradient></defs><circle cx="20" cy="3" r="1.7" fill="#C9A063"/><path d="M20 6 35.5 35h-31z" fill="url(#axg)"/><rect x="11.5" y="24.5" width="17" height="7.5" rx=".7" fill="#C9A063"/><path d="M17.2 26v4.5M20 26v4.5M22.8 26v4.5" stroke="#1d1a16" stroke-width=".9"/><path d="M12.8 32v2.8M27.2 32v2.8" stroke="#C9A063" stroke-width="1.1"/></svg><span>ACCENTER</span></a>'
@@ -35,8 +31,7 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           '<button class="axi axm" type="button" aria-label="Зв’язатися з нами" aria-expanded="false" onclick="axM(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4.3 15 3.5 13.1 3.5 11c0-3.9 3.8-7 8.5-7z"/></svg></button>'
           '<a class="axi axk" href="/catalog/?fav" aria-label="Кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span id="axkn" hidden>0</span></a>'
           '<div class="axq" id="axq" hidden><b>Зв’язатися з нами</b>'
-          f'<a href="tel:{PH}"><i>{I_PH}</i>Подзвонити · 073 505 85 04</a><a href="{TG}"><i>{I_TG}</i>Telegram · @accentrua</a><a href="{VB}"><i>{I_VB}</i>Viber</a>'
-          '<small>Якщо Viber не відкривається з Instagram — відкрийте сайт у браузері або напишіть у Telegram.</small></div></div>'
+          f'<a href="tel:{PH}"><i>{I_PH}</i>Подзвонити · 073 505 85 04</a></div></div>'
           '</div></header>'
           '<div class="axd" id="axd" role="dialog" aria-label="Меню"><div class="bg" onclick="axO(0)"></div><div class="axp">'
           '<div class="hd"><b>'+'<svg class="axmk" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="axg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE8DC" stop-opacity=".12"/><stop offset="1" stop-color="#EEE8DC" stop-opacity=".7"/></linearGradient></defs><circle cx="20" cy="3" r="1.7" fill="#C9A063"/><path d="M20 6 35.5 35h-31z" fill="url(#axg2)"/><rect x="11.5" y="24.5" width="17" height="7.5" rx=".7" fill="#C9A063"/><path d="M17.2 26v4.5M20 26v4.5M22.8 26v4.5" stroke="#1d1a16" stroke-width=".9"/><path d="M12.8 32v2.8M27.2 32v2.8" stroke="#C9A063" stroke-width="1.1"/></svg>'+'ACCENTER</b><button class="x" type="button" aria-label="Закрити" onclick="axO(0)">×</button></div>'
@@ -47,7 +42,7 @@ HEADER = ('<!--SH--><header class="axh" id="axh"><div class="axw">'
           'document.addEventListener("click",function(e){var q=document.getElementById("axq");if(q&&!q.hidden&&!q.contains(e.target))q.hidden=true});'
           'document.addEventListener("keydown",function(e){if(e.key==="Escape"){axO(0);var q=document.getElementById("axq");if(q)q.hidden=true}});'
           'function axK(){var n=0;try{n=(JSON.parse(localStorage.getItem("accFav")||"[]")||[]).length}catch(_){}var b=document.getElementById("axkn");if(b){b.textContent=n;b.hidden=!n}}'
-          'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><script src="/assets/cur.js?v=3" defer></script><script src="/assets/team.js?v=3" defer></script><script src="/assets/cart.js?v=1" defer></script><script src="/assets/lead.js?v=1" defer></script><!--/SH-->')
+          'axK();addEventListener("storage",axK);addEventListener("pageshow",axK);document.addEventListener("click",function(){setTimeout(axK,60)},true)</script><script src="/assets/cur.js?v=3" defer></script><script src="/assets/team.js?v=3" defer></script><script src="/assets/cart.js?v=1" defer></script><script src="/assets/lead.js?v=2" defer></script><!--/SH-->')
 # Шапка для російських сторінок (/ru/, їх робить seo_ru.py): ті самі пункти російською; категорії з російською версією ведуть на /ru/.
 GROUPS_RU = [
     ('Корпусная мебель', [('Буфеты и консоли', 'bufety'), ('Комоды', 'komody'), ('ТВ-тумбы', 'tv-tumby'),
@@ -66,13 +61,10 @@ def menu_ru():
             '<a href="/pro-nas/">О нас и как мы работаем</a><a href="/fabryky/">Почему напрямую с фабрик</a><a href="/perevirka/">Проверка фабрик</a><a href="/dostavka/">Доставка и оплата</a><a href="/garantiya/">Гарантия, обмен и возврат</a>'
             '<a href="/faq/">Вопросы и ответы</a><a href="/designers/">Дизайнерам и агентствам</a><a href="https://t.me/accentr_home">Telegram-канал с новинками</a><a href="/privacy/">Политика конфиденциальности</a><a href="/oferta/">Публичная оферта</a>'
             '<div class="sep"></div><div class="ct">'
-            f'<a href="tel:{PH}">073 505 85 04</a><a href="{TG}">Telegram · @accentrua</a><a href="{VB}">Viber · 073 505 85 04</a></div>'
-            '<p class="axn">Если Viber не открывается из Instagram, откройте сайт в браузере (⋯ → «Открыть в браузере») или напишите в Telegram.</p>')
+            f'<a href="tel:{PH}">073 505 85 04</a></div>')
 HEADER_RU = HEADER.replace(menu(), menu_ru())
 for _uk, _ru in [('Accenter — на головну', 'Accenter — на главную'), ('aria-label="Контакти"', 'aria-label="Контакты"'),
                  ('Зв’язатися з нами', 'Связаться с нами'), ('aria-label="Кошик"', 'aria-label="Корзина"'), ('Подзвонити · ', 'Позвонить · '),
-                 ('Якщо Viber не відкривається з Instagram — відкрийте сайт у браузері або напишіть у Telegram.',
-                  'Если Viber не открывается из Instagram — откройте сайт в браузере или напишите в Telegram.'),
                  ('aria-label="Закрити"', 'aria-label="Закрыть"')]:
     assert _uk in HEADER_RU, _uk
     HEADER_RU = HEADER_RU.replace(_uk, _ru)

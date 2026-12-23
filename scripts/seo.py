@@ -197,8 +197,7 @@ def page(cat, slug, h1, kw, where, sub=None):
  <div class="mgr-cta"><a class="m1" href="https://t.me/accentrua" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
 </section>
 {style_links(cat, sub)}{mat_links(cat, sub)}<section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
-<footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>
-<span><a href="https://t.me/accentrua">Telegram</a> · <a href="viber://chat?number=%2B380735058504">Viber</a></span>{SOC_HTML}</div></footer>
+<footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>{SOC_HTML}</div></footer>
 <script src="/assets/fav.js?v=2" defer></script>
 </body>
 </html>
