@@ -170,7 +170,8 @@ Lines: {lines}"""
 
 
 QA = """Left: original panel from a Chinese factory page. Right: our version with Ukrainian text, for a premium furniture shop. Product: {name}.
-Answer JSON {{"ok":true|false,"why":"..."}}. ok=false if ANY: Chinese characters remain; a Ukrainian label is wrong or sits on the wrong item compared with the original (e.g. colour names on wrong swatches, wrong numbers); texts overlap or are cut; the image is a fragment or a strip (product cut off, mostly floor/sky/background); it shows a brand, logo, shop or factory name; it offers custom sizes/colours or made-to-order work; it looks messy. ok=true only for a clean, accurate, good-looking catalog image."""
+Many panels have nothing to translate (only numbers, sx/dx, or no text): that is fine, keep them. Close-up detail shots, material/fabric/wood samples, size drawings and module diagrams are welcome.
+Answer JSON {{"ok":true|false,"why":"..."}}. ok=false if ANY: Chinese characters remain; a Ukrainian label is wrong or sits on the wrong item compared with the original (e.g. colour names on wrong swatches, wrong numbers); texts overlap or are cut; the image is a strip of floor/sky/background or an unrelated scene (workshop, raw logs) with no product or detail; it shows a brand, logo, shop or factory name; it offers custom sizes/colours or made-to-order work; it looks messy. ok=true only for a clean, accurate, good-looking catalog image."""
 
 
 def qa(orig, out, name):
@@ -261,7 +262,7 @@ def render(p, G, tr):
         left, right = x0 < W * 0.35, x1 > W * 0.65
         room = (W - 20 - x0) if left and not right else (x1 - 20) if right and not left else min(W - 20, 2 * min(cx, W - cx) - 20)
         maxw = min(room, max(x1 - x0, 0.5 * room))          # трохи ширше за оригінал, якщо є місце
-        f, ls = fit(d, t, maxw, max(y1 - y0, h1) * 1.15, h1)
+        f, ls = fit(d, t, maxw, max(y1 - y0, h1) * 1.02, h1)
         lh = f.size * 1.25; y = y0 + max(0, (y1 - y0) - lh * len(ls)) / 2
         for s_ in ls:
             tw = d.textlength(s_, font=f)
@@ -270,13 +271,22 @@ def render(p, G, tr):
     return im
 
 
-def square(im, S=1000):
-    w, h = im.size
-    a = np.asarray(im); edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
-    bg = tuple(int(v) for v in np.median(edge, axis=0))
-    c = Image.new('RGB', (S, S), bg); k = S / max(w, h)
-    fg = im.resize((round(w * k), round(h * k)), Image.LANCZOS); c.paste(fg, ((S - fg.size[0]) // 2, (S - fg.size[1]) // 2))
-    return c
+def square(im, G=(), S=1000):
+    """Фото — обрізаємо до квадрата по центру (якщо текст не потрапляє в обріз); креслення/текст — поля кольору краю."""
+    w, h = im.size; a = np.asarray(im)
+    edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]); bg = np.median(edge, axis=0)
+    plain = np.abs(edge.astype(int) - bg).sum(axis=1).mean() < 12
+    r = h / w
+    if not plain and 0.78 <= r <= 1.3:
+        c = (h - w) // 2 if h > w else (w - h) // 2
+        top, bot = (c, h - c) if h > w else (0, h)
+        if h > w and all(g['b'][1] >= top and g['b'][3] <= bot for g in G):
+            return im.crop((0, top, w, top + w)).resize((S, S), Image.LANCZOS)
+        if w >= h:
+            return im.crop((c, 0, c + h, h)).resize((S, S), Image.LANCZOS)
+    cnv = Image.new('RGB', (S, S), tuple(int(v) for v in bg)); k = S / max(w, h)
+    fg = im.resize((round(w * k), round(h * k)), Image.LANCZOS); cnv.paste(fg, ((S - fg.size[0]) // 2, (S - fg.size[1]) // 2))
+    return cnv
 
 
 def have_hashes(d):
@@ -327,7 +337,7 @@ def main():
         for pi, p in enumerate(P):
             if pi not in keep: continue
             loc = {str(li): tr.get(str(k), '-') for k, (q, li) in ids.items() if q == pi}
-            rd = render(p, L[pi], loc); out = square(rd)
+            rd = render(p, L[pi], loc); out = square(rd, L[pi])
             rz = residue(rd, L[pi])
             if rz > 1:                                   # лишились ієрогліфи — на сайт не йде (копія для перевірки)
                 stat['residue'] = stat.get('residue', 0) + 1; out.save(f'{OUT}/{a}/rej_{pi:02d}_{rz}.jpg', quality=70); continue
