@@ -242,23 +242,6 @@ async function stats(body, req, env, o) {
   return json(o, { role: role.role, stats: await env.VIZ.get('stats', 'json') });
 }
 
-// Пульт (06.12.2026): облік робіт і витрат — лише власник (не ШІ-менеджер). Дані кладе workflow pult.yml у KV 'pult'.
-async function pult(body, req, env, o) {
-  const role = await member(env, body.code);
-  if (!role) return json(o, { error: 'code' }, 403);
-  if (role.role !== 'owner' || role.ai) return json(o, { role: role.role, pult: null });
-  // Сергій сам знімає неактуальні задачі (07.12.2026): ідентифікатори в KV 'pultdel', пульт їх не показує
-  let del = (await env.VIZ.get('pultdel', 'json')) || [];
-  const id = String(body.del || body.undel || '').slice(0, 40);
-  if (id && /^[\w-]+$/.test(id)) {
-    del = body.del ? [...new Set([...del, id])] : del.filter((x) => x !== id);
-    await env.VIZ.put('pultdel', JSON.stringify(del));
-  }
-  const p = await env.VIZ.get('pult', 'json');
-  if (p && Array.isArray(p.tasks)) { p.hidden = p.tasks.filter((t) => del.includes(t.id)).map((t) => ({ id: t.id, t: t.t })); p.tasks = p.tasks.filter((t) => !del.includes(t.id)); }
-  return json(o, { role: role.role, pult: p, del });
-}
-
 async function leads(body, req, env, o) {
   const role = await member(env, body.code);
   if (!role) return json(o, { error: 'code' }, 403);
@@ -293,7 +276,6 @@ export default {
     if (path === '/leads') return leads(body, req, env, o);
     if (path === '/team') return team(body, req, env, o);
     if (path === '/stats') return stats(body, req, env, o);
-    if (path === '/pult') return pult(body, req, env, o);
     const items = (Array.isArray(body.items) ? body.items : [])
       .filter((x) => x && ART.test(String(x.a || '')))
       .slice(0, MAX_ITEMS)
