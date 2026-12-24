@@ -4,6 +4,7 @@
    23.12.2026: блок згорнутий — видно лише кнопку «Залишити заявку»; вона розгортає два поля (ім’я, телефон), хрестик згортає.
    24.12.2026: у картці кнопка стоїть одразу під ціною (була під характеристиками), у категорії — після 12-ї моделі
    (була після останньої). Кожне місце рахуємо окремо подіями lead_open_* (натиснули кнопку) і lead_sent_* (заявку надіслано):
+   Загальний /catalog/ малює сітку скриптом (main#main) і перемальовує її у фільтрах, тому там кнопка лишається внизу.
    price — під ціною, grid12 — після 12-ї моделі, home — головна, bottom — внизу сторінки (старе місце). */
 (function () {
   var P = location.pathname, Q = location.search;
@@ -80,7 +81,7 @@
       var pro = document.getElementById('pro');
       if (pro) { pos = 'home'; pro.parentNode.insertBefore(box, pro); return true; }
     }
-    var gr = cat && document.querySelector('main .grid'), it = gr ? gr.querySelectorAll(':scope > article') : [];
+    var gr = cat && !document.getElementById('main') && document.querySelector('main .grid'), it = gr ? gr.querySelectorAll(':scope > article') : [];
     if (it.length > 12) { pos = 'grid12'; box.className += ' alg12'; gr.insertBefore(box, it[12]); return true; }
     var m = document.querySelector('main');
     if (m && m.parentNode) { m.parentNode.insertBefore(box, m.nextSibling); return true; }
