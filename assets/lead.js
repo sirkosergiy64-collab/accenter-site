@@ -1,7 +1,9 @@
 /* Коротка форма «Залишити заявку» (22.12.2026): головна, сторінки каталогу й картки моделей.
    Заявка йде тим самим шляхом, що й заявка з кошика: Worker /lead → Telegram Сергію + список заявок у панелі.
    Конверсія лише після успішної відповіді: dataLayer lead_submit, gtag generate_lead, awc('lead').
-   23.12.2026: блок згорнутий — видно лише кнопку «Залишити заявку»; вона розгортає два поля (ім’я, телефон), хрестик згортає. */
+   23.12.2026: блок згорнутий — видно лише кнопку «Залишити заявку»; вона розгортає два поля (ім’я, телефон), хрестик згортає.
+   24.12.2026: у картці кнопка стоїть одразу під ціною (була під характеристиками), у категорії — після 12-ї моделі
+   (була після останньої). Подія lead_open показує в Analytics, скільки людей відкрили форму. */
 (function () {
   var P = location.pathname, Q = location.search;
   var RU = P.indexOf('/ru/') === 0;
@@ -35,7 +37,7 @@
   var css = document.createElement('style');
   css.textContent =
     '.alf{max-width:640px;margin:20px auto;box-sizing:border-box;font:400 15px/1.5 Inter,system-ui,sans-serif}' +
-    '.pi .alf{margin:14px 0 0}.wrap+.alf,main+.alf{margin-left:auto;margin-right:auto}' +
+    '.pi .alf{margin:14px 0 18px}.grid>.alf.alg12{grid-column:1/-1;width:100%;margin:8px auto}.wrap+.alf,main+.alf{margin-left:auto;margin-right:auto}' +
     '@media(max-width:680px){.alf{margin-left:14px;margin-right:14px}.pi .alf{margin-left:0;margin-right:0}}' +
     '.alf .alo{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;border-radius:99px;background:#C9A063;color:#1d1a16;font:600 16px Inter,sans-serif;cursor:pointer}' +
     '.alf.on .alo{display:none}' +
@@ -68,12 +70,16 @@
   function place(box) {
     if (card) {
       var pi = document.querySelector('.pi');
+      var pr = pi && pi.querySelector('table.t');
+      if (pr) { pr.parentNode.insertBefore(box, pr.nextSibling); return true; }
       if (pi) { var prt = pi.querySelector('.prt'); if (prt) pi.insertBefore(box, prt); else pi.appendChild(box); return true; }
     }
     if (home) {
       var pro = document.getElementById('pro');
       if (pro) { pro.parentNode.insertBefore(box, pro); return true; }
     }
+    var gr = cat && document.querySelector('main .grid'), it = gr ? gr.querySelectorAll(':scope > article') : [];
+    if (it.length > 12) { box.className += ' alg12'; gr.insertBefore(box, it[12]); return true; }
     var m = document.querySelector('main');
     if (m && m.parentNode) { m.parentNode.insertBefore(box, m.nextSibling); return true; }
     var f = document.querySelector('footer');
@@ -104,7 +110,7 @@
       box.classList.toggle('on', on); wp.hidden = !on; op.setAttribute('aria-expanded', on ? 'true' : 'false');
       if (on) { if (!f.hidden) fN.focus(); } else op.focus();
     }
-    op.addEventListener('click', function () { show(true); });
+    op.addEventListener('click', function () { show(true); ev('lead_open', { lead_source: 'site_form_' + src }); });
     box.querySelector('.alx').addEventListener('click', function () { show(false); });
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wp.hidden) show(false); });
     try { var c = JSON.parse(localStorage.getItem('accLead') || '{}') || {}; if (c.name) fN.value = c.name; if (c.phone) fP.value = c.phone; } catch (_) {}
