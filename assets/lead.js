@@ -5,7 +5,7 @@
    24.12.2026: у картці кнопка стоїть одразу під ціною (була під характеристиками), у категорії — після 12-ї моделі
    (була після останньої). Кожне місце рахуємо окремо подіями lead_open_* (натиснули кнопку) і lead_sent_* (заявку надіслано):
    Загальний /catalog/ малює сітку скриптом (main#main) і перемальовує її у фільтрах, тому там кнопку після кожного
-   перемальовування ставить follow(): після 12-ї моделі, а коли моделей менше або відкрито кошик, лишає внизу.
+   перемальовування ставить follow(): після 12-ї моделі, а коли моделей менше або відкрито кошик, лишає внизу. algd заповнює порожні місця в рядку перед кнопкою (5 колонок на широкому екрані).
    price — під ціною, grid12 — після 12-ї моделі, catalog12 — те саме в загальному каталозі, home — головна, bottom — внизу сторінки (старе місце). */
 (function () {
   var P = location.pathname, Q = location.search;
@@ -41,7 +41,7 @@
   var css = document.createElement('style');
   css.textContent =
     '.alf{max-width:640px;margin:20px auto;box-sizing:border-box;font:400 15px/1.5 Inter,system-ui,sans-serif}' +
-    '.pi .alf{margin:14px 0 18px}.grid>.alf.alg12{grid-column:1/-1;width:100%;margin:8px auto}.wrap+.alf,main+.alf{margin-left:auto;margin-right:auto}' +
+    '.pi .alf{margin:14px 0 18px}.grid.algd{grid-auto-flow:row dense}.grid>.alf.alg12{grid-column:1/-1;width:100%;margin:8px auto}.wrap+.alf,main+.alf{margin-left:auto;margin-right:auto}' +
     '@media(max-width:680px){.alf{margin-left:14px;margin-right:14px}.pi .alf{margin-left:0;margin-right:0}}' +
     '.alf .alo{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;border-radius:99px;background:#C9A063;color:#1d1a16;font:600 16px Inter,sans-serif;cursor:pointer}' +
     '.alf.on .alo{display:none}' +
@@ -83,7 +83,7 @@
       if (pro) { pos = 'home'; pro.parentNode.insertBefore(box, pro); return true; }
     }
     var gr = cat && !document.getElementById('main') && document.querySelector('main .grid'), it = gr ? gr.querySelectorAll(':scope > article') : [];
-    if (it.length > 12) { pos = 'grid12'; box.className += ' alg12'; gr.insertBefore(box, it[12]); return true; }
+    if (it.length > 12) { pos = 'grid12'; box.className += ' alg12'; gr.classList.add('algd'); gr.insertBefore(box, it[12]); return true; }
     var m = document.querySelector('main');
     if (m && m.parentNode) { m.parentNode.insertBefore(box, m.nextSibling); return true; }
     var f = document.querySelector('footer');
@@ -97,7 +97,7 @@
     function put() {
       var it = document.getElementById('favp') ? [] : mn.querySelectorAll('.grid > article');
       if (it.length > 12) {
-        pos = 'catalog12'; box.classList.add('alg12');
+        pos = 'catalog12'; box.classList.add('alg12'); it[11].parentNode.classList.add('algd');
         if (it[11].nextSibling !== box) it[11].parentNode.insertBefore(box, it[11].nextSibling);
       } else {
         pos = 'bottom'; box.classList.remove('alg12');
