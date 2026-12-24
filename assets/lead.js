@@ -4,8 +4,9 @@
    23.12.2026: блок згорнутий — видно лише кнопку «Залишити заявку»; вона розгортає два поля (ім’я, телефон), хрестик згортає.
    24.12.2026: у картці кнопка стоїть одразу під ціною (була під характеристиками), у категорії — після 12-ї моделі
    (була після останньої). Кожне місце рахуємо окремо подіями lead_open_* (натиснули кнопку) і lead_sent_* (заявку надіслано):
-   Загальний /catalog/ малює сітку скриптом (main#main) і перемальовує її у фільтрах, тому там кнопка лишається внизу.
-   price — під ціною, grid12 — після 12-ї моделі, home — головна, bottom — внизу сторінки (старе місце). */
+   Загальний /catalog/ малює сітку скриптом (main#main) і перемальовує її у фільтрах, тому там кнопку після кожного
+   перемальовування ставить follow(): після 12-ї моделі, а коли моделей менше або відкрито кошик, лишає внизу.
+   price — під ціною, grid12 — після 12-ї моделі, catalog12 — те саме в загальному каталозі, home — головна, bottom — внизу сторінки (старе місце). */
 (function () {
   var P = location.pathname, Q = location.search;
   var RU = P.indexOf('/ru/') === 0;
@@ -90,6 +91,23 @@
     return false;
   }
 
+  function follow(box) {
+    var mn = cat && document.getElementById('main');
+    if (!mn || !window.MutationObserver) return;
+    function put() {
+      var it = document.getElementById('favp') ? [] : mn.querySelectorAll('.grid > article');
+      if (it.length > 12) {
+        pos = 'catalog12'; box.classList.add('alg12');
+        if (it[11].nextSibling !== box) it[11].parentNode.insertBefore(box, it[11].nextSibling);
+      } else {
+        pos = 'bottom'; box.classList.remove('alg12');
+        if (mn.nextSibling !== box) mn.parentNode.insertBefore(box, mn.nextSibling);
+      }
+    }
+    new MutationObserver(put).observe(mn, { childList: true });
+    put();
+  }
+
   var VIZ = '';
   function leadUrl() {
     if (VIZ) return Promise.resolve(VIZ);
@@ -107,6 +125,7 @@
     document.head.appendChild(css);
     var box = build();
     if (!place(box)) return;
+    follow(box);
     var f = box.querySelector('form'), el = function (n) { return f.querySelector('[name="' + n + '"]'); }, fN = el('name'), fP = el('phone'), fH = el('hp'), er = box.querySelector('.ale'), b = box.querySelector('.alb');
     var op = box.querySelector('.alo'), wp = box.querySelector('.alw');
     function show(on) {
