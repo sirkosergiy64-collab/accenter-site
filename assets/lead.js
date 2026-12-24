@@ -3,7 +3,8 @@
    Конверсія лише після успішної відповіді: dataLayer lead_submit, gtag generate_lead, awc('lead').
    23.12.2026: блок згорнутий — видно лише кнопку «Залишити заявку»; вона розгортає два поля (ім’я, телефон), хрестик згортає.
    24.12.2026: у картці кнопка стоїть одразу під ціною (була під характеристиками), у категорії — після 12-ї моделі
-   (була після останньої). Подія lead_open показує в Analytics, скільки людей відкрили форму. */
+   (була після останньої). Кожне місце рахуємо окремо подіями lead_open_* (натиснули кнопку) і lead_sent_* (заявку надіслано):
+   price — під ціною, grid12 — після 12-ї моделі, home — головна, bottom — внизу сторінки (старе місце). */
 (function () {
   var P = location.pathname, Q = location.search;
   var RU = P.indexOf('/ru/') === 0;
@@ -33,6 +34,7 @@
   };
   var VIA = 'Дзвінок';   // спосіб зв’язку тепер один — телефон (23.12.2026)
   var src = home ? 'home' : card ? 'card' : 'catalog';
+  var pos = 'bottom';   // де стоїть кнопка, для окремого підрахунку (24.12.2026)
 
   var css = document.createElement('style');
   css.textContent =
@@ -71,15 +73,15 @@
     if (card) {
       var pi = document.querySelector('.pi');
       var pr = pi && pi.querySelector('table.t');
-      if (pr) { pr.parentNode.insertBefore(box, pr.nextSibling); return true; }
+      if (pr) { pos = 'price'; pr.parentNode.insertBefore(box, pr.nextSibling); return true; }
       if (pi) { var prt = pi.querySelector('.prt'); if (prt) pi.insertBefore(box, prt); else pi.appendChild(box); return true; }
     }
     if (home) {
       var pro = document.getElementById('pro');
-      if (pro) { pro.parentNode.insertBefore(box, pro); return true; }
+      if (pro) { pos = 'home'; pro.parentNode.insertBefore(box, pro); return true; }
     }
     var gr = cat && document.querySelector('main .grid'), it = gr ? gr.querySelectorAll(':scope > article') : [];
-    if (it.length > 12) { box.className += ' alg12'; gr.insertBefore(box, it[12]); return true; }
+    if (it.length > 12) { pos = 'grid12'; box.className += ' alg12'; gr.insertBefore(box, it[12]); return true; }
     var m = document.querySelector('main');
     if (m && m.parentNode) { m.parentNode.insertBefore(box, m.nextSibling); return true; }
     var f = document.querySelector('footer');
@@ -110,7 +112,7 @@
       box.classList.toggle('on', on); wp.hidden = !on; op.setAttribute('aria-expanded', on ? 'true' : 'false');
       if (on) { if (!f.hidden) fN.focus(); } else op.focus();
     }
-    op.addEventListener('click', function () { show(true); ev('lead_open', { lead_source: 'site_form_' + src }); });
+    op.addEventListener('click', function () { show(true); ev('lead_open_' + pos, { lead_source: 'site_form_' + src }); });
     box.querySelector('.alx').addEventListener('click', function () { show(false); });
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wp.hidden) show(false); });
     try { var c = JSON.parse(localStorage.getItem('accLead') || '{}') || {}; if (c.name) fN.value = c.name; if (c.phone) fP.value = c.phone; } catch (_) {}
@@ -138,6 +140,7 @@
         try { window.dataLayer && dataLayer.push({ event: 'lead_submit', lead_source: 'site_form_' + src, method: VIA }); } catch (_) {}
         try { window.awc && awc('lead'); } catch (_) {}
         ev('generate_lead', { lead_source: 'site_form_' + src, method: VIA, item_id: item ? item.a : undefined });
+        ev('lead_sent_' + pos, { lead_source: 'site_form_' + src });
       }).catch(function (x) {
         er.textContent = x === 'limit' ? T.eLimit : T.eFail;
         b.disabled = false; b.textContent = T.send;
