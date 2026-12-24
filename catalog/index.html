@@ -289,7 +289,7 @@ img.ti{background:#ece6db}#favbtn{display:none!important}
  <div class="ct" id="shct"></div>
  <p class="shn" id="shn"></p>
 </div></div>
-<script>
+<script src="/assets/price-guard.js?v=1"></script><script>
 {
 const PHONE='380735058504',SITE='https://accenter.agency/catalog/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -404,14 +404,14 @@ let DM=ls.get('accDM','r');
 const fq=a=>FQ[a]||(FQ[a]={i:0,q:1});
 const clr=d=>d.o&&d.o.length>1?d.o[Math.min(fq(d.a).c||0,d.o.length-1)]:'';
 function favItems(){return [...FAV].map(a=>DATA.find(d=>d.a===a)).filter(Boolean)}
-function favLine(d){const s=fq(d.a),i=Math.min(s.i,d.p.length-1),r=d.p[i]||[null,null,null];let lo=r[1]==null?null:r[1],hi=r[2],sea=false;if(DM==='s'&&lo!=null&&d.ps&&d.ps[i]&&d.ps[i][0]!=null&&d.ps[i][0]<lo){lo=d.ps[i][0];hi=d.ps[i][1];sea=true}return{r,q:1,lo,from:lo!=null&&hi!=null&&lo!==hi,sea}}
+const fvx=d=>window.accVariant?accVariant(d,fq(d.a)):Math.min(fq(d.a).i,d.p.length-1); const fvu=d=>{const s=fq(d.a);return (s.l!=null?s.l:((d._pl||[])[s.i||0]||''))+' — недоступний, оберіть інший розмір'}; function favLine(d){const i=fvx(d),r=i<0?[fvu(d),null,null]:d.p[i]||[null,null,null];let lo=r[1]==null?null:r[1],hi=r[2],sea=false;if(DM==='s'&&lo!=null&&d.ps&&d.ps[i]&&d.ps[i][0]!=null&&d.ps[i][0]<lo){lo=d.ps[i][0];hi=d.ps[i][1];sea=true}return{r,q:1,lo,from:lo!=null&&hi!=null&&lo!==hi,sea}}
 function favPanel(){
   const it=favItems();
   if(!it.length)return `<div class="sth"><b>Кошик порожній</b><ol><li>Натисніть <span class="k">+ У кошик</span> на моделях, які подобаються (краще 2–6)</li><li>Поверніться сюди — кнопка «Кошик» унизу ліворуч</li><li>Оберіть стиль кімнати — ШІ покаже меблі разом в інтер'єрі з цінами</li></ol><button class="tb g" id="all2">Обрати меблі</button> <button class="tb" id="demo">Спробувати на прикладі</button></div>`;
   let tot=0,req=0,from=false,qn=0;
   const rows=it.map(d=>{const L=favLine(d);qn+=L.q;if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
-    const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
-    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${d.o&&d.o.length>1?`<select class="fvc" aria-label="Колір" style="margin-top:6px">${d.o.map((o,i)=>`<option value="${i}"${i===(fq(d.a).c||0)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:''}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fvh fvx" aria-label="Прибрати з кошика"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('');
+    const vi=fvx(d),opts=(vi<0?`<option value="" selected disabled>${esc(fvu(d))}</option>`:'')+d.p.map((r,i)=>`<option value="${i}"${i===vi?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
+    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1||vi<0?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${d.o&&d.o.length>1?`<select class="fvc" aria-label="Колір" style="margin-top:6px">${d.o.map((o,i)=>`<option value="${i}"${i===(fq(d.a).c||0)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:''}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fvh fvx" aria-label="Прибрати з кошика"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('');
   return `${vizBlock(it)}<div class="fvl">${rows}</div>
   <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small><div class="dmt" role="group" aria-label="Спосіб доставки"><button data-dm="r" class="${DM==='r'?'on':''}">Залізницею · 30–40 дн.</button><button data-dm="s" class="${DM==='s'?'on':''}">Морем · 2–2,5 міс.</button></div>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
   <p class="fnote">Кошик зберігається в цьому браузері. Це не оплата: ви надсилаєте заявку менеджеру, він підтверджує ціни, строки й наявність. Щоб відкрити кошик з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
@@ -425,7 +425,7 @@ function favText(){
 function saveQ(){ls.set('accFavQ',FQ)}
 main.addEventListener('click',e=>{const b=e.target.closest('.dmt button');if(!b)return;DM=b.dataset.dm;ls.set('accDM',DM);render()});
 main.addEventListener('change',e=>{const c=e.target.closest('.fvc');if(c){fq(c.closest('.fvi').dataset.a).c=+c.value;saveQ();render();return}});
-main.addEventListener('change',e=>{const s=e.target.closest('.fvs');if(!s)return;fq(s.closest('.fvi').dataset.a).i=+s.value;saveQ();render()});
+main.addEventListener('change',e=>{const s=e.target.closest('.fvs');if(!s)return;const a=s.closest('.fvi').dataset.a,q=fq(a),d=DATA.find(x=>x.a===a);q.i=+s.value;q.l=d&&d.p[q.i]?d.p[q.i][0]:undefined;saveQ();render()});
 main.addEventListener('click',e=>{
   const fi=e.target.closest('.fvi');if(!fi)return;const a=fi.dataset.a,s=fq(a);
   if(e.target.closest('.fvh')){FAV.delete(a);delete FQ[a];saveQ();saveFav();VIEW.set=new Set(FAV);render()}
@@ -645,7 +645,7 @@ let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,200
 const up=$('up');
 addEventListener('scroll',()=>up.classList.toggle('show',scrollY>600),{passive:true});
 up.addEventListener('click',()=>scrollTo({top:0}));
-Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('pending12.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([a,b])=>a.concat(b)),fetch('rates.json').then(r=>r.json()).catch(()=>null)]).then(([d,r])=>{
+Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('pending12.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([a,b])=>(window.accGuard||(x=>x))(a.concat(b))),fetch('rates.json').then(r=>r.json()).catch(()=>null)]).then(([d,r])=>{
   FABN={};d.forEach(x=>{FABN[fab(x)]=(FABN[fab(x)]||0)+1});CATS=[...new Set(d.map(x=>x.c))];DATA=d.slice().sort((x,y)=>isNew(y)-isNew(x));
   if(r){R=r}else if(CUR!=='USD'){CUR='USD'}
   $('cnt').hidden=true;
