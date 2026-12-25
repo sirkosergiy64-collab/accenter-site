@@ -112,7 +112,7 @@ def page(path, title, desc, h1, crumbs, lead, items, extra, filt):
 <section class="wrap about">
  <p class="lead">{esc(lead)}</p>
  {extra}
- <p class="note">Виготовлення під замовлення: змінимо розмір, колір чи оздоблення. Ціни під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–2,5 місяця.</p>
+ <p class="note">Виготовлення під замовлення. Ціни під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–2,5 місяця.</p>
 </section>
 <footer><div class="wrap"><span>Accenter · дизайнерські меблі · 073 505 85 04</span>{SOC_HTML}</div></footer>
 <script src="/assets/fav.js?v=2" defer></script>

@@ -294,7 +294,7 @@ def spec_block(d):
             + f'<div class="sg{cls}">{imgs}</div>'
             + (f'<h3>Характеристики</h3><table>{sp}{rows}</table>' if (sp or rows) else '')
             + '<div class="spr"></div>'
-            + f'<p class="sf">Виготовлення під замовлення: розмір, колір і оздоблення можна змінити. Ціни орієнтовні на дату друку, остаточну ціну підтверджує менеджер.<br>Сторінка моделі: accenter.agency/catalog/m/{esc(a)}/ · Тел.: +380 73 505 85 04</p></section>')
+            + f'<p class="sf">Виготовлення під замовлення. Ціни орієнтовні на дату друку, остаточну ціну підтверджує менеджер.<br>Сторінка моделі: accenter.agency/catalog/m/{esc(a)}/ · Тел.: +380 73 505 85 04</p></section>')
 
 def page(d, rel):
     a, n, cat = d['a'], d['n'], d['c']
