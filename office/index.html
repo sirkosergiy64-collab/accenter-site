@@ -137,13 +137,14 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g .w{grid-column:1/-1}
 /* drawer */
-.scrim{position:fixed;inset:0;background:rgba(10,8,6,.45);z-index:40}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--bg);z-index:41;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
+.scrim{position:fixed;inset:0;background:rgba(10,8,6,.45);z-index:61}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--bg);z-index:62;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
 .dh{background:var(--band);color:#f3ede3;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 14px;display:flex;gap:10px;align-items:flex-start}
 .dh h3{font:600 22px/1.15 Lora,serif;margin:0;flex:1}
 .dh h3 small{display:block;font:400 13px Inter,sans-serif;color:#b8ae9f;margin-top:4px}
 .x{background:none;border:1px solid #4a443b;color:#f3ede3;border-radius:10px;width:40px;height:40px;font-size:20px;cursor:pointer;flex:none}
 .db{overflow-y:auto;padding:16px 20px 24px;flex:1}
+.db .btn{white-space:normal;text-align:left}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:0 0 12px;background:var(--card)}
 legend{font-weight:600;font-size:14px;padding:0 6px}
 .ro{font:600 16px Inter,sans-serif;color:var(--ink);padding:9px 0}
@@ -151,6 +152,7 @@ legend{font-weight:600;font-size:14px;padding:0 6px}
 .df .st{flex:1;font-size:13px;color:var(--mute)}
 .kv{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:6px 12px;font-size:14px;margin-bottom:14px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.k2{grid-template-columns:minmax(0,118px) minmax(0,1fr)!important}.k2 dd{margin:0!important}
 .mini{width:100%;font-size:13px}.mini td{padding:6px 4px}
 /* phone */
 nav.tabs{display:none}
@@ -243,6 +245,7 @@ nav.tabs a.tsite{color:#1b1a18;background:#efe4cf}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
  <symbol id="i-crm" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></g></symbol>
+ <symbol id="i-cli" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10.5" r="2.2"/><path d="M5.8 16.5c.5-1.8 1.7-2.7 3.2-2.7s2.7.9 3.2 2.7M15 9h3.5M15 13h3.5"/></g></symbol>
  <symbol id="i-sup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21V10l5 3V10l5 3V10l5 3V5h3v16z"/></g></symbol>
  <symbol id="i-task" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></g></symbol>
  <symbol id="i-radar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6" stroke-linecap="round"/></g></symbol>
@@ -260,6 +263,7 @@ nav.tabs a.tsite{color:#1b1a18;background:#efe4cf}
   <div class="logo">ACCENTER<small>Внутрішній офіс</small></div>
   <a class="nv" href="#home" data-r="home"><svg><use href="#i-home"/></svg>Огляд</a>
   <a class="nv" href="#crm" data-r="crm"><svg><use href="#i-crm"/></svg>CRM · угоди</a>
+  <a class="nv" href="#clients" data-r="clients"><svg><use href="#i-cli"/></svg>Клієнти</a>
   <a class="nv" href="#prod" data-r="prod"><svg><use href="#i-prod"/></svg>Виробництво</a>
   <a class="nv" href="#money" data-r="money"><svg><use href="#i-money"/></svg>Фінанси</a>
   <a class="nv" href="#suppliers" data-r="suppliers"><svg><use href="#i-sup"/></svg>Постачальники</a>
@@ -277,6 +281,7 @@ nav.tabs a.tsite{color:#1b1a18;background:#efe4cf}
  <nav class="tabs" aria-label="Розділи">
   <a href="#home" data-r="home"><svg><use href="#i-home"/></svg>Огляд</a>
   <a href="#crm" data-r="crm"><svg><use href="#i-crm"/></svg>CRM</a>
+  <a href="#clients" data-r="clients"><svg><use href="#i-cli"/></svg>Клієнти</a>
   <a href="#suppliers" data-r="suppliers"><svg><use href="#i-sup"/></svg>Фабрики</a>
   <a href="#prod" data-r="prod"><svg><use href="#i-prod"/></svg>Вироб.</a>
   <a href="#money" data-r="money"><svg><use href="#i-money"/></svg>Фінанси</a>
@@ -370,25 +375,25 @@ async function start(){
 window.addEventListener('hashchange',route);
 
 const ME=()=>(DB&&DB.who)||S;
-const can=sec=>{const r=ME().role;return sec==='money'?(r==='owner'||r==='partner'):sec==='prod'?r!=='partner':sec==='crm'?r!=='agent':sec==='suppliers'?(r==='owner'||r==='agent'):sec==='tasks'?r!=='partner':(sec==='radar'||sec==='team')?r==='owner':true};
+const can=sec=>{const r=ME().role;return sec==='money'?(r==='owner'||r==='partner'):sec==='prod'?r!=='partner':sec==='crm'?r!=='agent':sec==='clients'?(r==='owner'||r==='mgr'):sec==='suppliers'?(r==='owner'||r==='agent'):sec==='tasks'?r!=='partner':(sec==='radar'||sec==='team')?r==='owner':true};
 const canEditDeals=()=>['owner','mgr'].includes(ME().role);
 const noCost=()=>!!ME().nocost;
 const people=()=>{const l=(DB.people||[]).slice();(LISTS['Відповідальний']||[]).forEach(x=>{if(!l.includes(x))l.push(x)});return l};
 function route(){
   if(!DB)return;
   let [r,arg]=(location.hash.slice(1)||'home').split('/');
-  if(!['home','crm','suppliers','cost','tasks','radar','team','china','prod','money'].includes(r))r='home';
+  if(!['home','crm','clients','suppliers','cost','tasks','radar','team','china','prod','money'].includes(r))r='home';
   closeDlg();
   document.querySelectorAll('[data-r]').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=!can(a.dataset.r)});
   if(!can(r)){$('main').innerHTML='<div class="msg">'+esc(errText({code:'role'}))+'</div>';return}
-  ({home:viewHome,crm:viewCrm,suppliers:viewSup,cost:viewCost,tasks:viewTasks,radar:viewRadar,team:viewTeam,china:viewChina,prod:viewProd,money:viewMoney})[r](arg?decodeURIComponent(arg):'');
+  ({home:viewHome,crm:viewCrm,clients:viewClients,suppliers:viewSup,cost:viewCost,tasks:viewTasks,radar:viewRadar,team:viewTeam,china:viewChina,prod:viewProd,money:viewMoney})[r](arg?decodeURIComponent(arg):'');
   badges();
   window.scrollTo(0,0);
 }
 
 /* ---------- CRM: дані ---------- */
-const F={id:0,created:1,client:2,contact:3,channel:4,type:5,req:6,src:7,models:8,sum:9,pre:10,paid:11,left:12,status:13,next:14,date:15,who:16,ship:17,city:18,eta:19,note:20,cost:21,upd:22,budget:23,lost:24,prob:25,comm:26,costF:27,paidF:28,won:29};
-const W=30;
+const F={id:0,created:1,client:2,contact:3,channel:4,type:5,req:6,src:7,models:8,sum:9,pre:10,paid:11,left:12,status:13,next:14,date:15,who:16,ship:17,city:18,eta:19,note:20,cost:21,upd:22,budget:23,lost:24,prob:25,comm:26,costF:27,paidF:28,won:29,way:30,up:31};
+const W=32;
 let STATUSES=['Нова заявка','Взято в роботу','Потреби визначено','Підбір товарів','Розрахунок готовий','КП на погодженні','Пропозицію надіслано','Переговори','Очікуємо передоплату','Передоплату отримано','Передано фабриці','Фабриці оплачено','У виробництві','На складі в Китаї','Інспекція й фото клієнту','Відправлено з Китаю','Прибуло до Львова','Відправлено клієнту','Виконано','Відкладено','Втрачено'];
 let HINT={},LISTS={};
 function applyRef(ref){if(ref.statuses&&ref.statuses.length>=10){STATUSES=ref.statuses.map(x=>x.s);ref.statuses.forEach(x=>HINT[x.s]=(x.what||'')+(x.who?' · веде: '+x.who:''))}LISTS=ref.lists||{}}
@@ -413,10 +418,16 @@ const ALARMS=[['overdue','Прострочено','hot'],['today','Крок сь
 let filter='',crmView='sales';
 try{crmView=localStorage.getItem('office-crm-view2')||'sales'}catch(e){}
 function alarmsHtml(){return '<div class="alarms">'+ALARMS.map(([k,t,c])=>{const n=deals().filter(r=>flags(r).has(k)).length;return '<button type="button" class="al '+(n?c:'zero')+'" data-f="'+k+'" aria-pressed="'+(filter===k)+'"><b>'+n+'</b><span>'+t+'</span></button>'}).join('')+'</div>'}
-/* фінанси угоди */
-function fin(v){const sum=num(v[F.sum]),cost=num(v[F.cost]),costF=num(v[F.costF]),comm=num(v[F.comm])||0,paid=num(v[F.paid])||0;
-  const c=sum!=null?sum*comm/100:0,base=costF!=null&&costF>0?costF:cost;
-  return {sum,cost,costF,comm:c,paid,left:sum!=null?sum-paid:null,profit:sum!=null&&base!=null?sum-base-c:null,margin:sum&&base!=null?(sum-base-c)/sum*100:null,fact:costF!=null&&costF>0}}
+/* фінанси угоди. Гроші, що заходять на ФОП у гривні, коштують податок і конвертацію (гривня → долар → юань).
+   Ставки: аркуш «Довідник», списки «Податок ФОП, %» і «Конвертація, %». Спосіб не вказано = рахуємо як ФОП. */
+const rate=k=>num((LISTS[k]||[])[0])||0,UP='Надбавка на індивідуальний запит, %',isFop=w=>!String(w||'').trim()||/^ФОП/.test(w);
+function fopFees(v){const sum=num(v[F.sum]),ps=pays().filter(p=>v[F.id]&&p.v[2]===v[F.id]&&p.v[3]==='Від клієнта');
+  const got=ps.length?ps.reduce((a,p)=>a+(+p.v[4]||0),0):num(v[F.paid])||0,rest=sum!=null&&isFop(v[F.way])?Math.max(0,sum-got):0;
+  const base=(ps.length?ps.filter(p=>isFop(p.v[10]||v[F.way])).reduce((a,p)=>a+(+p.v[4]||0),0):isFop(v[F.way])?got:0)+rest;
+  return {tax:base*rate('Податок ФОП, %')/100,conv:base*rate('Конвертація, %')/100}}
+function fin(v){const sum=num(v[F.sum]),cost=num(v[F.cost]),costF=num(v[F.costF]),comm=num(v[F.comm])||0,paid=num(v[F.paid])||0,fee=fopFees(v);
+  const c=sum!=null?sum*comm/100:0,x=c+fee.tax+fee.conv,base=costF!=null&&costF>0?costF:cost;
+  return {sum,cost,costF,comm:c,tax:fee.tax,conv:fee.conv,paid,left:sum!=null?sum-paid:null,profit:sum!=null&&base!=null?sum-base-x:null,margin:sum&&base!=null?(sum-base-x)/sum*100:null,fact:costF!=null&&costF>0}}
 const monthKey=d=>d?d.getFullYear()*12+d.getMonth():-1,THIS=monthKey(T0);
 
 /* ---------- Огляд ---------- */
@@ -452,7 +463,7 @@ function viewHome(){
     const th='<h2>Мої задачі на сьогодні</h2>'+(mt.length?mt.slice(0,6).map(taskRow).join(''):'<p class="muted" style="margin:0 0 6px">На сьогодні задач немає. <a href="#tasks">Усі задачі →</a></p>');
     const k=h.includes('<h2>Цей місяць</h2>')?'<h2>Цей місяць</h2>':'<h2>Ваші розділи</h2>';
     h=h.replace(k,th+k.replace('<h2>','<h2 style="margin-top:18px">'))}
-  h+='<section class="lnk">'+(hasCrm?'<a href="#crm"><span>CRM · угоди</span><b>'+deals().filter(r=>!isEx(r)).length+'</b></a>':'')+
+  h+='<section class="lnk">'+(hasCrm?'<a href="#crm"><span>CRM · угоди</span><b>'+deals().filter(r=>!isEx(r)).length+'</b></a>':'')+(can('clients')?'<a href="#clients"><span>Клієнти</span><b>'+clientIds().length+'</b></a>':'')+
     (hasSup?'<a href="#suppliers"><span>Фабрики-постачальники</span><b>'+((DB.suppliers&&DB.suppliers.rows.length)||0)+'</b></a><a href="#suppliers"><span>Артикули Accenter у базі</span><b>'+((DB.articles&&DB.articles.rows.length)||0)+'</b></a>':'')+
     (can('radar')&&DB.radar?'<a href="#radar"><span>Радар: на розгляді</span><b>'+DB.radar.rows.filter(r=>!r[col(DB.radar,'Рішення')]).length+'</b></a>':'')+
     '<a href="#cost"><span>Порахувати собівартість моделі</span><b>→</b></a><a href="/catalog/"><span>Каталог на сайті</span><b>→</b></a>'+
@@ -495,7 +506,7 @@ async function leadToDeal(id,b){const L=(LEADS||[]).find(x=>x.id===id);if(!L)ret
   v[F.req]=(L.items||[]).map(x=>x.n+(x.l?', '+x.l:'')+(x.q>1?' ×'+x.q:'')+(x.p?' — '+x.p:'')).join('; ')+(L.msg?' · Коментар: '+L.msg:'');
   v[F.models]=(L.items||[]).map(x=>x.a).join(', ');v[F.src]='Каталог';const t=/^\$\s?([\d\s,.]+)/.exec(L.tot||'');if(t)v[F.sum]=t[1].replace(/[\s,]/g,'');
   v[F.status]='Нова заявка';v[F.who]=ME().n||'';v[F.next]='Звʼязатися з клієнтом';v[F.date]=toIso(String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear());v[F.ship]=L.dm&&/мор/i.test(L.dm)?'Море':'Залізниця';v[F.note]='Заявка з сайту №'+L.id;
-  try{const j=await office('saveDeal',{deal:{v,isNew:true}});DB.deals.rows.push(j.deal);
+  try{const j=await office('saveDeal',{deal:{v,isNew:true,client:(can('clients')&&byPhone(L.phone))||undefined}});DB.deals.rows.push(j.deal);
     try{await worker('/leads',{code:S.code,done:L.id,st:'done'})}catch(e){}
     L.st='done';drawLeads();drawCrm();openDeal(j.deal.v[F.id])}catch(e){b.disabled=false;b.textContent='→ в CRM';alert(errText(e))}}
 function drawCrm(){
@@ -534,7 +545,7 @@ function card(r){const v=r.v,f=flags(r),d=pd(v[F.date]),next=String(v[F.next]||'
 const items=()=>DB.items||[];
 const dealItems=id=>items().filter(x=>x.v[1]===id);
 function itemTotals(id){let sale=0,cost=0,fact=0;dealItems(id).filter(x=>x.v[10]!=='Скасовано').forEach(x=>{const q=num(x.v[5])||1;sale+=(num(x.v[7])||0)*q;cost+=(num(x.v[8])||0)*q;fact+=(num(x.v[9])||0)*q});return {sale,cost,fact}}
-function planFact(v){const sum=num(v[F.sum]),comm=sum!=null?sum*(num(v[F.comm])||0)/100:0,cp=num(v[F.cost]),cf=num(v[F.costF]);
+function planFact(v){const f=fin(v),sum=f.sum,comm=f.comm+f.tax+f.conv,cp=num(v[F.cost]),cf=num(v[F.costF]);
   return {pp:sum!=null&&cp!=null?sum-cp-comm:null,pm:sum&&cp!=null?(sum-cp-comm)/sum*100:null,fp:sum!=null&&cf?sum-cf-comm:null,fm:sum&&cf?(sum-cf-comm)/sum*100:null}}
 function factOwe(id,v){const t=itemTotals(id).fact;if(!t)return null;return t-(num((v||[])[F.paidF])||0)}
 async function ensureCat(){if(!CAT){try{CAT=await (await fetch('/catalog/data.json',{cache:'no-store'})).json()}catch(e){CAT=[]}}return CAT}
@@ -555,28 +566,29 @@ function drawer(title,sub,body,foot){
 }
 const closeDlg=()=>{$('dlg').hidden=true;$('dlg').innerHTML='';editing=null};
 const kv=(l,id)=>'<div><span class="muted" style="font-size:13px">'+l+'</span><div class="ro" id="'+id+'"></div></div>';
-function openDeal(id){
+function openDeal(id,pre){
   const r=id?deals().find(x=>x.v[F.id]===id):null;
   if(id&&!r)return;
-  const v=r?r.v.slice():Array(W).fill('');while(v.length<W)v.push('');
-  if(!r){v[F.status]=STATUSES[0];v[F.who]=ME().n||'';v[F.created]=String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear()}
-  editing={isNew:!r,id:v[F.id],orig:v.slice()};
+  const v=r?r.v.slice():pre?pre.v.slice():Array(W).fill('');while(v.length<W)v.push('');
+  if(!r){v[F.status]=STATUSES[0];v[F.way]=v[F.way]||(LISTS['Спосіб оплати']||[''])[0];v[F.who]=ME().n||'';v[F.created]=String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear()}
+  editing={isNew:!r,id:v[F.id],orig:v.slice(),client:pre&&pre.client};
   const k=si(v[F.status]),nextSt=k>-1&&k<18?STATUSES[k+1]:null;
-  drawer(r?String(v[F.client]||v[F.id]):'Нова угода',r?v[F.id]+(v[F.upd]?' · змінено '+v[F.upd]:''):'ID і дата створення додадуться самі',
+  drawer(r?String(v[F.client]||v[F.id]):pre?'Нове замовлення':'Нова угода',r?v[F.id]+(v[F.upd]?' · змінено '+v[F.upd]:''):pre?'Клієнт № '+pre.client.slice(4)+' · номер додасться сам':'ID і дата створення додадуться самі',
+   (r&&can('clients')&&baseId(v[F.id])?'<div class="row" style="margin:0 0 12px"><button type="button" class="btn line" id="toCl">Картка клієнта № '+esc(baseId(v[F.id]).slice(4))+'</button></div>':'')+
    (r&&canEditDeals()&&active(r)?'<div class="row" style="margin:0 0 12px">'+(nextSt?'<button type="button" class="btn dark" id="adv">Далі: '+esc(nextSt)+' →</button>':'')+'<button type="button" class="btn line" id="pause">Відкласти</button><button type="button" class="btn line" id="lost" style="color:var(--red)">Втрачено</button></div>':'')+
    '<form id="frm"><fieldset><legend>Статус і наступний крок</legend><div class="g">'+fs(13,'Статус','status','w')+'<div class="w muted" id="hint" style="font-size:13px;margin-top:-4px"></div>'+
      fs(24,'Причина втрати (обовʼязково)','Причина втрати','w')+fi(14,'Що зробити далі','text','w')+fi(15,'Дата кроку','date')+fs(16,'Відповідальний','Відповідальний')+fs(25,'Проблема','Проблема','w')+'</div></fieldset>'+
    '<fieldset><legend>Клієнт</legend><div class="g">'+fi(2,'Імʼя / компанія','text','w')+fi(3,'Контакт (телефон, нік)')+fs(4,'Джерело заявки','Канал')+fs(5,'Тип клієнта','Тип клієнта')+fi(23,'Бюджет клієнта, $','number')+fi(1,'Створено','date')+'</div></fieldset>'+
    '<fieldset><legend>Замовлення</legend><div class="g">'+fi(6,'Запит','area','w')+fs(7,'Звідки модель','Звідки модель')+fi(8,'Моделі (артикули через кому)')+'</div></fieldset>'+
-   '<fieldset><legend>Гроші</legend><div class="g">'+fi(9,'Сума угоди, $','number')+fi(10,'Передоплата за домовленістю, $','number')+fi(26,'Комісія дизайнеру, %','number')+fi(21,'Планова собівартість, $','number')+
+   '<fieldset><legend>Гроші</legend><div class="g">'+fi(9,'Сума угоди, $','number')+fi(10,'Передоплата за домовленістю, $','number')+fs(30,'Спосіб оплати','Спосіб оплати')+fi(31,'Надбавка за індивідуальний запит, %','number')+'<div class="w" id="upb" hidden><button type="button" class="btn line" id="up9"></button><div class="muted" style="font-size:13px;margin-top:4px">Лише коли модель не з каталогу і запит не з сайту.</div></div>'+fi(26,'Комісія дизайнеру, %','number')+fi(21,'Планова собівартість, $','number')+
      '<div class="w"><button type="button" class="btn line" id="calc">Порахувати планову собівартість з артикулів</button><div id="calcBox"></div></div>'+
-     '<div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;background:#f6f1e8;border-radius:12px;padding:12px">'+kv('Оплачено клієнтом','x_paid')+kv('Клієнт ще винен','x_left')+'<div class="cst">'+kv('Фактична собівартість','x_costF')+'</div><div class="cst">'+kv('Оплачено фабриці','x_paidF')+'</div><div class="cst">'+kv('Комісія дизайнеру','x_comm')+'</div><div class="cst">'+kv('Прибуток · план','x_pp')+'</div><div class="cst">'+kv('Маржа · план','x_pm')+'</div><div class="cst">'+kv('Прибуток · факт','x_fp')+'</div><div class="cst">'+kv('Маржа · факт','x_fm')+'</div><div class="cst">'+kv('Винні фабриці','x_owe')+'</div>'+kv('Дата передоплати','x_won')+'</div>'+
+     '<div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;background:#f6f1e8;border-radius:12px;padding:12px">'+kv('Оплачено клієнтом','x_paid')+kv('Клієнт ще винен','x_left')+'<div class="cst">'+kv('Фактична собівартість','x_costF')+'</div><div class="cst">'+kv('Оплачено фабриці','x_paidF')+'</div><div class="cst">'+kv('Комісія дизайнеру','x_comm')+'</div><div class="cst">'+kv('Податок ФОП, '+rate('Податок ФОП, %')+'%','x_tax')+'</div><div class="cst">'+kv('Конвертація, '+rate('Конвертація, %')+'%','x_conv')+'</div><div class="cst">'+kv('Прибуток · план','x_pp')+'</div><div class="cst">'+kv('Маржа · план','x_pm')+'</div><div class="cst">'+kv('Прибуток · факт','x_fp')+'</div><div class="cst">'+kv('Маржа · факт','x_fm')+'</div><div class="cst">'+kv('Винні фабриці','x_owe')+'</div>'+kv('Дата передоплати','x_won')+'</div>'+
      '<div class="w muted" id="x_note" style="font-size:13px"></div></div></fieldset>'+
-   (r?'<fieldset><legend>Платежі</legend><div id="payl"></div>'+(canEditDeals()?'<div class="g" style="margin-top:8px"><label>Тип<select id="p_t">'+['Від клієнта'].concat(noCost()?[]:['Фабриці','Доставка','Інше']).map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Сума, $<input id="p_s" type="number" step="any" min="0" inputmode="decimal"></label><label>Дата<input id="p_d" type="date" value="'+toIso(String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear())+'"></label><label>Коментар<input id="p_n" placeholder="напр. ФОП, готівка, грн 150 000"></label><div class="w"><button type="button" class="btn dark" id="p_add">+ Записати платіж</button> <span class="muted" id="p_m" style="font-size:13px"></span></div></div>':'')+'</fieldset>':'')+
+   (r?'<fieldset><legend>Платежі</legend><div id="payl"></div>'+(canEditDeals()?'<div class="g" style="margin-top:8px"><label>Тип<select id="p_t">'+['Від клієнта'].concat(noCost()?[]:['Фабриці','Доставка','Інше']).map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Сума, $<input id="p_s" type="number" step="any" min="0" inputmode="decimal"></label><label id="p_wl">Спосіб оплати<select id="p_w">'+opt(LISTS['Спосіб оплати']||[],v[F.way]||(LISTS['Спосіб оплати']||[''])[0])+'</select></label><label>Дата<input id="p_d" type="date" value="'+toIso(String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear())+'"></label><label>Коментар<input id="p_n" placeholder="напр. грн 150 000"></label><div class="w"><button type="button" class="btn dark" id="p_add">+ Записати платіж</button> <span class="muted" id="p_m" style="font-size:13px"></span></div></div>':'')+'</fieldset>':'')+
    (r?'<fieldset><legend>Товари в угоді</legend><div id="itl"></div>'+(canEditDeals()?'<details style="margin-top:8px"><summary class="btn line" style="display:inline-flex">+ Додати товар</summary><div class="g" style="margin-top:10px"><label class="w">Артикул<input id="i_a" list="i_dl" placeholder="SB-01001"><datalist id="i_dl"></datalist></label><label>Варіант / розмір<select id="i_v"></select></label><label>Кількість<input id="i_q" type="number" min="1" value="1"></label><label>Ціна клієнту за од., $<input id="i_p" type="number" step="any" min="0"></label>'+(noCost()?'':'<label>Собівартість план за од., $<input id="i_c" type="number" step="any" min="0"></label><label>Ціна фабриці за од., $<input id="i_f" type="number" step="any" min="0"></label>')+'<label>Постачальник (ID)<input id="i_s" placeholder="09"></label><label class="w">Назва<input id="i_n"></label><div class="w"><button type="button" class="btn dark" id="i_add">Додати товар</button> <span class="muted" id="i_m" style="font-size:13px"></span></div></div></details><div id="i_sum" style="margin-top:8px"></div>':'')+'</fieldset>':'')+
    '<fieldset><legend>Доставка</legend><div class="g">'+fs(17,'Спосіб','Доставка')+fi(18,'Місто')+fi(19,'Очікуємо у Львові','date')+'</div></fieldset>'+
    '<fieldset><legend>Коментар</legend>'+fi(20,'','area')+'</fieldset>'+
-   (r?'<fieldset><legend>Історія угоди</legend>'+(canEditDeals()?'<div class="g" style="margin-bottom:10px"><label>Що було<select id="h_t"><option>Дзвінок</option><option>Повідомлення</option><option>Зустріч</option><option>Нотатка</option></select></label><label class="w">Коротко<textarea id="h_x" rows="2" placeholder="Напр.: клієнт просить фото в білому кольорі, передзвонити в пʼятницю"></textarea></label><div class="w"><button type="button" class="btn line" id="h_add">+ Записати в історію</button> <span class="muted" id="h_m" style="font-size:13px"></span></div></div>':'')+'<div id="hl"></div></fieldset>':'')+
+   (r?'<fieldset><legend>Історія угоди</legend>'+(canEditDeals()?'<div class="g" style="margin-bottom:10px"><label>Що було<select id="h_t">'+HTY.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="w">Коротко<textarea id="h_x" rows="2" placeholder="Напр.: клієнт просить фото в білому кольорі, передзвонити в пʼятницю"></textarea></label><div class="w"><button type="button" class="btn line" id="h_add">+ Записати в історію</button> <span class="muted" id="h_m" style="font-size:13px"></span></div></div>':'')+'<div id="hl"></div></fieldset>':'')+
    (r?'<div class="row"><button type="button" class="btn line" id="kp">Комерційна пропозиція (PDF)</button></div>':'')+'</form>',
    '<span class="st" id="sv"></span><button type="button" class="btn line" data-close>Скасувати</button><button type="button" class="btn gold" id="save">'+(r?'Зберегти':'Створити')+'</button>');
   document.querySelectorAll('#frm select[data-list]').forEach(s=>{const j=+s.id.slice(1);s.innerHTML=opt(s.dataset.list==='status'?STATUSES:s.dataset.list==='Відповідальний'?people():(LISTS[s.dataset.list]||[]),v[j])});
@@ -585,13 +597,13 @@ function openDeal(id){
   if(!canEditDeals()){document.querySelectorAll('#frm input,#frm select,#frm textarea').forEach(e=>e.disabled=true);['save','calc'].forEach(id=>{if($(id))$(id).hidden=true})}
   if(r&&can('tasks')&&DB.tasks){const dt=(DB.tasks.rows||[]).filter(t=>t.v[6]===v[F.id]);$('frm').insertAdjacentHTML('beforeend','<fieldset><legend>Задачі по угоді</legend>'+(dt.map(taskRow).join('')||'<p class="muted" style="margin:0">Задач немає.</p>')+(ME().role!=='partner'?'<button type="button" class="btn line" id="dtAdd" style="margin-top:8px">+ Задача по угоді</button>':'')+'</fieldset>');if($('dtAdd'))$('dtAdd').onclick=()=>openTask(null,v[F.id])}
   const drawPays=()=>{const box=$('payl');if(!box)return;const ps=pays().filter(p=>p.v[2]===v[F.id]);
-    box.innerHTML=ps.length?'<table class="mini"><tbody>'+ps.map(p=>'<tr><td class="n">'+esc(p.v[1])+'</td><td>'+esc(p.v[3])+(p.v[7]?'<br><span class="muted">'+esc(p.v[7])+'</span>':'')+'</td><td class="n" style="text-align:right"><b>'+usd(+p.v[4])+'</b></td></tr>').join('')+'</tbody></table>':'<p class="muted" style="margin:0">Платежів ще немає.</p>'};
+    box.innerHTML=ps.length?'<table class="mini"><tbody>'+ps.map(p=>'<tr><td class="n">'+esc(p.v[1])+'</td><td>'+esc(p.v[3])+(p.v[10]?' · '+esc(p.v[10]):'')+(p.v[7]?'<br><span class="muted">'+esc(p.v[7])+'</span>':'')+'</td><td class="n" style="text-align:right"><b>'+usd(+p.v[4])+'</b></td></tr>').join('')+'</tbody></table>':'<p class="muted" style="margin:0">Платежів ще немає.</p>'};
   drawPays();
   const drawItems=()=>{const box=$('itl');if(!box)return;const its=dealItems(v[F.id]);
     box.innerHTML=its.length?'<div class="tbl"><table class="mini"><tbody>'+its.map(it=>{const x=it.v;return '<tr><td><img src="/catalog/img/'+encodeURIComponent(x[2])+'.jpg" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:8px" onerror="this.style.display=\'none\'"><b>'+esc(x[2])+'</b> '+esc(x[3])+(x[4]?'<br><span class="muted">'+esc(x[4])+'</span>':'')+' × '+esc(x[5])+(x[6]?'<br><span class="muted">постачальник '+esc(x[6])+'</span>':'')+'</td><td><select data-ist="'+esc(x[0])+'" style="font-size:13px;padding:5px"'+(ME().role==='partner'?' disabled':'')+'>'+opt(DB.itemStatuses||[],x[10])+'</select>'+(x[11]?'<br><span class="muted" style="font-size:12px">готовність '+esc(x[11])+'</span>':'')+'</td><td class="n" style="text-align:right">'+usd((num(x[7])||0)*(num(x[5])||1))+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted" style="margin:0">Товарів ще немає. Додайте їх, щоб вести статус кожного й рахувати борг фабрикам.</p>';
     box.querySelectorAll('[data-ist]').forEach(sel=>sel.onchange=async()=>{const it=items().find(x=>x.v[0]===sel.dataset.ist);const nv=it.v.slice();nv[10]=sel.value;sel.disabled=true;
       try{const j=await office('saveItem',{item:{v:nv}});Object.assign(it,j.item);DB.hist=(DB.hist||[]).concat([[ddy(new Date()),v[F.id],'Позиція',nv[2]+': → '+sel.value,ME().n]]);drawHist()}catch(e){alert(errText(e))}sel.disabled=false});
-    const sm=$('i_sum');if(sm&&its.length&&!noCost()){const t=itemTotals(v[F.id]);sm.innerHTML='<button type="button" class="btn line" id="i_use">Підставити з товарів: сума '+usd(t.sale)+', планова собівартість '+usd(t.cost)+'</button>';$('i_use').onclick=()=>{$('f9').value=Math.round(t.sale);$('f21').value=Math.round(t.cost);upd();$('sv').textContent='Перевірте суми й збережіть'}}};
+    const sm=$('i_sum');if(sm&&its.length&&!noCost()){const t=itemTotals(v[F.id]);sm.innerHTML='<button type="button" class="btn line" id="i_use">Підставити з товарів: сума '+usd(t.sale)+(t.cost?', планова собівартість '+usd(t.cost):'')+'</button>';$('i_use').onclick=()=>{$('f9').value=Math.round(t.sale);if(t.cost)$('f21').value=Math.round(t.cost);upd();$('sv').textContent='Перевірте суми й збережіть'}}};
   const drawHist=()=>{const box=$('hl');if(!box)return;const hs=(DB.hist||[]).filter(h=>h[1]===v[F.id]).slice().reverse();
     box.innerHTML=hs.length?'<div style="display:grid;gap:6px">'+hs.slice(0,60).map(h=>'<div style="border-left:3px solid '+({'Статус':'var(--gold)','Платіж':'var(--ok)','Позиція':'#6f8fb3','Проблема':'var(--red)'}[h[2]]||'var(--line)')+';padding:2px 0 2px 10px"><div style="font-size:12px" class="muted">'+esc(h[0])+' · '+esc(h[2])+' · '+esc(h[4])+'</div><div style="font-size:14px">'+esc(h[3])+'</div></div>').join('')+'</div>':'<p class="muted" style="margin:0">Подій ще немає.</p>'};
   drawItems();drawHist();
@@ -616,24 +628,29 @@ function openDeal(id){
   if($('h_add'))$('h_add').onclick=async()=>{const t=$('h_x').value.trim();if(!t){$('h_m').textContent='Напишіть коротко, що було';return}
     $('h_add').disabled=true;try{const j=await office('addHist',{hist:{deal:v[F.id],type:$('h_t').value,text:t}});DB.hist=(DB.hist||[]).concat([j.hist]);$('h_x').value='';$('h_m').textContent='Записано ✓';drawHist()}catch(e){$('h_m').innerHTML='<span class="late">'+esc(errText(e))+'</span>'}$('h_add').disabled=false};
   if($('kp'))$('kp').onclick=()=>openKP(v);
-  const upd=()=>{const cur=v.slice();[9,10,21,26].forEach(j=>cur[j]=$('f'+j).value);const fn=fin(cur);
+  if($('toCl'))$('toCl').onclick=()=>openClient(v[F.id]);
+  const upd=()=>{const cur=v.slice();[9,10,21,26,30].forEach(j=>cur[j]=$('f'+j).value);const fn=fin(cur);
     $('x_paid').textContent=usd(fn.paid);$('x_left').textContent=fn.sum!=null?usd(fn.left):'—';
-    $('x_costF').textContent=fn.fact?usd(fn.costF):'—';$('x_paidF').textContent=num(cur[F.paidF])?usd(num(cur[F.paidF])):'—';$('x_comm').textContent=fn.comm?usd(fn.comm):'—';
+    $('x_costF').textContent=fn.fact?usd(fn.costF):'—';$('x_paidF').textContent=num(cur[F.paidF])?usd(num(cur[F.paidF])):'—';$('x_comm').textContent=fn.comm?usd(fn.comm):'—';$('x_tax').textContent=fn.tax?usd(fn.tax):'—';$('x_conv').textContent=fn.conv?usd(fn.conv):'—';
     const pl=planFact(cur),pc=(x)=>x==null?'—':'<span class="'+(x>=0?'good':'late')+'">'+usd(x)+'</span>';
     $('x_pp').innerHTML=pc(pl.pp);$('x_pm').textContent=pl.pm==null?'—':Math.round(pl.pm)+'%';$('x_fp').innerHTML=pc(pl.fp);$('x_fm').textContent=pl.fm==null?'—':Math.round(pl.fm)+'%';
     const ow=factOwe(v[F.id],cur);$('x_owe').innerHTML=ow==null?'—':'<span class="'+(ow>0?'late':'good')+'">'+usd(ow)+'</span>';
     $('x_won').textContent=v[F.won]||'—';
     const pre=num(cur[F.pre]),c=fn.fact?fn.costF:fn.cost;
-    $('x_note').textContent=noCost()?'':(fn.fact?'Прибуток рахується від фактичної собівартості (платежі фабриці, за доставку, інше).':fn.cost!=null?'Прибуток плановий: від планової собівартості. Фактична зʼявиться, коли запишете платежі фабриці й за доставку.':'')+(pre!=null&&c!=null&&!noCost()?(pre>=c?' Передоплата покриває собівартість ✓':' Передоплата не покриває собівартість, бракує '+usd(c-pre)+'.'):'');
-    const st=$('f13').value;$('hint').textContent=HINT[st]||'';$('l24').hidden=st!=='Втрачено'};
+    $('x_note').textContent=noCost()?'':(fn.tax||fn.conv?'Податок і конвертація вже враховані в прибутку, у собівартість і платежі їх не додавайте. ':'')+(fn.fact?'Прибуток рахується від фактичної собівартості (платежі фабриці, за доставку, інше).':fn.cost!=null?'Прибуток плановий: від планової собівартості. Фактична зʼявиться, коли запишете платежі фабриці й за доставку.':'')+(pre!=null&&c!=null&&!noCost()?(pre>=c?' Передоплата покриває собівартість ✓':' Передоплата не покриває собівартість, бракує '+usd(c-pre)+'.'):'');
+    const st=$('f13').value;$('hint').textContent=HINT[st]||'';
+    const sm=num($('f9').value),bare=$('f7').value==='Під замовлення'&&!/^Сайт/.test($('f4').value)&&si(st)<9&&sm&&!num($('f31').value)&&rate(UP)&&canEditDeals();
+    $('upb').hidden=!bare;if(bare)$('up9').textContent='Додати '+rate(UP)+'% до суми: '+usd(sm)+' → '+usd(Math.round(sm*(1+rate(UP)/100)));$('l24').hidden=st!=='Втрачено'};
   $('frm').addEventListener('input',upd);$('frm').addEventListener('change',upd);upd();$('frm').onsubmit=e=>e.preventDefault();
   if($('adv'))$('adv').onclick=()=>{$('f13').value=nextSt;$('f14').value='';$('f15').value='';upd();$('f14').focus();$('sv').textContent='Вкажіть наступний крок і збережіть'};
   if($('pause'))$('pause').onclick=()=>{$('f13').value='Відкладено';upd();$('f14').value='Нагадати клієнту';$('f15').focus();$('sv').textContent='Вкажіть, коли нагадати, і збережіть'};
   if($('lost'))$('lost').onclick=()=>{$('f13').value='Втрачено';upd();$('f24').focus();$('sv').textContent='Виберіть причину втрати і збережіть'};
+  $('up9').onclick=()=>{const s=num($('f9').value),k=rate(UP);$('f9').value=Math.round(s*(1+k/100));$('f31').value=k;upd();$('sv').textContent='Перевірте суму й збережіть'};
   if($('calc'))$('calc').onclick=()=>dealCost(upd);
+  if($('p_t'))$('p_t').onchange=()=>{$('p_wl').hidden=$('p_t').value!=='Від клієнта'};
   if($('p_add'))$('p_add').onclick=async()=>{const sum=num($('p_s').value);if(!sum){$('p_m').textContent='Вкажіть суму';return}
     $('p_add').disabled=true;$('p_m').textContent='Записую…';
-    try{const j=await office('savePayment',{payment:{deal:v[F.id],type:$('p_t').value,sum,date:$('p_d').value,note:$('p_n').value.trim()}});
+    try{const j=await office('savePayment',{payment:{deal:v[F.id],type:$('p_t').value,sum,way:$('p_w').value,date:$('p_d').value,note:$('p_n').value.trim()}});
       DB.payments=pays().filter(p=>p.v[2]!==v[F.id]).concat(j.payments);
       const rows=DB.deals.rows,i=rows.findIndex(x=>x.v[F.id]===v[F.id]);if(i>-1)rows[i]=j.deal;
       [F.paid,F.costF,F.paidF].forEach(k=>{v[k]=j.deal.v[k];editing.orig[k]=j.deal.v[k]});$('f11')&&($('f11').value=num(v[F.paid])??'');
@@ -663,11 +680,132 @@ async function saveDeal(){
   const b=$('save');b.disabled=true;$('sv').textContent='Записую в таблицю…';
   const v=editing.orig.slice();v[0]=editing.id||'';
   for(let j=1;j<W;j++){if([12,22,27,28,29].includes(j))continue;const el=$('f'+j);if(el)v[j]=el.value.trim()}
-  try{const j=await office('saveDeal',{deal:{v,isNew:editing.isNew}});
+  try{const j=await office('saveDeal',{deal:{v,isNew:editing.isNew,client:editing.client||undefined}});
     const rows=DB.deals.rows,i=rows.findIndex(x=>x.v[F.id]===j.deal.v[F.id]);if(i>-1)rows[i]=j.deal;else rows.push(j.deal);
     if(j.deal.autoTask&&DB.tasks)DB.tasks.rows.push(j.deal.autoTask);
     closeDlg();if($('cv'))drawCrm();else route();badges();
   }catch(e){b.disabled=false;$('sv').innerHTML='<span class="late">'+esc(errText(e))+'</span>'}
+}
+
+/* ---------- Клієнти: одна картка на людину ----------
+   Номер клієнта = номер його першої угоди, повторні замовлення мають номери …-2, …-3.
+   Поле картки = стовпець аркуша «Клієнти»; стовпець, якого тут немає, сам зʼявиться в групі «Ще». */
+const baseId=id=>{const m=/^(CRM-\d+)(?:-\d+)?$/.exec(String(id||'').trim());return m?m[1]:''};
+const CF=[
+ ['Контакти',['Клієнт','Компанія','Телефон','Месенджер','Email','Місто','Сайт','Як зручно спілкуватися','Звідки прийшов']],
+ ['Хто це',['Чим займається','Сегмент','Проєктів на рік','Хто вирішує','Що цікавить','Стиль і вподобання','На коли потрібно']],
+ ['Що заважає купити',['Бачив сайт','Ціни підійшли','Заперечення','Що не підійшло','З ким порівнює','Дешевший варіант','Що ще запропонувати']],
+ ['Як працюється',['Як працюється','На що звертати увагу','Знижки й домовленості','Відгук і рекомендації']],
+ ['Як повернути',['Як повернути','Що має статися','Коли написати знову','Нотатка']]];
+const CFO={'Сегмент':['економ','середній','високий','преміум'],'Бачив сайт':['Так','Ні','Ще не питали'],'Ціни підійшли':['Так','Дорого','Ще не питали'],
+ 'Дешевший варіант':['Шукаємо в Китаї','Знайшли, запропонували','У Китаї немає','Клієнту не потрібно'],'Як зручно спілкуватися':['Telegram','Viber','WhatsApp','Телефон','Email','Instagram']};
+const CFH={'Клієнт':'Імʼя','Хто вирішує':'Хто приймає рішення','З ким порівнює':'З ким порівнює, які там ціни','Заперечення':'Заперечення, словами клієнта','Як працюється':'Легко чи складно, чому','Що має статися':'Що має статися, щоб повернувся','Коли написати знову':'Коли написати знову'};
+const CFS=['Клієнт','Компанія','Телефон','Месенджер','Email','Місто','Сайт','Звідки прийшов','Проєктів на рік','Коли написати знову'];
+const HTY=['Дзвінок','Повідомлення','Зустріч','Нотатка','Заперечення','Непорозуміння','Проблема з товаром','Знижка','Домовленість'];
+const TROUBLE=['Заперечення','Непорозуміння','Проблема з товаром','Проблема'];
+const cdb=()=>DB.clients||{head:[],rows:[]};
+const cDeals=id=>deals().filter(r=>!isEx(r)&&baseId(r.v[F.id])===id);
+const clientIds=()=>[...new Set(deals().filter(r=>!isEx(r)).map(r=>baseId(r.v[F.id])).filter(Boolean))];
+const cDes=id=>(DB.designers||[]).find(d=>baseId(d['ID угоди'])===id);
+const DES={'Клієнт':"Ім'я",'Компанія':'Студія','Телефон':'Телефон','Email':'Email','Місто':'Місто','Чим займається':'Чим займається','Сайт':'Сайт / Instagram','Проєктів на рік':'Проєктів на рік','Сегмент':'Сегмент','Що цікавить':'Що цікавить','Звідки прийшов':'Звідки дізнались'};
+/* значення поля: картка → анкета дизайнера → перша угода */
+function cval(id,h){const c=cdb().rows.find(x=>x.ID===id);if(c&&c[h])return c[h];
+  const d=cDes(id);if(d&&DES[h]&&d[DES[h]])return d[DES[h]];
+  const v=(cDeals(id)[0]||{v:[]}).v;return String((h==='Клієнт'?v[F.client]:h==='Місто'?v[F.city]:h==='Звідки прийшов'?v[F.channel]:'')||'')}
+const cName=id=>cval(id,'Клієнт')||id;
+const isPaid=r=>{const i=si(r.v[F.status]);return i>=9&&i<=18||(num(r.v[F.paid])||0)>0};
+const cPrice=id=>cval(id,'Ціни підійшли')==='Дорого'||cDeals(id).some(r=>r.v[F.status]==='Втрачено'&&r.v[F.lost]==='Дорого');
+const cWhen=id=>pd(cval(id,'Коли написати знову'));
+const digits=s=>String(s||'').replace(/\D/g,'').slice(-9);
+const byPhone=p=>{const t=digits(p);return t.length<9?'':clientIds().find(id=>[cval(id,'Телефон'),cval(id,'Месенджер')].concat(cDeals(id).map(r=>r.v[F.contact])).some(x=>String(x||'').replace(/\D/g,'').includes(t)))||''};
+function cSum(id){const ds=cDeals(id).filter(isPaid);return {n:ds.length,sum:ds.reduce((a,r)=>a+(num(r.v[F.sum])||0),0),paid:ds.reduce((a,r)=>a+(num(r.v[F.paid])||0),0),comm:ds.reduce((a,r)=>a+fin(r.v).comm,0),tax:ds.reduce((a,r)=>a+fin(r.v).tax,0),conv:ds.reduce((a,r)=>a+fin(r.v).conv,0)}}
+let cFil='';
+function viewClients(arg){
+  $('main').innerHTML='<div class="hd"><h1>Клієнти<small>Одна картка на людину: хто це, що замовляв, гроші, непорозуміння і як повернути.</small></h1></div><div id="cad"></div>'+
+   '<div class="tools"><input type="search" id="kq" placeholder="Пошук: імʼя, місто, телефон, студія…"><select id="kf"><option value="">Усі клієнти</option><option value="when">Час написати</option><option value="paid">Замовляли</option><option value="none">Ще не замовляли</option><option value="price">Кажуть «дорого»</option></select></div><div class="grid" id="kg"></div>';
+  $('kf').value=cFil;$('kq').oninput=drawClients;$('kf').onchange=()=>{cFil=$('kf').value;drawClients()};
+  if(!DB.clients)$('kg').innerHTML='';drawClients();if(arg)openClient(arg);
+}
+function drawClients(){if(!$('kg'))return;
+  const q=$('kq').value.trim().toLowerCase(),all=cdb().head.concat(...CF.map(g=>g[1]));
+  const T={when:id=>{const d=cWhen(id);return d&&days(d)<=0},paid:id=>cSum(id).n,none:id=>!cSum(id).n,price:cPrice}[cFil];
+  const ls=clientIds().filter(id=>(!q||(id+' '+all.map(h=>cval(id,h)).join(' ')+' '+cDeals(id).map(r=>r.v.join(' ')).join(' ')).toLowerCase().includes(q))&&(!T||T(id))).sort((a,b)=>(cWhen(a)||9e15)-(cWhen(b)||9e15)||a.localeCompare(b));
+  $('kg').innerHTML=ls.map(id=>{const ds=cDeals(id),l=ds[ds.length-1].v,s=cSum(id),w=cWhen(id),sg=cval(id,'Сегмент');
+    return '<button type="button" class="sp" data-client="'+esc(id)+'"><div class="t"><span class="id">'+esc(id.slice(4))+'</span><span class="fn">'+esc(cName(id))+'</span></div><div class="wh">'+esc([cval(id,'Компанія'),cval(id,'Місто'),l[F.type]].filter(Boolean).join(' · '))+'</div>'+
+     '<div><span class="chip" style="--st:'+tint(l[F.status])+'">'+esc(l[F.status])+'</span>'+(sg?' <span class="chip">'+esc(sg)+'</span>':'')+(cPrice(id)?' <span class="chip" style="--st:#fde2e0">дорого</span>':'')+'</div>'+
+     '<div class="ct"><span><b>'+s.n+'</b> замовл.</span>'+(s.sum?'<span><b>'+usd(s.sum)+'</b></span>':'')+(w?'<span class="'+(days(w)<=0?'late':'')+'">написати '+esc(cval(id,'Коли написати знову').slice(0,5))+'</span>':'')+'</div></button>'}).join('')||'<div class="empty">Нікого не знайдено.</div>';
+  const nw=(DB.designers||[]).filter(d=>!d['ID угоди']&&d['Етап']!=='Відпав');
+  $('cad').innerHTML=nw.length?'<details class="panel" style="margin-bottom:14px" open><summary style="cursor:pointer;font-weight:600">Заявки дизайнерів без картки: '+nw.length+'</summary><div style="display:grid;gap:8px;margin-top:10px">'+nw.map(d=>'<div class="tk" style="grid-template-columns:minmax(0,1fr) auto;margin:0"><div class="tt"><b>'+esc(d["Ім'я"]||d['Студія'])+'</b><small>'+esc([d['Студія'],d['Місто'],d['Сегмент'],d['Дата заявки']].filter(Boolean).join(' · '))+'</small></div><button type="button" class="btn dark" data-des="'+esc(d.ID)+'" style="min-height:36px">→ в CRM</button></div>').join('')+'</div></details>':'';
+}
+async function adoptDes(b){const d=(DB.designers||[]).find(x=>x.ID===b.dataset.des);if(!d)return;b.disabled=true;b.textContent='Створюю…';
+  const v=Array(W).fill('');v[F.client]=[d['Студія'],d["Ім'я"]].filter(Boolean).join(', ')||d.ID;v[F.contact]=[d['Телефон'],d.Email].filter(Boolean).join(', ');v[F.channel]=d['Звідки дізнались']||'Дизайнер';v[F.type]='Дизайнер / агенція';
+  v[F.req]='Анкета партнера. Цікавить: '+(d['Що цікавить']||'не вказано');v[F.status]=STATUSES[0];v[F.city]=d['Місто']||'';v[F.who]=ME().n||'';v[F.next]=d['Наступний крок']||'Звʼязатися з клієнтом';v[F.date]=d['Дата кроку']||ddy(T0);v[F.created]=d['Дата заявки']||'';
+  try{const known=byPhone(d['Телефон']),j=await office('saveDeal',{deal:{v,isNew:true,client:known||undefined}});DB.deals.rows.push(j.deal);
+    const id=baseId(j.deal.v[F.id]),f={};if(!known)Object.keys(DES).forEach(h=>{if(d[DES[h]])f[h]=d[DES[h]]});
+    const c=await office('saveClient',{client:{id,f,designer:d.ID}});putClient(c.client);d['ID угоди']=id;drawClients();openClient(id)}
+  catch(e){b.disabled=false;b.textContent='→ в CRM';alert(errText(e))}}
+function putClient(c){const rs=cdb().rows,i=rs.findIndex(x=>x.ID===c.ID);if(i>-1)rs[i]=c;else rs.push(c)}
+const cGroups=()=>{const known=['ID','Створено','Оновлено'].concat(...CF.map(g=>g[1])),ex=cdb().head.filter(h=>!known.includes(h));return ex.length?CF.concat([['Ще',ex]]):CF};
+/* як показати значення: телефон набирається, пошта й сайт відкриваються */
+function cShow(h,x){const t=esc(x);
+  if(h==='Телефон'&&digits(x).length===9)return '<a href="tel:'+esc(x.replace(/[^\d+]/g,''))+'">'+t+'</a>';
+  if(h==='Email'&&/^[^\s@]+@[^\s@]+$/.test(x))return '<a href="mailto:'+t+'">'+t+'</a>';
+  if(h==='Сайт'&&safeUrl(x))return '<a href="'+esc(safeUrl(x))+'" target="_blank" rel="noopener">'+t+'</a>';
+  const m=h==='Месенджер'&&/@([A-Za-z0-9_]{4,32})/.exec(x);if(m)return '<a href="https://t.me/'+m[1]+'" target="_blank" rel="noopener">'+t+'</a>';
+  return t.replace(/\n/g,'<br>')}
+/* прибуток клієнта: лише з угод, де записана собівартість */
+function cProfit(ds){const p=ds.filter(isPaid),k=p.map(r=>fin(r.v).profit).filter(x=>x!=null);return !p.length?'—':!k.length?'не видно: собівартість ще не записана':usd(k.reduce((a,b)=>a+b,0))+(k.length<p.length?' ('+k.length+' із '+p.length+' замовлень, у решти нема собівартості)':'')}
+function openClient(id){id=baseId(id);const ds=cDeals(id);if(!ds.length)return;
+  const s=cSum(id),des=cDes(id),ids=ds.map(r=>r.v[F.id]),price=cPrice(id),last=ds[ds.length-1].v;
+  const ps=pays().filter(p=>ids.includes(p.v[2])),hs=(DB.hist||[]).filter(h=>ids.includes(h[1])).slice().reverse();
+  const sup=[...new Set(items().filter(x=>ids.includes(x.v[1])&&x.v[6]).map(x=>String(x.v[6]).trim()))];
+  const sName=k=>((DB.supNames||{})[k]||'')+' (№ '+k+')';
+  const grp=(g,fs,extra)=>{const on=fs.filter(h=>cval(id,h)&&!(h==='Дешевший варіант'&&!price)),off=fs.filter(h=>!cval(id,h)&&!(h==='Дешевший варіант'&&!price));
+    return '<fieldset><legend>'+esc(g)+'</legend>'+(extra||'')+(on.length?'<dl class="kv k2" style="margin:0">'+on.map(h=>'<dt>'+esc(CFH[h]||h)+'</dt><dd>'+cShow(h,cval(id,h))+'</dd>').join('')+'</dl>':'')+(off.length?'<p class="muted" style="font-size:13px;margin:'+(on.length?'10px':'0')+' 0 0">Не записано: '+esc(off.map(h=>(CFH[h]||h).toLowerCase()).join(', '))+'</p>':'')+'</fieldset>'};
+  const box=(t,c)=>'<div style="background:'+c+';border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px">'+t+'</div>';
+  const ask=[cval(id,'Бачив сайт')&&cval(id,'Бачив сайт')!=='Ще не питали'?'':'чи бачив сайт',cval(id,'Ціни підійшли')&&cval(id,'Ціни підійшли')!=='Ще не питали'?'':'чи підійшли ціни'].filter(Boolean);
+  const hint=price?box('<b>Клієнту дорого.</b> Сегмент: '+esc(cval(id,'Сегмент')||'не записано')+'. Тепер можна шукати дешевший варіант у Китаї.','#fde2e0'):s.n?'':ask.length?box('Спершу уточнити: '+ask.join(' і ')+'. Дешевше самі не пропонуємо.','#fff1cc'):'';
+  const step=ds.filter(active).sort((a,b)=>(pd(a.v[F.date])||9e15)-(pd(b.v[F.date])||9e15))[0];
+  const line=h=>'<div style="border-left:3px solid '+(TROUBLE.includes(h[2])?'var(--red)':h[2]==='Платіж'?'var(--ok)':h[2]==='Статус'?'var(--gold)':'var(--line)')+';padding:2px 0 2px 10px"><div style="font-size:12px" class="muted">'+esc(h[0])+' · '+esc(h[2])+' · '+esc(h[1])+' · '+esc(h[4])+'</div><div style="font-size:14px">'+esc(h[3])+'</div></div>';
+  const bad=hs.filter(h=>TROUBLE.includes(h[2]));
+  const G=Object.fromEntries(cGroups()),rest=cGroups().filter(g=>!['Контакти','Хто це','Що заважає купити'].includes(g[0]));
+  drawer(cName(id),'Клієнт № '+id.slice(4)+(cval(id,'Компанія')?' · '+cval(id,'Компанія'):'')+(cval(id,'Місто')?' · '+cval(id,'Місто'):''),
+   '<div class="row" style="margin:0 0 12px"><span class="chip" style="--st:'+tint(last[F.status])+'">'+esc(last[F.status])+'</span>'+(last[F.type]?'<span class="chip">'+esc(last[F.type])+'</span>':'')+(des?'<span class="chip">анкета партнера: '+esc(des['Етап']||'')+'</span>':'')+'</div>'+
+   (step?box('<b>Далі:</b> '+esc(step.v[F.next]||'крок не записано')+(step.v[F.date]?' · <b class="'+(flags(step).has('overdue')?'late':'')+'">'+esc(step.v[F.date])+'</b>':'')+(step.v[F.who]?' · '+esc(step.v[F.who]):''),'#efe4cf'):'')+
+   (s.n?'<div class="big" style="margin-top:0"><div><b>'+s.n+'</b>замовлень</div><div><b>'+usd(s.sum)+'</b>на суму</div><div><b>'+usd(s.paid)+'</b>оплатив</div><div><b class="'+(s.sum-s.paid>0?'tod':'')+'">'+usd(s.sum-s.paid)+'</b>ще винен</div></div>':'<p class="muted" style="margin:0 0 12px">Замовлень ще не було.</p>')+
+   grp('Контакти',G['Контакти'],!cval(id,'Телефон')&&!cval(id,'Месенджер')&&ds[0].v[F.contact]?'<p style="margin:0 0 8px">'+esc(ds[0].v[F.contact])+'</p>':'')+
+   '<fieldset><legend>Що замовляв</legend><div style="display:grid;gap:8px">'+ds.map(r=>{const v=r.v,its=dealItems(v[F.id]);
+     return '<button type="button" class="cd" data-cdeal="'+esc(v[F.id])+'" style="--st:'+tint(v[F.status])+'"><div class="r1"><span>'+esc(v[F.id])+' · '+esc(v[F.created])+'</span><span class="n">'+(num(v[F.sum])!=null?usd(num(v[F.sum])):'')+'</span></div><div style="margin:4px 0">'+esc(v[F.req]||v[F.models]||'Запит не записано')+'</div>'+
+      its.map(x=>'<div class="rq" style="display:block">'+esc([x.v[2],x.v[3]].filter(Boolean).join(' '))+' × '+esc(x.v[5])+(num(x.v[7])!=null?' · '+usd(num(x.v[7]))+' за шт.':'')+(x.v[6]?'<br>Фабрика: '+esc(sName(String(x.v[6]).trim())):'')+(x.v[12]?'<br>'+esc(x.v[12]):'')+'</div>').join('')+
+      '<span class="chip">'+esc(v[F.status])+'</span>'+(v[F.lost]?' <span class="chip" style="--st:#fde2e0">'+esc(v[F.lost])+'</span>':'')+(v[F.prob]?' <span class="chip" style="--st:#fde2e0">⚠ '+esc(v[F.prob])+'</span>':'')+(active(r)&&v[F.next]?'<div class="nx"><span>'+esc(v[F.next])+'</span><span class="n"><b>'+esc(String(v[F.date]).slice(0,5))+'</b></span></div>':'')+'</button>'}).join('')+'</div><button type="button" class="btn line" id="k_new" style="margin-top:10px">+ Нове замовлення цього клієнта</button></fieldset>'+
+   '<fieldset><legend>Гроші</legend>'+(ps.length?'<table class="mini"><tbody>'+ps.map(p=>'<tr><td class="n">'+esc(p.v[1])+'</td><td>'+esc(p.v[3])+(p.v[10]?' · '+esc(p.v[10]):'')+(p.v[7]?'<br><span class="muted">'+esc(p.v[7])+'</span>':'')+'</td><td class="n" style="text-align:right"><b>'+usd(+p.v[4])+'</b></td></tr>').join('')+'</tbody></table>':'<p class="muted" style="margin:0">Платежів ще немає.</p>')+
+     '<dl class="kv k2" style="margin:10px 0 0"><dt>Комісія дизайнеру</dt><dd>'+(ds.some(r=>num(r.v[F.comm]))?usd(s.comm):'не записано')+'</dd>'+(noCost()?'':'<dt>Податок ФОП, '+rate('Податок ФОП, %')+'%</dt><dd>'+(s.tax?usd(s.tax):'—')+'</dd><dt>Конвертація, '+rate('Конвертація, %')+'%</dt><dd>'+(s.conv?usd(s.conv):'—')+'</dd><dt>Прибуток</dt><dd>'+cProfit(ds)+'</dd>')+'<dt>Фабрики</dt><dd>'+(sup.length?sup.map(k=>esc(sName(k))).join('<br>'):'не записано')+'</dd></dl></fieldset>'+
+   '<fieldset><legend>Непорозуміння й заперечення</legend>'+(bad.length?'<div style="display:grid;gap:8px">'+bad.map(line).join('')+'</div>':'<p class="muted" style="margin:0">Записів ще немає.</p>')+'</fieldset>'+
+   grp('Що заважає купити',G['Що заважає купити'],hint)+grp('Хто це',G['Хто це'])+rest.map(g=>grp(g[0],g[1])).join('')+
+   '<fieldset><legend>Історія</legend><div class="g" style="margin-bottom:10px"><label>Що було<select id="k_t">'+HTY.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="w">Коротко<textarea id="k_x" rows="2"></textarea></label><label class="w" id="k_rl" hidden>Як вирішили<textarea id="k_r" rows="2" placeholder="Якщо ще ні, залиште порожнім"></textarea></label><div class="w"><button type="button" class="btn line" id="k_add">+ Записати</button> <span class="muted" id="k_m" style="font-size:13px"></span></div></div>'+
+     (hs.length?'<div style="display:grid;gap:8px">'+hs.slice(0,100).map(line).join('')+'</div>':'<p class="muted" style="margin:0">Подій ще немає.</p>')+'</fieldset>',
+   '<span class="st">'+(cval(id,'Оновлено')?'Змінено '+esc(cval(id,'Оновлено')):'')+'</span><button type="button" class="btn line" data-close>Закрити</button><button type="button" class="btn gold" id="k_ed">Редагувати</button>');
+  $('dlg').querySelectorAll('[data-cdeal]').forEach(b=>b.onclick=()=>openDeal(b.dataset.cdeal));
+  $('k_ed').onclick=()=>editClient(id);
+  $('k_new').onclick=()=>{const v=Array(W).fill('');[F.client,F.contact,F.channel,F.type,F.city,F.ship,F.comm].forEach(j=>v[j]=last[j]);openDeal(null,{client:id,v})};
+  $('k_t').onchange=()=>{$('k_rl').hidden=!TROUBLE.includes($('k_t').value)};
+  $('k_add').onclick=async()=>{const t=$('k_x').value.trim(),r=$('k_rl').hidden?'':$('k_r').value.trim();if(!t){$('k_m').textContent='Напишіть коротко, що було';return}
+    $('k_add').disabled=true;$('k_m').textContent='Записую…';
+    try{const j=await office('addHist',{hist:{deal:last[F.id],type:$('k_t').value,text:t+(r?' Вирішили: '+r:'')}});DB.hist=(DB.hist||[]).concat([j.hist]);openClient(id)}catch(e){$('k_add').disabled=false;$('k_m').innerHTML='<span class="late">'+esc(errText(e))+'</span>'}};
+}
+function editClient(id){
+  drawer(cName(id),'Клієнт № '+id.slice(4)+' · редагування','<form id="kfm">'+cGroups().map(([g,fs])=>'<fieldset><legend>'+esc(g)+'</legend><div class="g">'+fs.map(h=>{const l=esc(CFH[h]||h),n=esc(h);
+     return CFO[h]?'<label data-w="'+n+'">'+l+'<select data-h="'+n+'">'+opt(CFO[h],cval(id,h))+'</select></label>':CFS.includes(h)?'<label>'+l+'<input data-h="'+n+'"'+(h==='Коли написати знову'?' type="date"':h==='Телефон'?' type="tel"':'')+'></label>':'<label class="w">'+l+'<textarea data-h="'+n+'" rows="2"></textarea></label>'}).join('')+'</div></fieldset>').join('')+'</form>',
+   '<span class="st" id="sv"></span><button type="button" class="btn line" id="k_back">Назад</button><button type="button" class="btn gold" id="k_sv">Зберегти</button>');
+  const el=[...$('kfm').querySelectorAll('[data-h]')];
+  el.forEach(i=>{if(i.tagName!=='SELECT')i.value=i.type==='date'?toIso(cval(id,i.dataset.h)):cval(id,i.dataset.h)});
+  /* «дешевший варіант» відкривається лише після «дорого» */
+  const price=$('kfm').querySelector('[data-h="Ціни підійшли"]'),ch=$('kfm').querySelector('[data-w="Дешевший варіант"]');
+  const lost=cDeals(id).some(r=>r.v[F.status]==='Втрачено'&&r.v[F.lost]==='Дорого'),vis=()=>{ch.hidden=!(price.value==='Дорого'||lost)};price.onchange=vis;vis();
+  $('kfm').onsubmit=e=>e.preventDefault();$('k_back').onclick=()=>openClient(id);
+  $('k_sv').onclick=async()=>{const f={};el.forEach(i=>{const m=i.type==='date'&&/^(\d{4})-(\d\d)-(\d\d)$/.exec(i.value);f[i.dataset.h]=m?m[3]+'.'+m[2]+'.'+m[1]:i.value.trim()});
+    $('k_sv').disabled=true;$('sv').textContent='Записую в таблицю…';
+    try{const j=await office('saveClient',{client:{id,f}});putClient(j.client);drawClients();openClient(id)}catch(e){$('k_sv').disabled=false;$('sv').innerHTML='<span class="late">'+esc(errText(e))+'</span>'}};
 }
 
 /* ---------- Постачальники ---------- */
@@ -728,7 +866,7 @@ async function loadCost(a){
   if(!j.r||!j.r.length){box.innerHTML=head+'<div class="msg">Для цієї моделі ще немає розрахунку собівартості. Уточніть ціну фабрики в агента.</div>';return}
   if(j.r[0].cr===undefined){box.innerHTML=head+'<h2>Ціни клієнту</h2><table class="mini"><tbody>'+j.r.map(y=>'<tr><td>'+esc(y.l)+'</td><td class="n">залізницею <b>'+usd(y.pr)+'</b></td><td class="n">морем <b>'+usd(y.psea||y.pr)+'</b></td></tr>').join('')+'</tbody></table><p class="muted" style="font-size:13px">Собівартість для вашого доступу прихована.</p>';return}
   const draw=()=>{const r=j.r[costVar],sea=costMode==='s',cargo=sea?r.ks:r.kr,cost=sea?r.cs:r.cr,price=sea?(r.psea||r.pr):r.pr;
-    const AV=(j.adv||50)/100,fin=costDisc?Math.round(price*(1-costDisc/100)/10)*10:price,prof=fin-cost,maxd=Math.max(0,Math.floor((1-cost/AV/price)*100));
+    const AV=(j.adv||50)/100,fin=costDisc?Math.round(price*(1-costDisc/100)/10)*10:price,prof=fin-cost,maxd=Math.max(0,Math.floor((1-cost/AV/price)*100)),tx=fin*rate('Податок ФОП, %')/100,cv=fin*rate('Конвертація, %')/100;
     const part={f:r.f,ag:r.ag,in:r.in,cn:r.cn,cargo};
     const uah=RATES&&RATES.USD?' · '+Math.round(fin*RATES.USD).toLocaleString('uk-UA')+' грн':'';
     box.innerHTML=head+
@@ -739,6 +877,7 @@ async function loadCost(a){
      '<div class="tot"><s></s><span>Собівартість у Львові</span><span class="n">'+usd(cost)+'</span></div></div>'+
      '<div class="big"><div><b>'+usd(fin)+'</b>ціна клієнту'+esc(uah)+'</div><div><b class="'+(prof>0?'good':'late')+'">'+usd(prof)+'</b>заробіток · '+Math.round(prof/cost*100)+'% до собівартості</div>'+
      '<div><b class="'+(fin*AV>=cost?'good':'late')+'">'+usd(fin*AV)+'</b>аванс '+Math.round(AV*100)+'% '+(fin*AV>=cost?'покриває все':'не покриває витрати')+'</div></div>'+
+     (tx+cv?'<p style="margin:0 0 12px;font-size:14px">Якщо клієнт платить на ФОП: податок '+rate('Податок ФОП, %')+'% '+usd(tx)+', конвертація '+rate('Конвертація, %')+'% '+usd(cv)+'. Лишається <b class="'+(prof-tx-cv>0?'good':'late')+'">'+usd(prof-tx-cv)+'</b>.</p>':'')+
      '<label>Знижка клієнту, %: <b id="dv">'+costDisc+'</b><input id="dr" type="range" min="0" max="40" step="1" value="'+costDisc+'"></label>'+
      '<p class="muted" style="font-size:13px;margin:8px 0 0">Максимальна знижка, за якої аванс ще покриває всі витрати: <b>'+(maxd>0?maxd+'%':'без знижки')+'</b>.</p>'+
      (j.s&&S.role!=='mgr'?'<p style="margin:12px 0 0;font-size:14px">Постачальник: <b>'+esc(j.s.f||'')+'</b>'+(safeUrl(j.s.url)?' · <a href="'+esc(safeUrl(j.s.url))+'" target="_blank" rel="noopener">'+(j.s.an?'аналог на 1688':'товар на 1688')+' →</a>':'')+'</p>':'');
@@ -994,6 +1133,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-new]')){e.preventDefault();location.hash='crm/new';return}
   if(e.target.closest('[data-go]')){location.hash=e.target.closest('[data-go]').dataset.go;return}
   const d=e.target.closest('[data-id]');if(d&&($('dlg').hidden||d.closest('.tk'))){openDeal(d.dataset.id);return}
+  const cl=e.target.closest('[data-client]');if(cl){openClient(cl.dataset.client);return}
+  const dz=e.target.closest('[data-des]');if(dz){adoptDes(dz);return}
   const s=e.target.closest('[data-sup]');if(s){openSup(s.dataset.sup);return}
   const ck=e.target.closest('[data-ck]');if(ck){toggleTask(ck.dataset.ck);return}
   const tk=e.target.closest('[data-task]');if(tk){openTask(tk.dataset.task);return}
