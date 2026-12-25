@@ -1,0 +1,26 @@
+# Розгортає лише код Worker (viz/worker.js): без ключів, без чату Telegram і без даних панелі.
+# viz.yml і mgr.yml роблять ще й це, тому для зміни самого коду вони не підходять.
+name: "Worker — лише код"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Розгортання
+        working-directory: viz
+        run: |
+          set -o pipefail
+          npx -y wrangler@4 kv namespace list > /tmp/kv.json
+          ID=$(node -e "const a=require('/tmp/kv.json');const x=a.find(n=>n.title==='accenter-viz-VIZ'||n.title==='VIZ');console.log(x?x.id:'')")
+          [ -n "$ID" ] || { echo "KV не знайдено"; exit 1; }
+          sed -i "s/__KV_ID__/$ID/" wrangler.toml
+          npx -y wrangler@4 deploy 2>&1 | tail -3

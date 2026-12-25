@@ -254,7 +254,13 @@ async function leads(body, req, env, o) {
       if (was !== L.st) await kvPut(env, 'leadnew', String(Math.max(0, +(await env.VIZ.get('leadnew') || 0) + (L.st ? -1 : 1))));
     }
   }
-  const ks = (await env.VIZ.list({ prefix: 'lead:', limit: 1000 })).keys.map((k) => k.name).sort().reverse().slice(0, 60);
+  const del = body.del ? String(body.del) : '';   // видалити назавжди (25.12.2026) — лише власник, не ШІ-код
+  if (del) {
+    if (role.role !== 'owner' || role.ai) return json(o, { error: 'role' }, 403);
+    if (!/^\d{10}-[a-z0-9]{1,3}$/.test(del)) return json(o, { error: 'bad' }, 400);
+    await env.VIZ.delete('lead:' + del); await env.VIZ.delete('lt:' + del);
+  }
+  const ks = (await env.VIZ.list({ prefix: 'lead:', limit: 1000 })).keys.map((k) => k.name).filter((k) => k !== 'lead:' + del).sort().reverse().slice(0, 60);
   const out = (await Promise.all(ks.map((k) => env.VIZ.get(k, 'json')))).filter(Boolean);
   const nn = out.filter((x) => !x.st).length; if (nn !== +(await env.VIZ.get('leadnew') || 0)) await kvPut(env, 'leadnew', String(nn));
   return json(o, { role: role.role, leads: out });

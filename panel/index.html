@@ -39,9 +39,12 @@ fetch('/ops/viz_url.txt',{cache:'no-store'}).then(function(r){return r.text()}).
   return '<div class="ld'+(L.st?'':' nw')+'"><b>'+esc(L.name)+'</b> · <a href="tel:'+esc(tel)+'">'+esc(L.phone)+'</a>'+(L.via?' · '+esc(L.via):'')+'<div class="m">'+d.toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · №'+esc(L.id)+(L.st?' · опрацьовано'+(L.by?' ('+esc(L.by)+')':''):' · <b style="color:#b3261e">нова</b>')+'</div>'
   +(L.items&&L.items.length?'<ol>'+L.items.map(function(x){return '<li><a href="/catalog/m/'+esc(x.a)+'/">'+esc(x.a)+'</a> — '+esc(x.n)+(x.l?', '+esc(x.l):'')+(x.q>1?' ×'+x.q:'')+(x.p?' — '+esc(x.p):'')+'</li>'}).join('')+'</ol>':'')
   +(L.tot?'<div>Разом: <b>'+esc(L.tot)+'</b>'+(L.dm?' · '+esc(L.dm):'')+'</div>':'')+(L.msg?'<div>💬 '+esc(L.msg)+'</div>':'')
-  +'<div class="a"><a class="b" href="tel:'+esc(tel)+'">Подзвонити</a>'+(L.st?'<button class="d" data-id="'+esc(L.id)+'" data-st="new">Повернути в нові</button>':'<button class="d" data-id="'+esc(L.id)+'" data-st="done">Опрацьовано ✓</button>')+'</div></div>'}).join('')})
+  +'<div class="a"><a class="b" href="tel:'+esc(tel)+'">Подзвонити</a>'+(L.st?'<button class="d" data-id="'+esc(L.id)+'" data-st="new">Повернути в нові</button>':'<button class="d" data-id="'+esc(L.id)+'" data-st="done">Опрацьовано ✓</button>')+(j.role==='owner'?'<button class="d" data-del="'+esc(L.id)+'" style="color:#b3261e">Видалити</button>':'')+'</div></div>'}).join('')})
 .catch(function(){box.innerHTML='<p class="mu">Немає зв’язку з сервером.</p>'})}
-document.getElementById('ld').addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(b)loadLeads({done:b.dataset.id,st:b.dataset.st})});
+document.getElementById('ld').addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(b)loadLeads({done:b.dataset.id,st:b.dataset.st});
+ /* видалення назавжди: перше натискання лише питає, друге видаляє */
+ var x=e.target.closest('button[data-del]');if(!x)return;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Точно видалити назавжди?';setTimeout(function(){delete x.dataset.sure;x.textContent='Видалити'},5000);return}
+ x.disabled=true;loadLeads({del:x.dataset.del})});
 document.getElementById('lr').onclick=function(){loadLeads()};
 var _show=show;show=function(s){_show(s);var l=document.getElementById('stl');if(l)l.hidden=!(s&&s.role==='owner');if(s)loadLeads()};show(S);
 </script><script src="/assets/chat.js?v=3" async></script>

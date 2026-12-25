@@ -479,8 +479,16 @@ async function loadLeads(){
 }
 function drawLeads(){const box=$('leads');if(!box||!LEADS)return;const nw=LEADS.filter(L=>!L.st);
   if(!nw.length){box.innerHTML='';return}
-  box.innerHTML='<details class="panel" style="margin-bottom:14px" open><summary style="cursor:pointer;font-weight:600">Заявки з сайту без опрацювання: '+nw.length+'</summary><div style="display:grid;gap:8px;margin-top:10px">'+nw.slice(0,12).map(L=>'<div class="tk" style="grid-template-columns:minmax(0,1fr) auto;margin:0"><div class="tt"><b>'+esc(L.name)+' · '+esc(L.phone)+'</b><small>'+esc(new Date(L.t).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+(L.items&&L.items.length?' · '+esc(L.items.map(x=>x.a+(x.q>1?' ×'+x.q:'')).join(', ')):'')+(L.tot?' · '+esc(L.tot):'')+(L.msg?' · '+esc(String(L.msg).slice(0,80)):'')+'</small></div>'+(canEditDeals()?'<button type="button" class="btn dark" data-lead="'+esc(L.id)+'" style="min-height:36px">→ в CRM</button>':'')+'</div>').join('')+'</div></details>';
+  box.innerHTML='<details class="panel" style="margin-bottom:14px" open><summary style="cursor:pointer;font-weight:600">Заявки з сайту без опрацювання: '+nw.length+'</summary><div style="display:grid;gap:8px;margin-top:10px">'+nw.slice(0,12).map(L=>'<div class="tk" style="grid-template-columns:minmax(0,1fr) auto;margin:0"><div class="tt"><b>'+esc(L.name)+' · '+esc(L.phone)+'</b><small>'+esc(new Date(L.t).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+(L.items&&L.items.length?' · '+esc(L.items.map(x=>x.a+(x.q>1?' ×'+x.q:'')).join(', ')):'')+(L.tot?' · '+esc(L.tot):'')+(L.msg?' · '+esc(String(L.msg).slice(0,80)):'')+'</small></div>'+(canEditDeals()?'<div style="display:grid;gap:6px"><button type="button" class="btn dark" data-lead="'+esc(L.id)+'" style="min-height:36px">→ в CRM</button>'+(ME().role==='owner'?'<button type="button" class="btn line" data-ldel="'+esc(L.id)+'" style="min-height:36px;color:#b3261e">Видалити</button>':'')+'</div>':'')+'</div>').join('')+'</div></details>';
   box.querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>leadToDeal(b.dataset.lead,b));
+  box.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=()=>delLead(b));
+}
+/* видалення заявки назавжди: перше натискання лише питає, друге видаляє */
+async function delLead(b){
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Видалити'},5000);return}
+  b.disabled=true;
+  try{const {j}=await worker('/leads',{code:S.code,del:b.dataset.ldel});if(!j.leads)throw 0;LEADS=j.leads;try{sessionStorage.removeItem('accLeadN')}catch(e){}drawLeads()}
+  catch(e){b.disabled=false;alert('Не вдалося видалити заявку. Спробуйте ще раз.')}
 }
 async function leadToDeal(id,b){const L=(LEADS||[]).find(x=>x.id===id);if(!L)return;b.disabled=true;b.textContent='Створюю…';
   const v=Array(W).fill('');v[F.client]=L.name;v[F.contact]=L.phone+(L.via?' ('+L.via+')':'');v[F.channel]='Сайт (кошик)';v[F.type]='Приватний клієнт';
