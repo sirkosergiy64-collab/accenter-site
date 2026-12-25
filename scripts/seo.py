@@ -194,7 +194,7 @@ def page(cat, slug, h1, kw, where, sub=None):
  <p class="lead">{esc(lead)}</p>
  {f'<p class="lead">{esc(INTRO[slug])}</p>' if slug in INTRO else ''}
  <p class="note">Ціни під ключ — з доставкою до Львова: залізницею 30–40 днів або морем 2–2,5 місяця (дешевше). Оплата в гривнях, безготівково на рахунок ФОП.</p>
- <div class="mgr-cta"><a class="m1" href="https://t.me/accentrua" target="_blank" rel="noopener">Написати менеджеру</a><a class="m2" href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram</a><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
+ <div class="mgr-cta"><a class="m2" href="tel:+380735058504">073 505 85 04</a></div>
 </section>
 {style_links(cat, sub)}{mat_links(cat, sub)}<section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>{SOC_HTML}</div></footer>
