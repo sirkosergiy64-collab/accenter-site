@@ -53,6 +53,11 @@ const server=http.createServer(async(req,res)=>{
 async function verifyBackend(){
  const payload={requestId:crypto.randomUUID(),name:'TEST ONLY',phone:'+380000000000',city:'TEST CITY',role:'designer',email:'synthetic@example.invalid',studio:'TEST STUDIO',operationalConsent:true,marketingConsent:false,attribution:{source:'ig',medium:'paid_social',campaign:'accenter_designers',creative:'9876',adset:'1234',email:'synthetic@example.invalid'}};
  const disabled=await call('/partner-lead',payload,{PARTNER_NATIVE_ENABLED:'0'});assert.equal(disabled.status,503);
+ const healthReq=new Request('https://fixture.invalid/partner-health',{headers:{Origin:'https://accenter.agency'}});
+ assert.equal((await worker.fetch(healthReq,{...env,PARTNER_NATIVE_ENABLED:'0'})).status,503);
+ assert.equal((await worker.fetch(healthReq,{...env,PARTNER_RATE_REQUIRED:'1'})).status,503);
+ assert.equal((await worker.fetch(healthReq,{...env,PARTNER_RATE_REQUIRED:'1',PARTNER_RATE:{limit:async()=>({success:true})}})).status,200);
+ const limited=await call('/partner-lead',payload,{PARTNER_RATE_REQUIRED:'1',PARTNER_RATE:{limit:async()=>({success:false})}});assert.equal(limited.status,429);
  const noConsent=await call('/partner-lead',{...payload,operationalConsent:false});assert.equal(noConsent.status,400);
  const noOrigin=await call('/partner-lead',payload,{}, {Origin:'https://invalid.example'});assert.equal(noOrigin.status,403);
  const honeypot=await call('/partner-lead',{...payload,hp:'bot'});assert.equal(honeypot.status,400);
@@ -148,7 +153,7 @@ if(process.argv.includes('--serve')){
   await page.getByRole('link',{name:'Отримати гайд та умови',exact:true}).first().click();
   await page.waitForFunction(()=>!document.querySelector('#partner-submit').disabled);
   assert.equal(await page.locator('#partner-success').isVisible(),false);
-  assert.equal(await page.locator('a[href*="forms.gle"]').count(),0);
+  assert.equal(await page.locator('#partner-fallback').isVisible(),false);
   assert.equal(await page.locator('a[href="/designers/accenter-gaid.pdf"]').isVisible(),false);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
   await page.locator('input[name=name]').fill('TEST ONLY');

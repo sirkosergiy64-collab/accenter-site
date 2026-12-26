@@ -276,12 +276,20 @@ export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
+    if(req.method==='GET'&&new URL(req.url).pathname==='/partner-health'){
+      if(!ORIGINS.includes(o))return json(o,{error:'origin'},403);
+      const ready=env.PARTNER_NATIVE_ENABLED==='1'&&!!env.VIZ&&(env.PARTNER_RATE_REQUIRED!=='1'||!!env.PARTNER_RATE);
+      const res=json(o,{ready},ready?200:503);res.headers.set('Cache-Control','no-store');return res;
+    }
     if (req.method !== 'POST') return json(o, { error: 'method' }, 405);
     if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);
 
     const path = new URL(req.url).pathname;
     if (path === '/partner-lead') {
       if(env.PARTNER_NATIVE_ENABLED!=='1')return json(o,{error:'disabled'},503);
+      if(env.PARTNER_RATE_REQUIRED==='1'&&!env.PARTNER_RATE)return json(o,{error:'unavailable'},503);
+      if(env.PARTNER_RATE){const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json(o,{error:'client'},400);
+        try{if(!(await env.PARTNER_RATE.limit({key:await sha(ip)})).success)return json(o,{error:'limit'},429);}catch(_){return json(o,{error:'unavailable'},503);}}
       if(Number(req.headers.get('Content-Length')||0)>8192)return json(o,{error:'size'},413);
       let b;try{const raw=await req.text();if(new TextEncoder().encode(raw).length>8192)return json(o,{error:'size'},413);b=JSON.parse(raw);}catch(_){return json(o,{error:'bad'},400);}
       const result=await partnerIntake(b,req,env);return json(o,result.data,result.status);

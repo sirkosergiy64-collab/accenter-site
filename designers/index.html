@@ -99,7 +99,8 @@ ol.st li:before{content:counter(s);position:absolute;left:16px;top:12px;width:28
     <p class="pn-kicker">Для дизайнерів і студій інтер’єру</p>
     <h2 id="partner-heading">Комплектація інтер’єрів під ваш проєкт</h2>
     <p class="pn-intro">Заповніть коротку анкету й отримайте гайд «На фото було інакше» та основні умови партнерства. Без Google-акаунта.</p>
-    <form id="partner-native-form" method="post" action="/designers/" autocomplete="on">
+    <p id="partner-fallback" class="pn-contact"><a class="pn-download" href="https://forms.gle/casBmVxLs48Vn79K8" target="_blank" rel="noopener noreferrer">Заповнити анкету партнерства</a></p>
+    <form id="partner-native-form" method="post" action="/designers/" autocomplete="on" hidden>
       <div class="pn-grid">
         <label class="pn-field">Ваше ім’я <span aria-hidden="true">*</span><input name="name" autocomplete="given-name" maxlength="80" required placeholder="Ім’я"></label>
         <label class="pn-field">Номер телефону (Telegram / Viber) <span aria-hidden="true">*</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required placeholder="+380 …"></label>
@@ -122,7 +123,7 @@ ol.st li:before{content:counter(s);position:absolute;left:16px;top:12px;width:28
       </details>
       <label class="pn-hp" aria-hidden="true">Залиште порожнім<input name="hp" tabindex="-1" autocomplete="off"></label>
       <label class="pn-check"><input type="checkbox" name="operationalConsent" value="yes" required><span>Погоджуюся з <a href="/privacy/" target="_blank" rel="noopener noreferrer">політикою конфіденційності</a> та обробкою даних для відповіді на мою заявку. *</span></label>
-      <label class="pn-check"><input type="checkbox" name="marketingConsent" value="yes"><span>Окремо дозволяю використати факт заявки для рекламної аналітики Meta. Не обов’язково для отримання гайду.</span></label>
+      <label class="pn-check"><input type="checkbox" name="marketingConsent" value="yes"><span>Окремо дозволяю після успішної заявки передати Meta факт заявки й технічні рекламні ідентифікатори (без контактів та інших даних анкети). Це не обов’язково для отримання гайду.</span></label>
       <button type="submit" id="partner-submit" disabled>Отримати гайд та умови</button>
     </form>
     <p role="status" aria-live="polite" id="partner-status" class="pn-status"></p>
