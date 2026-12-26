@@ -1,0 +1,17 @@
+# Native designer form — staging only
+
+Do not merge/deploy this draft as-is. The client configuration and Worker flag are disabled by default; the current published site is unchanged.
+
+## Verify without production
+- `node scripts/test-native-partner.mjs`: uses actual Worker route, in-memory KV, exact form submit binding through a mock DOM, and the actual CRM adoption handler with mock office persistence. No external requests, no credentials, only fixtures. Tested successfully.
+- `node scripts/test-native-partner.mjs --browser`: optionally run real Chromium locally at 390px. Requires Playwright/Chromium; set PLAYWRIGHT_CHROMIUM_EXECUTABLE if needed. The staging test runner blocks external browser requests and serves a restrictive CSP. In the current executor Chromium was absent and the independent browser could not reach its localhost; real-browser E2E was not verified.
+- `node scripts/test-native-partner.mjs --serve`: localhost-only synthetic preview, never expose publicly. The PDF anchor is checked locally, PDF itself remains the existing site asset.
+
+## Review and release gates
+1. Review the new endpoint, data retention, account permissions and anti-abuse/rate controls; existing KV limiter is best-effort. Configure production edge rate-limit/bot protection before enabling. No visitor Google-account login is required.
+2. Test separately against a non-production Worker/KV and CRM environment with a visibly synthetic application. Confirm a designer intake row, unchanged retail behavior, correct source/type on authorized manager adoption, and guide/terms visible on successful receipt. Existing public guide is not a security-gated file. The success page gives the existing public partnership model summary; private terms/pricing/catalog remain manager-provided.
+3. Review duplicate handling and long-term storage. The stable request key prevents duplicate queue rows for ordinary retries; KV eventual consistency is not transactional. The API fails closed on unconfirmed reads. CRM handoff is manual manager adoption, not an automatically created paid deal or a write to the existing external questionnaire sheet. Cross-manager simultaneous adoption requires a transactional backend guard before relying on exactly-once deal creation.
+4. After separate approval deploy the Worker with PARTNER_NATIVE_ENABLED=1 in the intended environment, verify role access and a confirmed write, then enable assets/partner-native-config.json for that environment and release the page+office together. Do not publish disabled page over the working landing in the meantime. Keep a tested rollback and pause ads if endpoint unavailable.
+5. Meta remains disabled. No PII is sent to Pixel, and no API credentials are needed in the browser. Before separately activating Meta, review advertising measurement consent/retention and privacy disclosure, configure automatic advanced matching/event settings off, and test only a confirmed designer receipt with explicit consent and a real attributable browser identifier in Events Manager. The current draft supplies a fail-closed browser event guard; it does not claim installed/live Meta conversion tracking or accurate attribution. Never label CTA click as Lead. The raw guide URL already exists; removing the direct promotional link is not server-side access control.
+
+UTM example for ads: `utm_source={{site_source_name}}&utm_medium=paid_social&utm_campaign=accenter_designers&utm_content={{ad.id}}&utm_term={{adset.id}}`
