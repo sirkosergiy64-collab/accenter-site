@@ -210,7 +210,7 @@ def page(cat, slug, h1, kw, where, sub=None):
     return slug
 
 SUBKW = {'komody/klasychni': 'Класичні комоди в спальню та вітальню'}
-SUBWHERE = {'komody/klasychni': 'у спальню, вітальню чи передпокій'}
+SUBWHERE = {'perholy-altanky/perholy': 'на терасу, у сад чи двір', 'perholy-altanky/altanky': 'на терасу чи подвір’я', 'komody/klasychni': 'у спальню, вітальню чи передпокій'}
 slugs = [page(*p) for p in PAGES]
 for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
     for _k, _n, _h in _SUB:
