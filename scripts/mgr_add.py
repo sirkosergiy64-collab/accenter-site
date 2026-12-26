@@ -67,6 +67,8 @@ def merge(bulk, delta, out_full, out_changed):
     ek = {k for m in es.values() for k in m}
     rk = {k for m in es.values() for r in m.get('r') or [] for k in r}
     sk = {k for m in es.values() if isinstance(m.get('s'), dict) for k in m['s']}
+    upd = {a[1:] for a in delta if a.startswith('=')}   # '=АРТИКУЛ' — оновити наявну модель
+    delta = {a.lstrip('='): m for a, m in delta.items()}
     bad = []
     for a, m in delta.items():
         if set(m) - ek:
@@ -83,7 +85,15 @@ def merge(bulk, delta, out_full, out_changed):
     changed, added, skipped = set(), [], []
     for a in sorted(delta):
         if a in es:
-            skipped.append(a)
+            if a not in upd:
+                skipped.append(a)
+                continue
+            for k, it in by_key.items():
+                v = json.loads(it['value']) if isinstance(it['value'], str) else it['value']
+                if k == 'm:' + a or (k.startswith('ms:') and a in v):
+                    it['value'] = json.dumps(delta[a] if k == 'm:' + a else {**v, a: delta[a]}, ensure_ascii=False, separators=(',', ':'))
+                    changed.add(k)
+            added.append(a)
             continue
         k = 'ms:%d' % shard(a)
         if k in by_key:
