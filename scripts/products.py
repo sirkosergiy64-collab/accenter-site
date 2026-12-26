@@ -246,6 +246,8 @@ Promise.race([Promise.all(all.map(x=>x.complete?0:new Promise(r=>{x.onload=x.one
 const off=()=>{document.body.classList.remove('pr','np');document.title=T;removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print()});c.hidden=true};
 c.querySelector('.wp').onclick=()=>go(false);c.querySelector('.np').onclick=()=>go(true)})()</script>"""
 
+# Аванс за категорією, % (решта товарів — 50)
+ADV = {'Перголи й альтанки': 70}
 # Вкладки «Доставка · Оплата · Повернення» на картці (07.12.2026, за зразком ProHouse)
 INFO_TABS = ('<section class="itb" aria-label="Доставка, оплата, повернення">'
  '<input type="radio" name="itb" id="it1" checked><input type="radio" name="itb" id="it2"><input type="radio" name="itb" id="it3">'
@@ -271,6 +273,11 @@ INFO_TABS = ('<section class="itb" aria-label="Доставка, оплата, �
  '#it1:checked~.itn label[for=it1],#it2:checked~.itn label[for=it2],#it3:checked~.itn label[for=it3]{color:#1d1a16;border-color:#C9A063}'
  '.itp{display:none;font-size:15px;line-height:1.6;color:#4a453e}#it1:checked~.p1,#it2:checked~.p2,#it3:checked~.p3{display:block}'
  '.itp p{margin:0 0 8px}.itp ul{margin:0 0 10px;padding-left:18px}.itp li{margin:0 0 6px}.itp a{font-weight:600;color:#7a5c25;text-decoration:none}</style>')
+
+
+def info_tabs(d):
+    v = ADV.get(d.get('c'), 50)
+    return INFO_TABS.replace('<b>50% передоплата</b>', f'<b>{v}% передоплата</b>').replace('<b>Решта 50%</b>', f'<b>Решта {100 - v}%</b>')
 
 # Фабричні коди (артикул, модель, номер сертифіката) на сайт не виводимо: за ними легко знайти фабрику (23.12.2026)
 HIDE_SP = {'артикул', 'модель', 'моделі', 'номер сертифіката', 'номер сертифіката 3c'}
@@ -380,7 +387,7 @@ def page(d, rel):
   </div>
  </div>
  {review_block(d)}
- {INFO_TABS}
+ {info_tabs(d)}
  {spec_block(d)}{PDFJS}
  {fab_block(d)}
  {real_block(d)}
