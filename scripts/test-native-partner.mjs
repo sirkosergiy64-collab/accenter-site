@@ -40,10 +40,12 @@ const server=http.createServer(async(req,res)=>{
  '/designers/':'designers/index.html',
  '/assets/partner-native.mjs':'assets/partner-native.mjs',
  '/assets/partner-native.css':'assets/partner-native.css',
- '/assets/shell.css':'assets/shell.css'
+ '/assets/shell.css':'assets/shell.css',
+ '/designers/accenter-gaid.pdf':'designers/accenter-gaid.pdf',
+ '/designers/accenter-gaid.jpg':'designers/accenter-gaid.jpg'
  };
  if(known[u.pathname]&&fs.existsSync(path.join(base,known[u.pathname]))){
-   const f=known[u.pathname],t=f.endsWith('.mjs')?'text/javascript':f.endsWith('.css')?'text/css':'text/html';
+   const f=known[u.pathname],t=f.endsWith('.mjs')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.pdf')?'application/pdf':f.endsWith('.jpg')?'image/jpeg':'text/html';
    res.setHeader('Content-Type',t+';charset=utf-8');return res.end(fs.readFileSync(path.join(base,f)));
  }
  res.writeHead(404);res.end('');
@@ -96,12 +98,39 @@ async function verifyClientBinding(){
  assert.equal((await VIZ.list({prefix:'lead:p-',limit:1000})).keys.length,prev+1);assert.equal(last.marketingConsent,false);assert.equal(last.attribution.source,'facebook');
  console.log('PASS client binding: exact form-submit handler + Worker + KV, failed write keeps success hidden; valid retry reveals guide/terms, no duplicate or Meta.');
 }
+async function verifySecurity(){
+ const origin='https://accenter.agency',other='https://invalid.example';
+ for(const o of [origin,other]){
+  const req=new Request('https://fixture.invalid/partner-lead',{method:'OPTIONS',headers:{Origin:o,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});
+  const res=await worker.fetch(req,env);
+  assert.ok(res.ok);assert.equal(res.headers.get('Access-Control-Allow-Origin'),origin);
+  assert.ok(res.headers.get('Access-Control-Allow-Methods').includes('POST'));
+  assert.ok(res.headers.get('Access-Control-Allow-Headers').toLowerCase().includes('content-type'));
+  assert.equal(res.headers.get('Vary'),'Origin');
+ }
+ const payload={name:'TEST',phone:'+380000000000',city:'TEST',role:'designer',operationalConsent:true,marketingConsent:false};
+ const fresh=new KV(),newBody=()=>({...payload,requestId:crypto.randomUUID()});
+ const w=async(b,headers={})=>call('/partner-lead',b,{VIZ:fresh},headers);
+ for(const b of [{...newBody(),phone:'123456789abc'},{...newBody(),email:'not-an-email'},{...newBody(),hp:'bot'},{...newBody(),operationalConsent:false}])
+  assert.equal((await w(b)).status,400);
+ assert.equal((await w(newBody(),{'CF-Connecting-IP':''})).status,400);
+ assert.equal((await w({...newBody(),comment:'x'.repeat(9000)})).status,413);
+ assert.equal((await fresh.list({prefix:'lead:p-',limit:1000})).keys.length,0);
+ for(let n=0;n<6;n++)assert.equal((await w(newBody())).status,200);
+ assert.equal((await w(newBody())).status,429);
+ assert.equal((await fresh.list({prefix:'lead:p-',limit:1000})).keys.length,6);
+ const helperContext={};vm.createContext(helperContext);vm.runInContext(fs.readFileSync(path.join(base,'assets/partner-deal.js'),'utf8'),helperContext);
+ const v=helperContext.AccenterPartnerDeal.map({id:'p-000000000000000000000000',kind:'designer',name:'=2+2',city:'=4+4',phone:'+380000000000'});
+ assert.equal(v.client,"'=2+2");assert.equal(v.city,"'=4+4");assert.equal(v.contact,"'+380000000000");
+ console.log('PASS security: CORS preflight allowlist, invalid input/honeypot/missing IP, 8KiB limit, six-per-hour best-effort KV limit, spreadsheet formula escaping.');
+}
 if(process.argv.includes('--serve')){
  await new Promise((yes,no)=>server.listen(7419,'127.0.0.1',yes).on('error',no));
  console.log('Local staging only: http://127.0.0.1:7419/designers/?utm_source=ig&utm_medium=paid_social&utm_campaign=accenter_designers&utm_content=9876');
 }else {
  await verifyBackend();
  await verifyClientBinding();
+ await verifySecurity();
  if(!process.argv.includes('--browser'))process.exit(0);
  // Browser test starts with a fresh mock queue (only synthetic credentials remain).
  for(const k of [...VIZ.data.keys()])if(!k.startsWith('c:'))VIZ.data.delete(k);
@@ -137,6 +166,7 @@ if(process.argv.includes('--serve')){
   await page.locator('#partner-success').waitFor({state:'visible'});
   assert.equal(await page.locator('#partner-native-form').isVisible(),false);
   assert.equal(await page.getByRole('link',{name:'Завантажити гайд (PDF)'}).getAttribute('href'),'/designers/accenter-gaid.pdf');
+  if(fs.existsSync(path.join(base,'designers/accenter-gaid.pdf'))){const pdf=await page.request.get(url+'/designers/accenter-gaid.pdf');assert.equal(pdf.status(),200);assert.equal((await pdf.body()).subarray(0,4).toString(),'%PDF');console.log('PASS local existing guide PDF is reachable after receipt.');}
   assert.equal(await page.locator('#partner-success').getByText('Дві моделі партнерства').isVisible(),true);
   assert.equal((await VIZ.list({prefix:'lead:p-',limit:1000})).keys.length,1);
   assert.equal(captured.attribution.source,'instagram');assert.equal(captured.marketingConsent,false);

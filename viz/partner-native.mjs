@@ -17,7 +17,7 @@ export async function partnerIntake(body,req,env) {
   if(env.PARTNER_NATIVE_ENABLED!=='1')return {status:503,data:{error:'disabled'}};
   if(!body||!UUID.test(body.requestId||'')||body.hp)return {status:400,data:{error:'fields'}};
   const name=val(body.name,80),phone=val(body.phone,30),digits=phone.replace(/\D/g,''),city=val(body.city,80),role=String(body.role||''),email=val(body.email,120),studio=val(body.studio,80),portfolio=val(body.portfolio,180),comment=val(body.comment,300);
-  if(!name||!city||digits.length<9||digits.length>15||!Object.hasOwn(ROLES,role)||body.operationalConsent!==true||
+  if(!name||!city||digits.length<9||digits.length>15||!/^\+?[\d\s().-]+$/.test(phone)||!Object.hasOwn(ROLES,role)||body.operationalConsent!==true||
      (email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return {status:400,data:{error:'fields'}};
   const segment=Object.hasOwn(SEGMENTS,body.segment)?SEGMENTS[body.segment]:'Не визначено';
   const interests=Array.isArray(body.interests)?[...new Set(body.interests)].filter(x=>Object.hasOwn(INTERESTS,x)).map(x=>INTERESTS[x]):[];
