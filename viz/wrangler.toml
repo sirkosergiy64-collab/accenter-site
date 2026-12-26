@@ -4,6 +4,8 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 
 [vars]
+PARTNER_NATIVE_ENABLED = "1"
+PARTNER_RATE_REQUIRED = "1"
 MODEL = "gemini-3-pro-image"
 PER_USER = "3"
 DAILY_CAP = "60"
@@ -15,3 +17,11 @@ binding = "AI"
 [[kv_namespaces]]
 binding = "VIZ"
 id = "__KV_ID__"
+
+# Separate namespace ID; no paid plan upgrade or new secret needed.
+[[ratelimits]]
+name = "PARTNER_RATE"
+namespace_id = "2026122601"
+  [ratelimits.simple]
+  limit = 10
+  period = 60

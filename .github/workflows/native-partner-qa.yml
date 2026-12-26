@@ -1,0 +1,63 @@
+name: Staging native partner QA
+on:
+  push:
+    branches: [dot/native-designer-form]
+    paths:
+      - '.github/workflows/native-partner-qa.yml'
+      - 'assets/partner-*'
+      - 'viz/partner-native.mjs'
+      - 'viz/worker.js'
+      - 'designers/index.html'
+      - 'office/index.html'
+      - 'scripts/test-native-partner.mjs'
+      - 'scripts/test-native-partner-miniflare.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: native-partner-qa
+  cancel-in-progress: true
+jobs:
+  local-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/checkout@v4
+        with:
+          path: fixture
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            designers/index.html
+            designers/accenter-gaid.pdf
+            designers/accenter-gaid.jpg
+            assets/shell.css
+            assets/partner-native.mjs
+            assets/partner-native.css
+            assets/partner-native-config.json
+            assets/partner-deal.js
+            office/index.html
+            viz/worker.js
+            viz/partner-native.mjs
+            scripts/test-native-partner.mjs
+            scripts/test-native-partner-miniflare.mjs
+      - name: Prepare isolated fixture package
+        working-directory: fixture
+        run: printf '{"type":"module","private":true}\n' > package.json
+      - name: Install pinned isolated test browser
+        working-directory: fixture
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1 miniflare@4
+          npx --no-install playwright install --with-deps chromium
+      - name: Validate native scripts and exercise the localhost fixture
+        working-directory: fixture
+        run: |
+          node --check assets/partner-native.mjs
+          node --check assets/partner-deal.js
+          node --check viz/partner-native.mjs
+          node --check viz/worker.js
+          node scripts/test-native-partner.mjs --browser
+          node scripts/test-native-partner-miniflare.mjs

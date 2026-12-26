@@ -1,3 +1,4 @@
+import {partnerIntake} from './partner-native.mjs';
 /* Accenter — візуалізація кошика в інтер'єрі (Cloudflare Worker → Google Gemini, Nano Banana Pro).
    Сайт надсилає лише артикули й стиль; фото моделей Worker бере з accenter.agency сам.
    Основний (з 07.12.2026, безкоштовно): Cloudflare Workers AI, binding AI. Платні запасні: OPENROUTER_API_KEY (PROVIDER=openrouter) або GEMINI_API_KEY.
@@ -250,19 +251,24 @@ async function leads(body, req, env, o) {
   if (body.done && /^[\w-]{6,30}$/.test(body.done)) {
     const L = await env.VIZ.get('lead:' + body.done, 'json');
     if (L) {
-      const was = L.st || ''; L.st = body.st === 'new' ? '' : 'done'; L.by = role.n || role.role; await env.VIZ.put('lead:' + body.done, JSON.stringify(L));
+      if(L.kind==='designer'&&!['owner','mgr'].includes(role.role))return json(o,{error:'role'},403);
+      const was = L.st || ''; L.st = body.st === 'new' ? '' : 'done'; L.by = role.n || role.role; await env.VIZ.put('lead:' + body.done, JSON.stringify(L),...(L.kind==='designer'?[{metadata:{t:L.t}}]:[]));
       if (was !== L.st) await kvPut(env, 'leadnew', String(Math.max(0, +(await env.VIZ.get('leadnew') || 0) + (L.st ? -1 : 1))));
     }
   }
   const del = body.del ? String(body.del) : '';   // видалити назавжди (25.12.2026) — лише власник, не ШІ-код
   if (del) {
     if (role.role !== 'owner' || role.ai) return json(o, { error: 'role' }, 403);
-    if (!/^\d{10}-[a-z0-9]{1,3}$/.test(del)) return json(o, { error: 'bad' }, 400);
+    if (!/^(?:\d{10}-[a-z0-9]{1,3}|p-[0-9a-f]{24})$/.test(del)) return json(o, { error: 'bad' }, 400);
     await env.VIZ.delete('lead:' + del); await env.VIZ.delete('lt:' + del);
   }
-  const ks = (await env.VIZ.list({ prefix: 'lead:', limit: 1000 })).keys.map((k) => k.name).filter((k) => k !== 'lead:' + del).sort().reverse().slice(0, 60);
-  const out = (await Promise.all(ks.map((k) => env.VIZ.get(k, 'json')))).filter(Boolean);
-  const nn = out.filter((x) => !x.st).length; if (nn !== +(await env.VIZ.get('leadnew') || 0)) await kvPut(env, 'leadnew', String(nn));
+  const general=(await env.VIZ.list({prefix:'lead:',limit:1000})).keys.filter(k=>!k.name.startsWith('lead:p-'));
+  const allowPartner=['owner','mgr'].includes(role.role);
+  const partner=allowPartner?(await env.VIZ.list({prefix:'lead:p-',limit:1000})).keys:[];
+  const order=k=>k.metadata&&k.metadata.t?String(k.metadata.t).replace(/[-:T]/g,'').slice(2,12):k.name.slice(5,15);
+  const ks=general.concat(partner).filter(k=>k.name!=='lead:'+del).sort((a,b)=>order(b).localeCompare(order(a))||b.name.localeCompare(a.name)).slice(0,60);
+  const out=(await Promise.all(ks.map(k=>env.VIZ.get(k.name,'json')))).filter(x=>x&&(allowPartner||x.kind!=='designer')).map(x=>{if(x.kind!=='designer')return x;const {fingerprint,...data}=x;return data;});
+  const nn=out.filter(x=>!x.st).length;if(allowPartner&&nn!==+(await env.VIZ.get('leadnew')||0))await kvPut(env,'leadnew',String(nn));
   return json(o, { role: role.role, leads: out });
 }
 
@@ -270,11 +276,25 @@ export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
+    if(req.method==='GET'&&new URL(req.url).pathname==='/partner-health'){
+      if(!ORIGINS.includes(o))return json(o,{error:'origin'},403);
+      const ready=env.PARTNER_NATIVE_ENABLED==='1'&&!!env.VIZ&&(env.PARTNER_RATE_REQUIRED!=='1'||!!env.PARTNER_RATE);
+      const res=json(o,{ready},ready?200:503);res.headers.set('Cache-Control','no-store');return res;
+    }
     if (req.method !== 'POST') return json(o, { error: 'method' }, 405);
     if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);
 
-    let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
     const path = new URL(req.url).pathname;
+    if (path === '/partner-lead') {
+      if(env.PARTNER_NATIVE_ENABLED!=='1')return json(o,{error:'disabled'},503);
+      if(env.PARTNER_RATE_REQUIRED==='1'&&!env.PARTNER_RATE)return json(o,{error:'unavailable'},503);
+      if(env.PARTNER_RATE){const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json(o,{error:'client'},400);
+        try{if(!(await env.PARTNER_RATE.limit({key:await sha(ip)})).success)return json(o,{error:'limit'},429);}catch(_){return json(o,{error:'unavailable'},503);}}
+      if(Number(req.headers.get('Content-Length')||0)>8192)return json(o,{error:'size'},413);
+      let b;try{const raw=await req.text();if(new TextEncoder().encode(raw).length>8192)return json(o,{error:'size'},413);b=JSON.parse(raw);}catch(_){return json(o,{error:'bad'},400);}
+      const result=await partnerIntake(b,req,env);return json(o,result.data,result.status);
+    }
+    let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
     if (path === '/locate') { try { return await locate(body, req, env, o); } catch (e) { return json(o, { error: 'locate', detail: String(e && e.message || e).slice(0, 300) }, 500); } }
     if (path === '/match') { try { return await match(body, req, env, o); } catch (e) { return json(o, { error: 'match' }, 500); } }
     if (path === '/mgr') return mgr(body, req, env, o);
