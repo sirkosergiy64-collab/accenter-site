@@ -78,6 +78,7 @@ export function initPartner(root=document, options={}) {
       // Only a verified server receipt can reveal the success content/CTA.
       form.hidden=true;if(typeof form.reset==='function')form.reset();if(typeof form.remove==='function')form.remove();success.hidden=false;setNote('');success.querySelector('[data-receipt]').textContent=receipt.id;
       success.querySelector('h3').focus();try{sessionStorage.removeItem(key);}catch(_){}
+      try{window.awc&&window.awc('partner');}catch(_){} // Google Ads: count only a confirmed receipt, no form data
       await maybeTrack(receipt,settings,consent);
     }catch(err){const msg=err.message==='conflict'?'Попередню спробу вже збережено з іншими даними. Зверніться до менеджера.':err.message==='limit'?'Забагато спроб. Спробуйте пізніше або зателефонуйте.':'Не вдалося підтвердити отримання заявки. Спробуйте ще раз: ми не створимо другу заявку за тією ж спробою.';
       setNote(msg,true);button.disabled=false;button.textContent='Отримати гайд та умови';
