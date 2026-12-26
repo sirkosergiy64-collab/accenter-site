@@ -10,6 +10,7 @@ on:
       - 'designers/index.html'
       - 'office/index.html'
       - 'scripts/test-native-partner.mjs'
+      - 'scripts/test-native-partner-miniflare.mjs'
 permissions:
   contents: read
 concurrency:
@@ -36,7 +37,7 @@ jobs:
             assets/shell.css assets/partner-native.mjs assets/partner-native.css \
             assets/partner-native-config.json assets/partner-deal.js \
             office/index.html viz/worker.js viz/partner-native.mjs \
-            scripts/test-native-partner.mjs; do
+            scripts/test-native-partner.mjs scripts/test-native-partner-miniflare.mjs; do
             mkdir -p "$(dirname "$f")"
             curl --fail --silent --show-error --location --retry 1 --max-time 90 \
               "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/$f" -o "$f"
@@ -45,7 +46,7 @@ jobs:
       - name: Install pinned isolated test browser
         working-directory: fixture
         run: |
-          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1 miniflare@4
           npx --no-install playwright install --with-deps chromium
       - name: Validate native scripts and exercise the localhost fixture
         working-directory: fixture
@@ -55,3 +56,4 @@ jobs:
           node --check viz/partner-native.mjs
           node --check viz/worker.js
           node scripts/test-native-partner.mjs --browser
+          node scripts/test-native-partner-miniflare.mjs
