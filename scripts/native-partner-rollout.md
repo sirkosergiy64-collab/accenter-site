@@ -1,13 +1,14 @@
-# Native designer form — staging only
+# Native designer form — guarded rollout
 
-Do not merge/deploy this draft as-is. The client configuration and Worker flag are disabled by default; the current published site is unchanged.
+Production activation is authorized only after CI and live readiness checks. Native activation does not enable Meta. The legacy questionnaire is visible whenever native readiness cannot be confirmed; rollback by setting the native flag off in both configurations.
 
 ## Verify without production
 - `node scripts/test-native-partner.mjs`: uses actual Worker route, in-memory KV, exact form submit binding through a mock DOM, and the actual CRM adoption handler with mock office persistence. No external requests, no credentials, only fixtures. Tested successfully.
-- `node scripts/test-native-partner.mjs --browser`: optionally run real Chromium locally at 390px. Requires Playwright/Chromium; set PLAYWRIGHT_CHROMIUM_EXECUTABLE if needed. The staging test runner blocks external browser requests and serves a restrictive CSP. In the current executor Chromium was absent and the independent browser could not reach its localhost; real-browser E2E was not verified.
+- `node scripts/test-native-partner.mjs --browser`: optionally run real Chromium locally at 390px. Requires Playwright/Chromium; set PLAYWRIGHT_CHROMIUM_EXECUTABLE if needed. The staging test runner blocks external browser requests and serves a restrictive CSP. The Chromium path was verified successfully on CI at 390px, including retry and guide retrieval.
 - `node scripts/test-native-partner.mjs --serve`: localhost-only synthetic preview, never expose publicly. The PDF anchor is checked locally, PDF itself remains the existing site asset.
 
 ## Review and release gates
+The isolated Cloudflare staging smoke test used only a fixed synthetic application and a separate blank KV namespace. It verified validation, confirmed storage, one row on retry, designer type and source, with no production, real CRM or Meta calls.
 1. Review the new endpoint, data retention, account permissions and anti-abuse/rate controls; existing KV limiter is best-effort. Configure production edge rate-limit/bot protection before enabling. No visitor Google-account login is required.
 2. Test separately against a non-production Worker/KV and CRM environment with a visibly synthetic application. Confirm a designer intake row, unchanged retail behavior, correct source/type on authorized manager adoption, and guide/terms visible on successful receipt. Existing public guide is not a security-gated file. The success page gives the existing public partnership model summary; private terms/pricing/catalog remain manager-provided.
 3. Review duplicate handling and long-term storage. The stable request key prevents duplicate queue rows for ordinary retries; KV eventual consistency is not transactional. The API fails closed on unconfirmed reads. CRM handoff is manual manager adoption, not an automatically created paid deal or a write to the existing external questionnaire sheet. Cross-manager simultaneous adoption requires a transactional backend guard before relying on exactly-once deal creation.

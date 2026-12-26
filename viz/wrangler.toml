@@ -4,7 +4,7 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 
 [vars]
-PARTNER_NATIVE_ENABLED = "0"
+PARTNER_NATIVE_ENABLED = "1"
 PARTNER_RATE_REQUIRED = "1"
 MODEL = "gemini-3-pro-image"
 PER_USER = "3"
