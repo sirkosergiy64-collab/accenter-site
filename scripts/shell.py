@@ -13,7 +13,7 @@ GROUPS = [
     ('М’які меблі', [('Дивани', 'miaki-mebli/dyvany'), ('Ліжка', 'miaki-mebli/lizhka'), ('Крісла', 'krisla')]),
     ('Світло', [('Світильники', 'svitylnyky')]),
     ('Декор і мистецтво', [('Картини', 'kartyny'), ('Декор і арт-об’єкти', 'dekor')]),
-    ('Ванна й тераса', [('Ванни й умивальники', 'santekhnika'), ('Меблі для тераси', 'terasa'), ('Вогонь і гриль', 'vohon-i-hryl')]),
+    ('Ванна й тераса', [('Ванни й умивальники', 'santekhnika'), ('Меблі для тераси', 'terasa'), ('Вогонь і гриль', 'vohon-i-hryl'), ('Перголи й альтанки', 'perholy-altanky')]),
 ]
 def menu():
     g = ''.join(f'<details><summary>{t}</summary>' + ''.join(f'<a href="/catalog/{s}/">{n}</a>' for n, s in L) + '</details>' for t, L in GROUPS)
@@ -51,7 +51,7 @@ GROUPS_RU = [
     ('Мягкая мебель', [('Диваны', 'miaki-mebli/dyvany'), ('Кровати', 'miaki-mebli/lizhka'), ('Кресла', 'krisla')]),
     ('Свет', [('Светильники', 'svitylnyky')]),
     ('Декор и искусство', [('Картины', 'kartyny'), ('Декор и арт-объекты', 'dekor')]),
-    ('Ванная и терраса', [('Ванны и умывальники', 'santekhnika'), ('Мебель для террасы', 'terasa'), ('Огонь и гриль', 'vohon-i-hryl')]),
+    ('Ванная и терраса', [('Ванны и умывальники', 'santekhnika'), ('Мебель для террасы', 'terasa'), ('Огонь и гриль', 'vohon-i-hryl'), ('Перголы и беседки', 'perholy-altanky')]),
 ]
 def menu_ru():
     u = lambda s: f'/ru/catalog/{s}/' if os.path.exists(f'ru/catalog/{s}/index.html') else f'/catalog/{s}/'

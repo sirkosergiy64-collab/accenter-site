@@ -4999,6 +4999,38 @@
 "d": "2026-12-23",
 "h": "aa6627930c78b948"
 },
+"/catalog/m/PG-41001/": {
+"d": "2026-12-26",
+"h": "bb923711f684baef"
+},
+"/catalog/m/PG-41002/": {
+"d": "2026-12-26",
+"h": "5e3c75cbfb3e766d"
+},
+"/catalog/m/PG-41003/": {
+"d": "2026-12-26",
+"h": "2f9598c1c69a3ae9"
+},
+"/catalog/m/PG-41004/": {
+"d": "2026-12-26",
+"h": "46de30535d0c573a"
+},
+"/catalog/m/PG-41005/": {
+"d": "2026-12-26",
+"h": "8b070f64e6a06d39"
+},
+"/catalog/m/PG-41006/": {
+"d": "2026-12-26",
+"h": "cd1939345025d70e"
+},
+"/catalog/m/PG-41007/": {
+"d": "2026-12-26",
+"h": "e24589feb706411c"
+},
+"/catalog/m/PG-41008/": {
+"d": "2026-12-26",
+"h": "2df9e83e0b7695c6"
+},
 "/catalog/m/SB-01001/": {
 "d": "2026-12-23",
 "h": "a13a949a94cd887d"
@@ -7895,6 +7927,18 @@
 "d": "2026-12-23",
 "h": "dd27aa963f97e4c1"
 },
+"/catalog/perholy-altanky/": {
+"d": "2026-12-26",
+"h": "2caaa542c2602f20"
+},
+"/catalog/perholy-altanky/altanky/": {
+"d": "2026-12-26",
+"h": "3c2d037e7dabbbe5"
+},
+"/catalog/perholy-altanky/perholy/": {
+"d": "2026-12-26",
+"h": "af19bf202cb5c7b2"
+},
 "/catalog/prystavni-stolyky/": {
 "d": "2026-12-23",
 "h": "baa2abd3b5a5e5b5"
@@ -8226,6 +8270,10 @@
 "/ru/catalog/obidni-stoly/": {
 "d": "2026-12-23",
 "h": "58e1bc225fd6e563"
+},
+"/ru/catalog/perholy-altanky/": {
+"d": "2026-12-26",
+"h": "719e93bab2ad2a80"
 },
 "/ru/catalog/svitylnyky/": {
 "d": "2026-12-23",
