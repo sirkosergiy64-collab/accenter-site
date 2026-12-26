@@ -24,25 +24,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Download only public fixture source at this branch commit
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p fixture
-          cd fixture
-          # This is a public repository; no checkout token or production configuration.
-          # Sparse/manual fetch avoids checking out the multi-GB catalog.
-          for f in \
-            designers/index.html designers/accenter-gaid.pdf designers/accenter-gaid.jpg \
-            assets/shell.css assets/partner-native.mjs assets/partner-native.css \
-            assets/partner-native-config.json assets/partner-deal.js \
-            office/index.html viz/worker.js viz/partner-native.mjs \
-            scripts/test-native-partner.mjs scripts/test-native-partner-miniflare.mjs; do
-            mkdir -p "$(dirname "$f")"
-            curl --fail --silent --show-error --location --retry 1 --max-time 90 \
-              "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/$f" -o "$f"
-          done
-          printf '{"type":"module","private":true}\n' > package.json
+      - uses: actions/checkout@v4
+        with:
+          path: fixture
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            designers/index.html
+            designers/accenter-gaid.pdf
+            designers/accenter-gaid.jpg
+            assets/shell.css
+            assets/partner-native.mjs
+            assets/partner-native.css
+            assets/partner-native-config.json
+            assets/partner-deal.js
+            office/index.html
+            viz/worker.js
+            viz/partner-native.mjs
+            scripts/test-native-partner.mjs
+            scripts/test-native-partner-miniflare.mjs
+      - name: Prepare isolated fixture package
+        working-directory: fixture
+        run: printf '{"type":"module","private":true}\n' > package.json
       - name: Install pinned isolated test browser
         working-directory: fixture
         run: |
