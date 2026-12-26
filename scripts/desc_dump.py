@@ -1,5 +1,5 @@
 """Вивантаження фото опису для ручного заповнення карток (запускає .github/workflows/descdump.yml).
-Вхід: розшифрований JSON {"arts": {"АРТ": [url, ...]}}.
+Вхід: розшифрований JSON {"arts": {"АРТ": [url, ...]}, "txt": 1 — лише текст}.
 Вихід: каталог out/АРТ/NN.jpg (ширина ≤900 px, довгі зрізи — частинами) + out/ocr.json {АРТ: {NN: текст}}.
 Каталог потім шифрується для одержувача — у репозиторій і лог нічого відкритого не потрапляє."""
 import json, os, io, sys, time, urllib.request
@@ -7,7 +7,9 @@ from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 from PIL import Image, ImageOps
 import pytesseract
 
-JOBS = json.load(open(sys.argv[1], encoding='utf-8'))['arts']
+CFG = json.load(open(sys.argv[1], encoding='utf-8'))
+JOBS = CFG['arts']
+TXT = bool(CFG.get('txt'))  # лише текст, без вивантаження фото
 OUT = sys.argv[2]
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 
@@ -41,7 +43,7 @@ def work(t):
     if im.width > 900:
         im = im.resize((900, int(im.height * 900 / im.width)), Image.LANCZOS)
     parts = []
-    for y in range(0, im.height, 1400):
+    for y in range(0, 0 if TXT else im.height, 1400):
         p = im.crop((0, y, im.width, min(im.height, y + 1400)))
         if p.height < 60:
             continue
