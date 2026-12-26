@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "metaEnabled": false,
+  "metaEnabled": true,
   "pixelId": "1154436354025893",
   "endpoint": ""
 }
