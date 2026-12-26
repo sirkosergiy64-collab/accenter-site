@@ -1,0 +1,19 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Accenter — тест партнерської анкети</title>
+<style>body{max-width:32rem;margin:2rem auto;padding:1rem;font:16px/1.5 system-ui;background:#f7f5f1;color:#181715}label{display:block;margin:.8rem 0}input:not([type=checkbox]),select,button{font:inherit;width:100%;box-sizing:border-box;padding:.6rem}button{background:#c9a063;border:0;border-radius:2rem}small{display:block}</style>
+<h1>Партнерська анкета (STAGING)</h1><p>Тестовий екран. Реальні заявки та реклама вимкнені.</p>
+<form id="partner">
+<label>Ім’я<input name="name" required maxlength="80" autocomplete="name"></label>
+<label>Телефон<input name="phone" required type="tel" autocomplete="tel"></label>
+<label>Місто<input name="city" required maxlength="80"></label>
+<label>Роль<select name="role"><option value="designer">Дизайнер</option><option value="studio">Дизайн-студія</option><option value="architecture">Архітектурне бюро</option></select></label>
+<label><input name="operationalConsent" type="checkbox" required> Дозволяю обробити дані для відповіді на заявку.</label>
+<label><input name="marketingConsent" type="checkbox"> Окремо погоджуюся на рекламну аналітику Meta. Не обов’язково для заявки.</label>
+<button type="submit">Надіслати</button>
+</form><p id="result" role="status" aria-live="polite"></p>
+<script type="module">
+import {CONFIG,createFlow,bindForm,sendPixel} from './client.mjs';
+const flow=createFlow({config:CONFIG,search:location.search,uuid:()=>crypto.randomUUID(),
+ store:localStorage,pixel:sendPixel,
+ submit:async()=>{throw new Error('staging disabled: no production endpoint configured');}});
+bindForm(document.querySelector('#partner'),flow,t=>{document.querySelector('#result').textContent=t;});
+</script></html>
