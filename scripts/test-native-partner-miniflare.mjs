@@ -8,7 +8,8 @@ const mf=new Miniflare({
     {type:'ESModule',path:'viz/worker.js'},
     {type:'ESModule',path:'viz/partner-native.mjs'}
   ],
-  compatibilityDate:'2026-11-01',
+  // Test emulator package supports dates through 2026-08-06 only; production config is untouched.
+  compatibilityDate:'2026-08-06',
   bindings:{PARTNER_NATIVE_ENABLED:'1'},
   kvNamespaces:['VIZ'],
   kvPersist:false
