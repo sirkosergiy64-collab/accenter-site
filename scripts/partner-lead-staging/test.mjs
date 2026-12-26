@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {CONFIG,attribution,createFlow,bindForm} from './client.mjs';
+import {makeHandler} from './server-contract.mjs';
+const id='c0000000-0000-4000-8000-000000000001',eventId='c0000000-0000-4000-8000-000000000002';
+const fields={name:'TEST ONLY',phone:'+380000000000',city:'TEST',role:'designer',operationalConsent:true,marketingConsent:true};
+const data=new Map(), store={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
+const records=new Map(), events=[];
+const crm={writeOnce:async row=>{
+  if(!records.has(row.requestId)) records.set(row.requestId,{...row,eventId,committed:true});
+  return records.get(row.requestId);
+}};
+const enabled={...CONFIG,submissionEnabled:true,metaEnabled:true};
+const handler=makeHandler({crm,enabled:true});
+const flow=(overrides={})=>createFlow({config:enabled,submit:handler,pixel:async(...v)=>events.push(v),store,uuid:()=>id,
+  search:'?utm_source=ig&utm_medium=paid_social&utm_campaign=accenter_designers&utm_content=12345&email=private%40example.org',...overrides});
+const base=flow({config:CONFIG});
+assert.deepEqual(await base(fields),{ok:false,reason:'disabled'});
+assert.equal(records.size,0);assert.equal(events.length,0);
+assert.deepEqual(attribution('?utm_source=fb&utm_medium=paid_social&utm_campaign=alice%40example.org&utm_content=phone&utm_term=123'),{source:'facebook',medium:'paid_social',adset:'123'});
+let f=flow();assert.equal((await f({...fields,operationalConsent:false})).ok,false);assert.equal(records.size,0);
+f=flow({submit:async()=>({ok:true})});assert.equal((await f(fields)).ok,false);assert.equal(events.length,0);
+f=flow({submit:async()=>({ok:true,committed:true,kind:'private',requestId:id,eventId,marketingConsent:true})});assert.equal((await f(fields)).ok,false);
+f=flow({submit:makeHandler({crm:{writeOnce:async()=>{throw Error('DB failed')}},enabled:true})});assert.equal((await f(fields)).ok,false);assert.equal(events.length,0);
+f=flow({config:{...enabled,metaEnabled:false}});assert.equal((await f(fields)).ok,true);assert.equal(events.length,0);
+records.clear();f=flow();assert.equal((await f({...fields,marketingConsent:false})).ok,true);assert.equal(events.length,0);
+records.clear();f=flow();assert.equal((await f(fields)).ok,true);assert.equal(records.size,1);assert.deepEqual(events,[[enabled.pixelId,eventId]]);
+assert.equal(records.get(id).kind,'designer');assert.deepEqual(records.get(id).attribution,{source:'instagram',medium:'paid_social',campaign:'accenter_designers',creative:'12345'});
+assert.equal((await f(fields)).reason,'already_submitted');
+assert.equal((await flow()(fields)).ok,true);assert.equal(events.length,1);assert.equal(records.size,1);
+const brokenStore={getItem:()=>{throw Error('unavailable')}};
+assert.equal((await flow({store:brokenStore})(fields)).ok,true);assert.equal(events.length,1);
+let status='',listener;
+const form={hidden:false,elements:Object.fromEntries(Object.keys(fields).map(k=>[k,{value:fields[k],checked:fields[k]===true}])),addEventListener:(n,c)=>{assert.equal(n,'submit');listener=c}};
+bindForm(form,flow({config:CONFIG}),s=>status=s);await listener({preventDefault(){}});assert.equal(form.hidden,false);assert.match(status,/вимкнено/);
+bindForm(form,flow(),s=>status=s);await listener({preventDefault(){}});assert.equal(form.hidden,true);assert.match(status,/збережено/);
+assert.equal(events.length,1);assert.equal(records.size,1);
+console.log('PASS: staging form, disabled config, validation, consent, failure, storage receipt, attribution, duplicate, no PII in Pixel payload');
