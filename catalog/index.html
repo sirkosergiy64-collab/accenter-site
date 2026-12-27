@@ -165,7 +165,7 @@ body.favv .hlp,body.favv .up{display:none!important}
 .askb:hover{background:var(--gold);color:#1d1a16}
 .fav{height:42px;flex:none;border-radius:99px;border:1px solid var(--gold);background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:0 14px;color:var(--gold2);font:600 14px Inter,sans-serif;white-space:nowrap}.fav.on{background:var(--gold);color:#1d1a16}
 .fav svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:1.8}.fav.on svg{fill:var(--gold);stroke:var(--gold)}
-.sheet{position:fixed;inset:0;background:rgba(10,9,8,.6);z-index:10;display:grid;place-items:end center}.sheet[hidden]{display:none}
+.sheet{position:fixed;inset:0;background:rgba(10,9,8,.6);z-index:70;display:grid;place-items:end center}.sheet[hidden]{display:none}
 .sh{position:relative;background:var(--band);color:var(--cream);width:min(100%,460px);border-radius:18px 18px 0 0;padding:22px 20px max(22px,env(safe-area-inset-bottom))}
 @media(min-width:601px){.sheet{place-items:center}.sh{border-radius:18px}}
 .sh h3{font:500 22px Lora,serif;margin:0 0 4px}.shm{color:#a69e92;font-size:14px;margin:0 0 14px}.shn{color:var(--gold);font-size:13px;margin:12px 0 0;min-height:1em}
@@ -679,6 +679,6 @@ Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()
 <a href="tel:+380735058504">Подзвонити · 073 505 85 04</a></div>
 <button class="hlpb" id="hlpb" aria-expanded="false" aria-controls="hlpm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l.9-4.6A8 8 0 1 1 21 12z"/></svg><span>Допоможемо з вибором</span></button></div>
 <script>(()=>{const b=document.getElementById('hlpb'),m=document.getElementById('hlpm');b.onclick=()=>{m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden)};document.addEventListener('click',e=>{if(!e.target.closest('#hlp'))m.hidden=true})})()</script>
-<script src="/assets/chat.js?v=4" async></script><style>.hlp{display:none!important}</style>
+<script src="/assets/chat.js?v=5" async></script><style>.hlp{display:none!important}</style>
 </body>
 </html>

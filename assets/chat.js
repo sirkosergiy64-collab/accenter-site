@@ -63,7 +63,15 @@ var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
   }
   /* Google Analytics: відкриття чату, перше повідомлення клієнта, офлайн-форма tawk.to */
   function ga(ev, p) { try { if (window.gtag) gtag('event', ev, Object.assign({ page_path: location.pathname }, p || {})); } catch (_) {} }
-  b.onclick = function () { ga('chat_open'); closed = false; open(); };
+  /* iPhone і iPad (Safari та браузери Threads, Instagram): вбудоване вікно tawk.to там завантажується, але на екрані
+     не з'являється (Сергій перевірив 27.12.2026), тож одразу відкриваємо той самий чат окремою сторінкою. */
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function direct() {
+    ga('chat_direct');
+    var w = window.open(DIRECT, '_blank');
+    if (w) w.opener = null; else location.href = DIRECT;
+  }
+  b.onclick = function () { ga('chat_open'); if (IOS) { direct(); return; } closed = false; open(); };
   (document.body ? Promise.resolve() : new Promise(function (r) { document.addEventListener('DOMContentLoaded', r); })).then(function () { document.body.appendChild(b); });
   Tawk_API.onLoad = function () { ready = true; Tawk_API.hideWidget(); if (want) open(); };
   Tawk_API.onChatMinimized = function () { closed = true; Tawk_API.hideWidget(); b.style.display = ''; };
