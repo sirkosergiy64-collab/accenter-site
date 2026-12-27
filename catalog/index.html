@@ -221,7 +221,7 @@ body.favv .hlp,body.favv .up{display:none!important}
 .fp .fph button{width:44px;height:44px;border:0;background:none;color:#EEE8DC;font-size:28px;line-height:1;cursor:pointer}
 .fp .fa{position:fixed;left:0;right:0;bottom:0;z-index:2147483001;display:flex;gap:10px;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--band,#1d1a16);border-top:1px solid #2e2a24}
 .fp .fa .tb{flex:1;min-height:48px;justify-content:center}
-body.favv .ftot{padding-bottom:18px}body.favv .achat{display:none!important}body.favv .ftot #fsend{flex:1 1 100%;justify-content:center;min-height:48px}body.fopen{overflow:hidden}body.fopen .bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;filter:none!important}body.fopen .ffab,body.fopen .achat,body.fopen .up,body.fopen .hlp,body.fopen .axh{display:none!important}
+body.favv .ftot{padding-bottom:18px}body.favv .ftot b{display:block}body.favv .achat{display:none!important}body.favv .ftot #fsend{flex:1 1 100%;justify-content:center;min-height:48px}body.fopen{overflow:hidden}body.fopen .bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;filter:none!important}body.fopen .ffab,body.fopen .achat,body.fopen .up,body.fopen .hlp,body.fopen .axh{display:none!important}
 }
 @media (min-width:821px){.fp .fph{display:none}}
 img.ti{background:#ece6db}#favbtn{display:none!important}
@@ -343,15 +343,21 @@ const minp=d=>noP(d)?Infinity:Math.min(...d.p.filter(r=>r[1]!=null).map(r=>r[1])
 let ONLY=null;
 /* Пошук як на головній: кожне слово окремо, схожі українські й латинські літери рівнозначні. */
 const norm=x=>String(x).toLowerCase().replace(/[‐-―−]/g,'-').replace(/с/g,'c').replace(/в/g,'b').replace(/т/g,'t').replace(/н/g,'h').replace(/к/g,'k').replace(/х/g,'x');
-const keyOf=d=>d._k||(d._k=norm(d.a+' '+d.a.replace('-','')+' '+d.n+' '+(d.d||'')+' '+d.c+' '+(d.m||[]).join(' ')));
+/* Пошук (27.12.2026): слово шукаємо з початку («стіл» не знаходить «стільниця» й «настільна»), довші від 5 літер ще й усередині
+   («шкіра» є в «екошкіра»); «стіл», «столи», «стол» означають одне; цифри шукаємо будь-де в артикулі. Однаково на головній і в каталозі. */
+const wrd=x=>' '+norm(x).replace(/[’ʼ`]/g,"'").replace(/[^\p{L}\d'-]+/gu,' ')+' ';
+const terms=x=>/\d/.test(x)?norm(x.trim()).split(/\s+/).filter(Boolean):wrd(x).trim().split(' ').filter(Boolean);
+const hit=(k,t)=>/^ct[іо]л([иау]|іb)?$/.test(t)?/[ -]ct(іл |ол)/.test(k):k.includes(' '+t)||k.includes('-'+t)||((t.length>4||/\d/.test(t))&&k.includes(t));
+const inName=(d,f)=>{const k=d._n||(d._n=wrd(d.n+' '+d.c));return f.filter(t=>hit(k,t)).length};
+const keyOf=d=>d._k||(d._k=wrd(d.a+' '+d.a.replace('-','')+' '+d.n+' '+(d.d||'')+' '+d.c+' '+(d.m||[]).join(' ')));
 const inCart=()=>!!(VIEW&&VIEW.kind==='fav');
 function filtered(){
-  const f=norm(q.value.trim()).split(/\s+/).filter(Boolean);
-  return DATA.filter(d=>{
+  const f=terms(q.value);
+  const list=DATA.filter(d=>{
     if(ONLY&&(d.c!==ONLY.c||(ONLY.sc&&d.sc!==ONLY.sc)))return false;
     if(VIEW&&!VIEW.set.has(d.a))return false;
     if(VIEW&&VIEW.kind==='fav')return true;
-    if(f.length&&!f.every(t=>keyOf(d).includes(t)))return false;
+    if(f.length&&!f.every(t=>hit(keyOf(d),t)))return false;
     if(F.s.size&&!stylesOf(d).some(x=>F.s.has(x)))return false;
     if(F.mt.size&&!matsOf(d).some(x=>F.mt.has(x)))return false;
     if(F.sz.size&&!sizesOf(d).some(v=>[...F.sz].some(i=>v>=SZ[i][1]&&v<SZ[i][2])))return false;
@@ -360,6 +366,7 @@ function filtered(){
     if(F.pr!=null){const p=lowp(d),r=PR.at(F.pr);if(p<r[1]||p>=r[2])return false}
     return true;
   });
+  return f.length&&!inCart()?list.sort((a,b)=>inName(b,f)-inName(a,f)):list;
 }
 let FIO=null;
 function feedInit(){const g=$('ffg'),sn=$('ffs');if(!g||!sn)return;const cats=new Set(favItems().map(d=>d.c));
@@ -381,8 +388,8 @@ function render(prog){
   if(!list.length){main.innerHTML='<p class="empty">Нічого не знайдено. Змініть фільтри або пошук.</p>';return}
   const IMC={};main.querySelectorAll('article.c.t[data-a] img.ti').forEach(i=>{if(i.complete&&i.naturalWidth)IMC[i.closest('article').dataset.a]=i});
   const by={};list.forEach(d=>(by[d.c]||(by[d.c]=[])).push(d));const Q=FILLQ;let left=prog?48:Infinity;
-  main.innerHTML=(STUDIO?`<div class="sth"><b>Інтер'єр зі штучним інтелектом за 3 кроки</b><ol><li>Натисніть <span class="k">+ У кошик</span> на 2–6 моделях</li><li>Відкрийте кошик — кнопка внизу ліворуч</li><li>Оберіть стиль і натисніть «Створити інтер'єр»</li></ol><button class="tb" id="sthx">Зрозуміло</button></div>`:'')+CATS.map((c,i)=>{
-    const items=by[c]; if(!items)return '';
+  main.innerHTML=(STUDIO?`<div class="sth"><b>Інтер'єр зі штучним інтелектом за 3 кроки</b><ol><li>Натисніть <span class="k">+ У кошик</span> на 2–6 моделях</li><li>Відкрийте кошик — кнопка внизу ліворуч</li><li>Оберіть стиль і натисніть «Створити інтер'єр»</li></ol><button class="tb" id="sthx">Зрозуміло</button></div>`:'')+(terms(q.value).length?[...new Set(list.map(d=>d.c))]:CATS).map(c=>{
+    const i=CATS.indexOf(c),items=by[c]; if(!items)return '';
     const k=Math.min(items.length,Math.max(left,0));left-=k;if(k<items.length)Q.push([i,items.slice(k)]);
     return `<section id="cat-${i}"><h2>${esc(c)}</h2><div class="grid tg">${items.slice(0,k).map(tile).join('')}</div></section>`;
   }).join('');
@@ -408,13 +415,13 @@ let DM=ls.get('accDM','r');
 const fq=a=>FQ[a]||(FQ[a]={i:0,q:1});
 const clr=d=>d.o&&d.o.length>1?d.o[Math.min(fq(d.a).c||0,d.o.length-1)]:'';
 function favItems(){return [...FAV].map(a=>DATA.find(d=>d.a===a)).filter(Boolean)}
-function favLine(d){const s=fq(d.a),i=Math.min(s.i,d.p.length-1),r=d.p[i]||[null,null,null];let lo=r[1]==null?null:r[1],hi=r[2],sea=false;if(DM==='s'&&lo!=null&&d.ps&&d.ps[i]&&d.ps[i][0]!=null&&d.ps[i][0]<lo){lo=d.ps[i][0];hi=d.ps[i][1];sea=true}return{r,q:1,lo,from:lo!=null&&hi!=null&&lo!==hi,sea}}
+function favLine(d,n){const s=fq(d.a),i=n==null?Math.min(s.i,d.p.length-1):n,r=d.p[i]||[null,null,null];let lo=r[1]==null?null:r[1],hi=r[2],sea=false;if(DM==='s'&&lo!=null&&d.ps&&d.ps[i]&&d.ps[i][0]!=null&&d.ps[i][0]<lo){lo=d.ps[i][0];hi=d.ps[i][1];sea=true}return{r,q:1,lo,hi,from:lo!=null&&hi!=null&&lo!==hi,sea}}
 function favPanel(){
   const it=favItems();
   if(!it.length)return `<div class="sth"><b>Кошик порожній</b><ol><li>Натисніть <span class="k">+ У кошик</span> на моделях, які подобаються (краще 2–6)</li><li>Поверніться сюди: іконка кошика вгорі праворуч</li><li>Оберіть стиль кімнати — ШІ покаже меблі разом в інтер'єрі з цінами</li></ol><button class="tb g" id="all2">Обрати меблі</button> <button class="tb" id="demo">Спробувати на прикладі</button></div>`;
   let tot=0,req=0,from=false,qn=0;
   const rows=it.map(d=>{const L=favLine(d);qn+=L.q;if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
-    const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+price(r[1],r[2])}</option>`).join('');
+    const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+(o=>price(o.lo,o.hi))(favLine(d,i))}</option>`).join('');
     return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${d.o&&d.o.length>1?`<select class="fvc" aria-label="Колір" style="margin-top:6px">${d.o.map((o,i)=>`<option value="${i}"${i===(fq(d.a).c||0)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:''}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fvh fvx" aria-label="Прибрати з кошика"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('');
   return `${vizBlock(it)}<div class="fvl">${rows}</div>
   <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small><div class="dmt" role="group" aria-label="Спосіб доставки"><button data-dm="r" class="${DM==='r'?'on':''}">Залізницею · 30–40 дн.</button><button data-dm="s" class="${DM==='s'?'on':''}">Морем · 2–2,5 міс.</button></div>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
