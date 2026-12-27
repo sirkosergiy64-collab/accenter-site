@@ -141,8 +141,13 @@
       var a = document.querySelector('.pi .art'), h = document.querySelector('.pi h1');
       if (a) item = { a: a.textContent.trim(), n: h ? h.textContent.trim() : '', l: '', q: 1, p: '' };
     }
+    /* розмір і колір, вибрані на картці (.vsel), ідуть у заявку, як із кошика */
+    function picked() {
+      return [].map.call(document.querySelectorAll('.vsel button.on'), function (x) { return x.textContent.trim(); }).join(', ');
+    }
     f.addEventListener('submit', function (e) {
       e.preventDefault(); er.textContent = '';
+      if (item) item.l = picked();
       var name = fN.value.trim(), phone = fP.value.trim(), dg = phone.replace(/\D/g, '');
       if (!name) { er.textContent = T.eName; fN.focus(); return; }
       if (dg.length < 9 || dg.length > 15) { er.textContent = T.ePhone; fP.focus(); return; }

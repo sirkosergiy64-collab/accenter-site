@@ -398,7 +398,7 @@ def page(d, rel):
  {f'<section class="more"><h2>Схожі моделі</h2><div class="grid">{relh}</div></section>' if rel else ''}
  <div id="mfeed" data-c="{esc(cat)}" data-a="{esc(a)}"></div><script src="/assets/more.js?v=1" defer></script>
 </main>
-<footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · 073 505 85 04</span>{SOC_HTML}</div></footer>
+<footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · <a href="tel:+380735058504" style="color:inherit;text-decoration:none">073 505 85 04</a></span>{SOC_HTML}</div></footer>
 </body>
 </html>
 '''

@@ -73,7 +73,7 @@ out = f'''<!DOCTYPE html>
 <main class="wrap">
 {chr(10).join(blocks)}
 </main>
-<footer><div class="wrap"><span>Accenter · дизайнерські меблі · 073 505 85 04</span>{SOC_HTML}</div></footer>
+<footer><div class="wrap"><span>Accenter · дизайнерські меблі · <a href="tel:+380735058504" style="color:inherit;text-decoration:none">073 505 85 04</a></span>{SOC_HTML}</div></footer>
 </body>
 </html>
 '''
