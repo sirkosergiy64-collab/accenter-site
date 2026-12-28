@@ -153,7 +153,7 @@ def page(cat, slug, h1, kw, where, sub=None):
         'itemListElement': [{'@type': 'ListItem', 'position': n + 1, 'item': {
             '@type': 'Product', 'name': d['n'], 'description': (d.get('x') or d.get('d') or d['n'])[:300], 'sku': d['a'], 'image': f'{SITE}/catalog/img/{d["a"]}.jpg',
             'brand': {'@type': 'Brand', 'name': 'Accenter'},
-            **({'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(min(r[1] for r in d['p'])),
+            **({'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(low([d])),
                        'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
             for n, d in enumerate(items)]}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [

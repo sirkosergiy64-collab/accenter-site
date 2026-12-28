@@ -34,6 +34,7 @@ jobs:
             /viz/
             /scripts/tests/
             /scripts/test-native-partner.mjs
+            /scripts/google_fresh.py
             /office/index.html
             /designers/
             /ru/catalog/komody/
@@ -66,6 +67,9 @@ jobs:
       - name: Розміри в ціні й характеристиках збігаються
         if: matrix.kind == 'scan'
         run: python3 scripts/tests/rozmiry.py
+      - name: Ціна для Google така сама, як на сторінці
+        if: matrix.kind == 'scan'
+        run: python3 scripts/tests/google.py
       - name: Гонки заявок у рушії Cloudflare
         if: matrix.kind == 'scan'
         run: |
