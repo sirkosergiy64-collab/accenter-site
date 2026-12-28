@@ -81,3 +81,69 @@ jobs:
       - run: node scripts/tests/browser.mjs ${{ matrix.kind }} shots
         if: ${{ !startsWith(matrix.kind, 'katalog') }}
         env: { SHOT_LOG: '1' }   # знімки екранів лишаються в журналі запуску
+  # Головна на телефоні: швидкість і вигляд до (те, що зараз на сайті) і після
+  golovna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /manifest.webmanifest
+            /sw.js
+            /assets/*
+            !/assets/video/
+            !/assets/real/
+            !/assets/posts/
+            !/assets/tg/
+            /scripts/tests/
+            /.github/scripts/
+            /ops/viz_url.txt
+            /catalog/*.json
+            /catalog/img/SB-0100*.jpg
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: do
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /manifest.webmanifest
+            /sw.js
+            /assets/*
+            !/assets/video/
+            !/assets/real/
+            !/assets/posts/
+            !/assets/tg/
+            /catalog/*.json
+            /catalog/img/SB-0100*.jpg
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Стиснути фото так само, як під час викладки
+        run: |
+          mkdir -p /tmp/pislia && cp -r index.html manifest.webmanifest sw.js assets catalog /tmp/pislia/
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 .github/scripts/slim_site.py /tmp/pislia; python3 .github/scripts/slim_site.py do
+      - run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1 lighthouse@12
+          npx playwright install --with-deps chromium
+      - run: node scripts/tests/speed.mjs do /tmp/pislia shots
+      - name: Перший екран до і після
+        if: always()
+        run: |
+          python3 - <<'P'
+          import base64, io
+          from PIL import Image, ImageChops, ImageStat
+          for n in ('tel', 'comp'):
+              a, b = [Image.open(f'shots/golovna-{n}-{k}.png').convert('RGB') for k in ('do', 'pislia')]
+              d = ImageChops.difference(a, b).convert('L'); big = d.point(lambda v: 255 if v > 40 else 0)
+              print(n, 'середня різниця', round(ImageStat.Stat(d).mean[0], 2), 'із 255; помітних точок', round(100 * ImageStat.Stat(big).mean[0] / 255, 2), '%, де', big.getbbox())
+              for k, i in (('do', a), ('pislia', b)):
+                  o = io.BytesIO(); i.save(o, 'JPEG', quality=88); print(f'ЗНІМОК golovna-{n}-{k}', base64.b64encode(o.getvalue()).decode())
+          P
