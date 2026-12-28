@@ -87,7 +87,7 @@ T['старі кошики переносяться'] = async () => {
   const p = await client({ accFav: ['SB-01001', 'SB-02006', 'CT-01001', 'CH-02016'], accFavQ: { 'SB-01001': { i: 1, q: 1 }, 'SB-02006': { i: 7, q: 1 }, 'CH-02016': { i: 1, c: 2, q: 1 }, 'CT-12082': { i: 0, q: 1 } } });
   await go(p, '/'); ok('лічильник у шапці той самий', await p.textContent('#axkn') === '4');
   await card(p, 'SB-01001'); ok('картка знає, що в кошику 160 см', await on(p, 'i') === '160 см' && /✓/.test(await p.textContent('.mfav')));
-  await p.route('**/catalog/legacy.json', async (r) => { await new Promise((f) => setTimeout(f, 1500)); r.continue(); });   // повільний зв'язок
+  await p.route('**/catalog/legacy.json', async (r) => { await new Promise((f) => setTimeout(f, 1500)); await r.fallback(); });   // повільний зв'язок
   await p.addInitScript(() => { window.__ask = false; new MutationObserver(() => { const f = document.querySelector('.fvi[data-a="CH-02016"] .fvw'); if (f && /Оберіть/.test(f.textContent)) window.__ask = true; }).observe(document, { childList: true, subtree: true }); });
   const r = await cart(p), g = (a) => r.find((x) => x.a === a);
   ok('розмір видно одразу, без проміжного «Оберіть»', await p.evaluate(() => window.__ask) === false);
