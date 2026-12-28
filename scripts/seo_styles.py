@@ -116,6 +116,7 @@ def page(path, title, desc, h1, crumbs, lead, items, extra, filt):
 </section>
 <footer><div class="wrap"><span>Accenter · дизайнерські меблі · <a href="tel:+380735058504" style="color:inherit;text-decoration:none">073 505 85 04</a></span>{SOC_HTML}</div></footer>
 <script src="/assets/fav.js?v=2" defer></script>
+<script src="/assets/pager.js?v=1" defer></script>
 </body>
 </html>
 '''

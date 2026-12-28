@@ -34,7 +34,7 @@ for r in RV:
                 f'<span><small>{esc(d["a"])}</small><b>Ця модель у каталозі</b><i>{price(d)} з доставкою · розрахунок і замовлення →</i></span></a></div></article>')
         ld.append({'@context': 'https://schema.org', '@type': 'VideoObject', 'name': f'{d["n"]} — відео в інтер’єрі', 'description': it.get('t') or r['text'],
                    'thumbnailUrl': f'{SITE}/vidguky/img/{it["v"]}.jpg', 'contentUrl': f'{R2V}{it["v"]}.mp4', 'uploadDate': r['date']})
-    blocks.append(f'<section class="rg"><p class="lbl">{esc(r["who"])} · {esc(r["date_h"])}</p><h2>{esc(r["title"])}</h2><p class="txt">{esc(r["text"])}</p><div class="rl">{its}</div></section>')
+    blocks.append(f'<section class="rg"><p class="lbl">{esc(r["who"])}</p><h2>{esc(r["title"])}</h2><p class="txt">{esc(r["text"])}</p><div class="rl">{its}</div></section>')
 STYLE = open('scripts/seo_style.css', encoding='utf-8').read(); GTAG = open('scripts/gtag.html', encoding='utf-8').read()
 CSS = ('.rg{margin:28px 0 40px}.rg h2{font:500 28px/1.2 Lora,serif;margin:0 0 8px}.lbl{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:99px;background:#efe4cf;color:#7a5c25;font:600 12px Inter,sans-serif}'
        '.txt{max-width:46em;color:#4a453e;margin:0 0 18px}.rl{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}'
