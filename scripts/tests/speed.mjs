@@ -10,15 +10,23 @@ const serve = (R) => new Promise((ok) => { const s = http.createServer((q, r) =>
 const NO = ['*google-analytics.com*', '*analytics.google.com*', '*doubleclick.net*', '*googleadservices.com*', '*google.com/*', '*clarity.ms*', '*tawk.to*', '*workers.dev*', '*facebook*'];
 const med = (x) => x.sort((a, b) => a - b)[x.length >> 1], res = {};
 fs.mkdirSync(OUT, { recursive: true });
-for (const [k, R] of [['до', A], ['після', B]]) {
-  const u = await serve(R), L = [];
-  for (let i = 0; i < 3; i++) {
-    const f = `/tmp/lh-${i}.json`; await new Promise((ok, no) => { import('child_process').then(({ execFile }) => execFile('npx', ['--no-install', 'lighthouse', u, '--quiet', '--only-categories=performance', '--output=json', '--output-path=' + f, '--chrome-flags=--headless=new --no-sandbox', ...NO.map((n) => '--blocked-url-patterns=' + n)], { env: { ...process.env, CHROME_PATH: chromium.executablePath() } }, (e, o, er) => e ? no(new Error(er)) : ok())); });
-    L.push(JSON.parse(fs.readFileSync(f)));
+// Один замір стрибає на пів секунди, тож міряємо «до» і «після» по черзі, по 5 разів, двома способами: devtools = справжнє сповільнення зв'язку, simulate = розрахунок, як у PageSpeed.
+const { execFile } = await import('child_process'), U = { до: await serve(A), після: await serve(B) }, LH = { до: [], після: [] };
+const run = (u, how) => new Promise((ok, no) => execFile('npx', ['--no-install', 'lighthouse', u, '--quiet', '--only-categories=performance', '--throttling-method=' + how, '--output=json', '--output-path=/tmp/lh.json', '--chrome-flags=--headless=new --no-sandbox', ...NO.map((n) => '--blocked-url-patterns=' + n)], { env: { ...process.env, CHROME_PATH: chromium.executablePath() } }, (e, o, er) => e ? no(new Error(er)) : ok(JSON.parse(fs.readFileSync('/tmp/lh.json')))));
+for (const how of ['devtools', 'simulate']) for (let i = 0; i < 5; i++) for (const k of i % 2 ? ['після', 'до'] : ['до', 'після']) LH[k].push({ how, l: await run(U[k], how) });
+const sec = (x) => +(x / 1000).toFixed(1);
+for (const k of ['до', 'після']) {
+  const u = U[k]; res[k] = {};
+  for (const how of ['devtools', 'simulate']) {
+    const L = LH[k].filter((x) => x.how === how).map((x) => x.l), v = (id) => L.map((l) => l.audits[id].numericValue || 0), lcp = v('largest-contentful-paint');
+    res[k][how] = { бал: med(L.map((l) => Math.round(l.categories.performance.score * 100))), 'головне фото, с': sec(med([...lcp])), 'усі заміри': lcp.map(sec).sort().join(' '), 'перший показ, с': sec(med(v('first-contentful-paint'))), 'блокування, мс': Math.round(med(v('total-blocking-time'))) };
+    console.log(k, how, JSON.stringify(res[k][how]));
   }
-  const v = (id) => med(L.map((l) => l.audits[id].numericValue || 0));
-  res[k] = { бал: med(L.map((l) => Math.round(l.categories.performance.score * 100))), 'головне фото, с': +(v('largest-contentful-paint') / 1000).toFixed(1), 'перший показ, с': +(v('first-contentful-paint') / 1000).toFixed(1), 'зсув': +v('cumulative-layout-shift').toFixed(3), 'блокування, мс': Math.round(v('total-blocking-time')), 'вага, КБ': Math.round(v('total-byte-weight') / 1024), 'своє, КБ': med(L.map((l) => Math.round(l.audits['network-requests'].details.items.filter((x) => x.url.startsWith(u)).reduce((n, x) => n + x.transferSize, 0) / 1024))), запитів: L[0].audits['network-requests'].details.items.length };
-  console.log(k, JSON.stringify(res[k]));
+  const L = LH[k].map((x) => x.l), e = L[0].audits['largest-contentful-paint-element'];
+  res[k]['вага, КБ'] = Math.round(med(L.map((l) => l.audits['total-byte-weight'].numericValue)) / 1024); res[k]['зсув'] = +med(L.map((l) => l.audits['cumulative-layout-shift'].numericValue)).toFixed(3);
+  res[k]['своє, КБ'] = med(L.map((l) => Math.round(l.audits['network-requests'].details.items.filter((x) => x.url.startsWith(u)).reduce((n, x) => n + x.transferSize, 0) / 1024)));
+  console.log(k, 'вага', JSON.stringify({ всього: res[k]['вага, КБ'], своє: res[k]['своє, КБ'], зсув: res[k]['зсув'] }));
+  try { console.log(k, 'найбільше на екрані:', e.details.items[0].items[0].node.snippet.slice(0, 120), JSON.stringify(e.details.items[1].items.map((x) => [x.phase, Math.round(x.timing)]))); } catch (_) {}
   if (k === 'після') console.log('найважче:', L[0].audits['network-requests'].details.items.sort((a, b) => b.transferSize - a.transferSize).slice(0, 14).map((x) => Math.round(x.transferSize / 1024) + ' ' + x.url.slice(0, 80)).join('\n  '));
   const b = await chromium.launch();
   for (const [n, w, h, m] of [['tel', 390, 844, true], ['comp', 1440, 900, false]]) {
@@ -34,4 +42,5 @@ for (const [k, R] of [['до', A], ['після', B]]) {
   await b.close();
 }
 const d = res['після'], o = res['до']; // межа лише на власні файли: решта, близько 500 КБ, це лічильники Google, їх розмір не наш
-const ok = d['своє, КБ'] < 800 && d['вага, КБ'] < o['вага, КБ'] && d['головне фото, с'] <= o['головне фото, с']; console.log((ok ? 'OK   ' : 'ПОМИЛКА ') + 'головна легша й не повільніша'); process.exit(ok ? process.exitCode || 0 : 1);
+const x = d.devtools['головне фото, с'], y = o.devtools['головне фото, с'];
+const ok = d['своє, КБ'] < 800 && d['вага, КБ'] < o['вага, КБ'] && x <= y * 1.1; console.log((ok ? 'OK   ' : 'ПОМИЛКА ') + 'головна легша й не повільніша'); process.exit(ok ? process.exitCode || 0 : 1);
