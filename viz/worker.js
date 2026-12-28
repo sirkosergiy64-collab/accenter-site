@@ -293,7 +293,7 @@ export default {
       const res=json(o,{ready},ready?200:503);res.headers.set('Cache-Control','no-store');return res;
     }
     if (req.method === 'GET' && new URL(req.url).pathname === '/stats-health') return statsHealth(env);
-    const ga = req.method === 'POST' && new URL(req.url).pathname.match(/^\/stats-ga4\/([\w-]{40,60})$/);
+    const ga = ['GET', 'POST'].includes(req.method) && new URL(req.url).pathname.match(/^\/stats-ga4\/([\w-]{40,60})$/);
     if (ga) return statsIngest(req, env, ga[1], sha);
     if (req.method !== 'POST') return json(o, { error: 'method' }, 405);
     if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);

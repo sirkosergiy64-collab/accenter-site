@@ -70,18 +70,28 @@ export function mergeStats(prev, batch, now) {
 
 const out = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
 
-/* Приймає відповідь GA4: або сам JSON, або обгортку Zapier з полем body/response. */
+/* Приймає завершений запуск Zapier (data.results[0].body) або саму відповідь GA4. GET із тим самим ключем: коротка звірка збереженого. */
+function unwrap(j) {
+  for (let i = 0; i < 8 && j && typeof j === 'object'; i++) {
+    if (Array.isArray(j.reports)) return j;
+    j = Array.isArray(j) ? j[0] : j.data ?? j.results ?? j.response ?? j.body ?? j.content;
+    if (typeof j === 'string') { try { j = JSON.parse(j); } catch (_) { return null; } }
+  }
+  return null;
+}
 export async function statsIngest(req, env, key, sha) {
   if ((await sha(key)) !== KEY_SHA) return out({ error: 'key' }, 403);
+  if (req.method === 'GET') {
+    const S = await env.VIZ.get('stats', 'json') || {};
+    return out({ v: S.v || 1, upd: S.upd, ts: S.ts, uq: S.uq, tail: (S.daily || []).slice(-5).map(({ d, u, s, v }) => ({ d, u, s, v })), err: await env.VIZ.get('stats:err', 'json') });
+  }
   const raw = await req.text();
   if (raw.length > MAX) return out({ error: 'size' }, 413);
-  let j; try { j = JSON.parse(raw); } catch (_) { return out({ error: 'bad' }, 400); }
-  for (let i = 0; i < 4 && j && !j.reports; i++) {
-    const n = j.body ?? j.response ?? j.data ?? j.content;
-    if (n == null) break;
-    try { j = typeof n === 'string' ? JSON.parse(n) : n; } catch (_) { break; }
+  let j = null; try { j = unwrap(JSON.parse(raw)); } catch (_) { /* нижче */ }
+  if (!j) {   // Google чи Zapier відповіли помилкою: старі дані лишаються, причину видно за ключем
+    await env.VIZ.put('stats:err', JSON.stringify({ t: new Date().toISOString(), raw: raw.slice(0, 400) }));
+    return out({ error: 'shape' }, 400);
   }
-  if (!j || !Array.isArray(j.reports)) return out({ error: 'shape', keys: Object.keys(JSON.parse(raw) || {}).slice(0, 12) }, 400);
   const old = await env.VIZ.get('stats', 'json');
   if (old && old.v !== 2) await env.VIZ.put('stats:old', JSON.stringify(old));   // зріз старого конвеєра (14.12) лишаємо про запас
   const S = mergeStats(old, j, new Date());
