@@ -136,6 +136,7 @@
     box.querySelector('.alx').addEventListener('click', function () { show(false); });
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wp.hidden) show(false); });
     try { var c = JSON.parse(localStorage.getItem('accLead') || '{}') || {}; if (c.name) fN.value = c.name; if (c.phone) fP.value = c.phone; } catch (_) {}
+    var rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);   // та сама спроба ще раз не створить другої заявки
     var item = null;
     if (card) {
       var a = document.querySelector('.pi .art'), h = document.querySelector('.pi h1');
@@ -155,7 +156,7 @@
       leadUrl().then(function (u) {
         if (!u) throw 0;
         return fetch(u + '/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: name, phone: phone, via: VIA, msg: '', hp: fH.value, agree: 1, items: item ? [item] : [], page: location.href.slice(0, 200) }) });
+          body: JSON.stringify({ name: name, phone: phone, via: VIA, msg: '', hp: fH.value, agree: 1, rid: rid, items: item ? [item] : [], page: location.href.slice(0, 200) }) });
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw (j.error || r.status); return j; });
       }).then(function (j) {

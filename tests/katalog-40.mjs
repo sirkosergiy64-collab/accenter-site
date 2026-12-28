@@ -47,7 +47,8 @@ const run = async (tag, vp, bf) => {
   // кошик: модель, додана після «Показати ще»
   await open('/catalog/'); await more(); const X = (await arts())[70]; await p.locator(`main article[data-a="${X}"] .fav`).click(); await p.locator('#toastb').click(); await p.waitForSelector('#favp .fvi');
   ok('«У кошик» після «Показати ще»', await p.locator(`.fvi[data-a="${X}"]`).count() === 1 && await p.locator('#pgb').count() === 0, X);
-  await p.locator('#all').click(); await p.waitForTimeout(300); ok('з кошика назад у каталог', await n() === 40);
+  await p.goBack(); await p.waitForTimeout(500); const yb = await top(X); ok('«Назад» із кошика: та сама кількість і місце', await n() === 80 && yb !== null && yb > -400 && yb < vp.viewport.height, `${await n()}, модель на ${yb} px`);
+  await p.locator('#ffab').click(); await p.waitForSelector('#favp .fvi'); await p.locator('#all').click(); await p.waitForTimeout(300); ok('з кошика «Весь каталог»', await n() === 40);
   // добірка за посиланням
   await open('/catalog/?sel=SB-01001,CH-02016'); ok('добірка з двох моделей без кнопки', await n() === 2 && await p.locator('#pgb').count() === 0);
   // статична категорія

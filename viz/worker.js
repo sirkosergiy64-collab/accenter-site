@@ -1,6 +1,7 @@
 import {partnerIntake} from './partner-native.mjs';
 import {statsIngest, statsHealth} from './stats.mjs';
 import {resendMissed, tgHealth, notDelivered} from './resend.mjs';
+import {tawkChat} from './tawk.mjs';
 /* Accenter — візуалізація кошика в інтер'єрі (Cloudflare Worker → Google Gemini, Nano Banana Pro).
    Сайт надсилає лише артикули й стиль; фото моделей Worker бере з accenter.agency сам.
    Основний (з 07.12.2026, безкоштовно): Cloudflare Workers AI, binding AI. Платні запасні: OPENROUTER_API_KEY (PROVIDER=openrouter) або GEMINI_API_KEY.
@@ -237,15 +238,19 @@ async function lead(body, req, env, o) {
   const ip = req.headers.get('CF-Connecting-IP') || 'x', rk = 'lr:' + ip + ':' + new Date().toISOString().slice(0, 13);
   const n = +(await env.VIZ.get(rk) || 0);
   if (n >= 6) return json(o, { error: 'limit' }, 429);
+  /* Та сама спроба ще раз (відповідь не дійшла до людини): віддаємо номер уже збереженої заявки, другої не створюємо */
+  const rid = /^[a-z0-9]{16,40}$/.test(body.rid || '') ? 'lq:' + body.rid : '', was = rid && await env.VIZ.get(rid);
+  if (was && await env.VIZ.get('lead:' + was)) return json(o, { ok: 1, id: was });
   const name = clean(body.name, 60), phone = clean(body.phone, 30), digits = phone.replace(/\D/g, '');
   if (!name || digits.length < 9 || digits.length > 15) return json(o, { error: 'fields' }, 400);
   if (!body.agree) return json(o, { error: 'agree' }, 400);
   const items = (Array.isArray(body.items) ? body.items : []).slice(0, 40).map((x) => ({
-    a: clean(x.a, 12), n: clean(x.n, 80), l: clean(x.l, 80), q: Math.max(1, Math.min(99, +x.q || 1)), p: clean(x.p, 30) }));
+    a: clean(x.a, 12), n: clean(x.n, 80), l: clean(x.l, 200), q: Math.max(1, Math.min(99, +x.q || 1)), p: clean(x.p, 30) }));
   const ts = new Date(), id = ts.toISOString().replace(/[-:T]/g, '').slice(2, 12) + '-' + Math.random().toString(36).slice(2, 5);
   const L = { id, t: ts.toISOString(), name, phone, via: clean(body.via, 20), msg: clean(body.msg, 600), items,
     tot: clean(body.tot, 40), dm: clean(body.dm, 20), page: clean(body.page, 200), cc: (req.cf && req.cf.country) || '' };
   await env.VIZ.put('lead:' + id, JSON.stringify(L));
+  if (rid) await kvPut(env, rid, id, { expirationTtl: 86400 });
   try { await kvPut(env, 'leadnew', String(+(await env.VIZ.get('leadnew') || 0) + 1)); } catch (_) {}   // заявку вже збережено: далі помилок людині не показуємо
   await kvPut(env, rk, String(n + 1), { expirationTtl: 7200 });
   await notify(env, L);
@@ -304,9 +309,10 @@ export default {
     const ga = ['GET', 'POST'].includes(req.method) && new URL(req.url).pathname.match(/^\/stats-ga4\/([\w-]{40,60})$/);
     if (ga) return statsIngest(req, env, ga[1], sha);
     if (req.method !== 'POST') return json(o, { error: 'method' }, 405);
+    const path = new URL(req.url).pathname;
+    if (path === '/tawk') return tawkChat(req, env, (text) => tg(env, text), kyivTime);   // вебхук чату: джерело підтверджує підпис
     if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);
 
-    const path = new URL(req.url).pathname;
     if (path === '/partner-lead') {
       if(env.PARTNER_NATIVE_ENABLED!=='1')return json(o,{error:'disabled'},503);
       if(env.PARTNER_RATE_REQUIRED==='1'&&!env.PARTNER_RATE)return json(o,{error:'unavailable'},503);

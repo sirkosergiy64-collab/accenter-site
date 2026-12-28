@@ -1,0 +1,214 @@
+/* Шлях клієнта у справжньому браузері на копії сайту. Адреса accenter.agency підміняється файлами репозиторію, сервер заявок
+   і Телеграм підставні, Google, Meta й tawk.to відрізані: справжніх заявок, конверсій і повідомлень немає.
+   Запуск: node scripts/tests/browser.mjs desktop|mobile|iphone|scan [папка для знімків]   (потрібен playwright) */
+import fs from 'node:fs';
+import { chromium, webkit, devices } from 'playwright';
+import { ROOT, backend, checker } from './env.mjs';
+const [, , KIND = 'desktop', SHOTS = ''] = process.argv, SITE = 'https://accenter.agency';
+const ok = checker(KIND), b = await backend();
+const DATA = JSON.parse(fs.readFileSync(ROOT + 'catalog/data.json')), RATE = JSON.parse(fs.readFileSync(ROOT + 'catalog/rates.json')).USD;
+const by = (a) => DATA.find((d) => d.a === a), uah = (v) => Math.round(v * RATE / 10) * 10, num = (t) => +String(t).replace(/\D/g, '');
+const br = await (KIND === 'iphone' ? webkit : chromium).launch();
+const opt = KIND === 'mobile' ? devices['Pixel 7'] : KIND === 'iphone' ? devices['iPhone 14'] : { viewport: { width: 1400, height: 900 } };
+const MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml', txt: 'text/plain', pdf: 'application/pdf', webmanifest: 'application/json' };
+
+let last, data = DATA, drop = 0;   // drop: скільки відповідей сервера «загубити» після збереження
+async function client(ls = {}) {
+  const c = await br.newContext({ ...opt, serviceWorkers: 'block', locale: 'uk-UA' });
+  await c.route('**/*', async (rt) => {
+    const rq = rt.request(), u = new URL(rq.url());
+    if (u.hostname.endsWith('.workers.dev')) {
+      if (rq.method() === 'OPTIONS') { const r = await b.call(u.pathname, { method: 'OPTIONS' }); return rt.fulfill({ status: 200, headers: Object.fromEntries(r.headers) }); }
+      const r = await b.call(u.pathname, { method: rq.method(), body: rq.postData() || undefined, headers: { Origin: SITE } });
+      if (drop && u.pathname === '/lead') { drop--; return rt.abort(); }
+      return rt.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: await r.text() });
+    }
+    if (u.hostname === 'connect.facebook.net') return rt.fulfill({ contentType: 'text/javascript', body: 'window.FB=window.fbq.queue.map(a=>[].slice.call(a));window.fbq.callMethod=function(){window.FB.push([].slice.call(arguments))};' });
+    if (u.origin !== SITE) return rt.abort();
+    if (u.pathname === '/catalog/data.json' && data !== DATA) return rt.fulfill({ contentType: MIME.json, body: JSON.stringify(data) });
+    let f = ROOT + decodeURIComponent(u.pathname).replace(/^\//, ''); if (f.endsWith('/')) f += 'index.html';
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return /\.(jpg|png|webp)$/.test(f) ? rt.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#ddd"/></svg>' }) : rt.fulfill({ status: 404, body: '' });
+    return rt.fulfill({ contentType: MIME[f.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(f) });
+  });
+  await c.addInitScript((s) => { if (location.hostname === 'accenter.agency' && !sessionStorage.seed) { sessionStorage.seed = 1; for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); } }, ls);
+  const p = last = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.setDefaultTimeout(15000);
+  return p;
+}
+const go = async (p, u) => { await p.goto(SITE + u, { waitUntil: 'load' }); if (u.startsWith('/catalog/?') || u === '/catalog/') await ready(p); };
+const ready = (p) => p.waitForFunction(() => document.querySelector('.fvi,.sth,article.c.t,#favp'));
+const cart = async (p) => { await go(p, '/catalog/?fav'); return rows(p); };
+const rows = (p) => p.$$eval('.fvi', (x) => x.map((f) => ({ a: f.dataset.a, s: f.querySelector('.fvs') ? f.querySelector('.fvs').value : (f.querySelectorAll('.fva')[1] || {}).textContent || '', c: f.querySelector('.fvc') ? f.querySelector('.fvc').value : '', q: +(f.querySelector('.fvq span') || {}).textContent, pr: (f.querySelector('.fvpr') || {}).textContent || '', w: (f.querySelector('.fvw') || {}).textContent || '' })));
+const total = async (p) => num((await p.$('.ftot b')) ? await p.textContent('.ftot b') : '0');
+const card = (p, a) => go(p, `/catalog/m/${a}/`);
+const pick = (p, k, t) => p.locator(`.vsel[data-k="${k}"] button`, { hasText: new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') }).click();
+const on = (p, k) => p.textContent(`.vsel[data-k="${k}"] button.on`);
+const ev = (p) => p.evaluate(() => (window.dataLayer || []).map((x) => x.event ? 'dl:' + x.event : x[0] === 'event' ? (x[1] === 'conversion' ? 'ads:' + x[2].send_to : 'ga:' + x[1]) : '').filter(Boolean));
+const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.waitForTimeout(400); const i = await p.screenshot({ path: `${SHOTS}/${KIND}-${n}.jpg`, type: 'jpeg', quality: 60, scale: KIND === 'desktop' ? 'css' : 'device' }); if (process.env.SHOT_LOG) console.log(`ЗНІМОК ${KIND}-${n} ${i.toString('base64')}`); } };
+const T = {};
+
+T['розмір не підміняється (пункт 1 аудиту)'] = async () => {
+  const p = await client(), W = [['SB-01001', '160 см', 1], ['SB-02006', '160×40×90 см', 2], ['CT-01001', '120×120×30 см', 2]];
+  for (const [a, s] of W) { await card(p, a); await pick(p, 'i', s); await p.click('.mfav'); }
+  let r = await cart(p); const want = W.map((x) => x[0] + x[1]).sort().join(), got = (r) => r.map((x) => x.a + x.s).sort().join(), t0 = await total(p);
+  ok('три моделі лежать із вибраним розміром', got(r) === want, r);
+  ok('сума морем збігається з цінами каталогу', t0 === W.reduce((t, [a, , i]) => t + uah(by(a).ps[i][0]), 0), t0);
+  for (const [a, s] of W) {
+    await card(p, a); await p.goto(SITE + '/catalog/?fav'); await ready(p);
+    await p.click(`.fvi[data-a="${a}"] .fvx`); await p.goBack({ waitUntil: 'load' });
+    ok(`${a}: прибрали, «Назад», на картці далі ${s}`, await on(p, 'i') === s && /\+ У кошик/.test(await p.textContent('.mfav')), await on(p, 'i'));
+    await p.click('.mfav');
+  }
+  r = await cart(p); ok('додали знову: ті самі розміри й сума', got(r) === want && await total(p) === t0, r);
+  await p.click('[data-dm=r]'); const rail = await total(p); ok('сума залізницею за тими самими розмірами', rail === W.reduce((t, [a, , i]) => t + uah(by(a).p[i][1]), 0), rail);
+  await p.reload(); await ready(p); ok('після перезавантаження та сама доставка й сума', await total(p) === rail && got(await rows(p)) === want);
+  await card(p, 'SB-01001'); await pick(p, 'i', '140 см');
+  ok('глянули інший розмір на картці: кошик не змінився', /\+ У кошик/.test(await p.textContent('.mfav')) && got(await cart(p)) === want);
+  ok('без помилок на сторінці', !p.errs.length, p.errs); await p.context().close();
+};
+
+T['оновлення каталогу не міняє вибраного'] = async () => {
+  const p = await client();
+  for (const [a, s] of [['SB-01001', '160 см'], ['SB-02006', '160×40×90 см'], ['CT-01001', '120×120×30 см'], ['CN-12007', '']]) { await card(p, a); if (s) await pick(p, 'i', s); await p.click('.mfav'); }
+  data = structuredClone(DATA).filter((d) => d.a !== 'CN-12007'); const f = (a) => data.find((d) => d.a === a);
+  f('SB-01001').p.unshift(['100 см', 1000, 1000]); f('SB-01001').ps.unshift([900, 900]);            // новий розмір на початку
+  f('SB-02006').p.reverse(); f('SB-02006').ps.reverse();                                             // інший порядок
+  f('CT-01001').p.pop(); f('CT-01001').ps.pop();                                                     // розміру більше нема
+  const r = await cart(p), g = (a) => r.find((x) => x.a === a);
+  ok('новий розмір у списку: лишився 160 см', g('SB-01001').s === '160 см' && num(g('SB-01001').pr.split('₴')[0]) === uah(by('SB-01001').ps[1][0]), g('SB-01001'));
+  ok('інший порядок: лишився 160 см', g('SB-02006').s === '160×40×90 см' && num(g('SB-02006').pr.split('₴')[0]) === uah(by('SB-02006').ps[2][0]), g('SB-02006'));
+  ok('розмір зник: сказано прямо, ціни нема', /120×120×30.*вже нема/.test(g('CT-01001').w) && !g('CT-01001').pr, g('CT-01001'));
+  ok('моделі нема: сказано прямо', /вже нема в каталозі/.test(g('CN-12007').w), g('CN-12007'));
+  ok('сума лише за чинними варіантами', await total(p) === uah(by('SB-01001').ps[1][0]) + uah(by('SB-02006').ps[2][0]));
+  await p.selectOption('.fvi[data-a="CT-01001"] .fvs', '90×90×30 см'); ok('обрали інший розмір: ціна є', num((await rows(p)).find((x) => x.a === 'CT-01001').pr.split('₴')[0]) === uah(by('CT-01001').ps[0][0]));
+  data = DATA; await p.context().close();
+};
+
+T['старі кошики переносяться'] = async () => {
+  const p = await client({ accFav: ['SB-01001', 'SB-02006', 'CT-01001', 'CH-02016'], accFavQ: { 'SB-01001': { i: 1, q: 1 }, 'SB-02006': { i: 7, q: 1 }, 'CH-02016': { i: 1, c: 2, q: 1 }, 'CT-12082': { i: 0, q: 1 } } });
+  await go(p, '/'); ok('лічильник у шапці той самий', await p.textContent('#axkn') === '4');
+  await card(p, 'SB-01001'); ok('картка знає, що в кошику 160 см', await on(p, 'i') === '160 см' && /✓/.test(await p.textContent('.mfav')));
+  const r = await cart(p), g = (a) => r.find((x) => x.a === a);
+  ok('усі чотири моделі на місці, по одній', r.length === 4 && r.every((x) => x.q === 1), r);
+  ok('розмір і колір ті самі', g('SB-01001').s === '160 см' && g('CH-02016').s === by('CH-02016').p[1][0] && g('CH-02016').c === by('CH-02016').o[2], r);
+  ok('розмір не вибирали: найдешевший, як у каталозі', g('CT-01001').s === '90×90×30 см');
+  ok('невідомий номер: просимо обрати, не підставляємо', /Оберіть розмір/.test(g('SB-02006').w) && !g('SB-02006').pr, g('SB-02006'));
+  ok('«Обране» порожнє, старе сховище не стерто', await p.evaluate(() => !localStorage.accLike && JSON.parse(localStorage.accFavQ)['SB-01001'].i === 1));
+  await p.reload(); await ready(p); ok('після перезавантаження нічого не подвоїлось', (await rows(p)).length === 4);
+  await p.context().close();
+};
+
+T['кількість, видалення, підсумок'] = async () => {
+  const p = await client(); await card(p, 'SB-01001'); await pick(p, 'i', '160 см'); await p.click('.mfav'); await pick(p, 'i', '140 см'); await p.click('.mfav');
+  let r = await cart(p); ok('два розміри однієї моделі: два рядки', r.length === 2 && await p.textContent('#axkn') === '2', r);
+  const q = (s) => p.locator('.fvi').filter({ has: p.locator(`option[selected][value="${s}"]`) }), sea = by('SB-01001').ps.map((x) => uah(x[0])), rail = by('SB-01001').p.map((x) => uah(x[1]));
+  await q('160 см').locator('[data-q="1"]').click(); await q('160 см').locator('[data-q="1"]').click();
+  r = await rows(p); ok('3 шт.: ціна за штуку й за рядок', r.find((x) => x.s === '160 см').q === 3 && r.find((x) => x.s === '160 см').pr.replace(/\s/g, '').includes(String(sea[1] * 3)), r);
+  ok('разом морем', await total(p) === sea[1] * 3 + sea[0], await total(p));
+  const dm = await p.$$eval('.dmt button small', (x) => x.map((y) => +y.textContent.replace(/\D/g, ''))); ok('обидві суми видно на перемикачі', dm[0] === rail[1] * 3 + rail[0] && dm[1] === sea[1] * 3 + sea[0], dm);
+  await p.click('[data-dm=r]'); ok('разом залізницею', await total(p) === rail[1] * 3 + rail[0]);
+  if (KIND !== 'desktop') { await p.locator('.fvl').scrollIntoViewIfNeeded(); await p.evaluate(() => scrollTo(0, document.querySelector('.fvl').getBoundingClientRect().top + scrollY - 190)); } await shot(p, 'koshyk');
+  await p.reload(); await ready(p); ok('кількість пам\'ятається', (await rows(p)).find((x) => x.s === '160 см').q === 3);
+  await q('160 см').locator('.fvs').selectOption('140 см'); r = await rows(p); ok('поміняли 160 на 140, що вже є: один рядок, 4 шт.', r.length === 1 && r[0].q === 4, r);
+  for (let i = 0; i < 3; i++) await p.click('[data-q="-1"]'); ok('менше однієї не буває', (await rows(p))[0].q === 1 && await p.isDisabled('[data-q="-1"]'));
+  await p.click('.fvx'); ok('прибрали останнє: кошик порожній', /Кошик порожній/.test(await p.textContent('#favp')) && await p.isHidden('#axkn'));
+  for (const c of ['USD', 'EUR']) { await p.evaluate((c) => localStorage.setItem('accCur', JSON.stringify(c)), c); await card(p, 'CH-02016'); await pick(p, 'i', by('CH-02016').p[1][0]); if (c === 'USD') await p.click('.mfav'); await cart(p); if (c === 'USD') await p.click('[data-q="1"]');
+    const u = await p.textContent('.fvpr'), m = u.match(/[$€][\d\s\u00a0]+/g).map(num); ok(`${c}: рядок = ціна × 2 = разом`, m[0] * 2 === m[1] && m[1] === await total(p), u); }
+  ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
+T['«Обране» окремо від кошика'] = async () => {
+  const p = await client(); await go(p, '/catalog/komody/');
+  const H = (a) => p.locator(`.hl[data-a="${a}"], .hl[data-l="${a}"]`).first();
+  await H('SB-01001').click(); ok('сердечко в категорії: в обраному 1, кошик порожній', await p.textContent('.axh2 span') === '1' && await p.isHidden('#axkn') && await H('SB-01001').getAttribute('aria-pressed') === 'true');
+  await p.locator('.hf[data-a="SB-01001"]').click(); ok('кошик окремо', await p.textContent('#axkn') === '1' && await p.textContent('.axh2 span') === '1'); await shot(p, 'katehoriia');
+  await card(p, 'CH-02016'); await H('CH-02016').click(); ok('сердечко на картці', await p.textContent('.axh2 span') === '2' && /\+ У кошик/.test(await p.textContent('.mfav'))); await shot(p, 'kartka');
+  await go(p, '/catalog/'); await p.fill('#q', 'Мілано'); await p.waitForSelector('article[data-a="SB-01001"]'); ok('у каталозі сердечко вже стоїть', await H('SB-01001').getAttribute('aria-pressed') === 'true');
+  await go(p, '/catalog/?like'); ok('сторінка «Обране»: обидві моделі', (await p.$$eval('#main article', (x) => x.map((y) => y.dataset.a).sort().join())) === 'CH-02016,SB-01001'); await shot(p, 'obrane');
+  await H('SB-01001').click(); ok('прибрали з обраного: у кошику лишилась', await p.locator('#main article').count() === 1 && await p.textContent('#axkn') === '1');
+  await p.locator('article[data-a="CH-02016"] .fav').click(); ok('з обраного в кошик', await p.textContent('#axkn') === '2');
+  await p.reload(); await ready(p); ok('після перезавантаження лишаємось в обраному', await p.locator('#main article').count() === 1 && /Обране/.test(await p.textContent('#banner')));
+  await H('CH-02016').click(); ok('порожнє «Обране» пояснює, що робити', /В обраному поки нічого/.test(await p.textContent('#main')));
+  ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
+T['«Назад» і перезавантаження в каталозі'] = async () => {
+  const p = await client(); await go(p, '/catalog/'); await p.fill('#q', 'комод'); await p.waitForFunction(() => /Комоди/.test(document.querySelector('#main h2').textContent));
+  const n = await p.locator('#main article').count(); const t = p.locator('#main article').nth(5), a = await t.getAttribute('data-a'); await t.locator('.fav').click();
+  await p.locator('#ffab').click(); await p.waitForSelector('.fvi'); ok('кошик має свою адресу', p.url().endsWith('/catalog/?fav'));
+  await p.goBack(); await p.waitForSelector('#main article'); ok('«Назад»: той самий пошук і список', await p.inputValue('#q') === 'комод' && await p.locator('#main article').count() >= Math.min(n, 40), await p.locator('#main article').count());
+  await p.goForward(); await p.waitForSelector('.fvi'); ok('«Вперед»: знову кошик', (await rows(p))[0].a === a);
+  await p.click('.fvx'); await p.goBack(); await p.waitForSelector(`article[data-a="${a}"]`); ok('прибрали й повернулись: кнопка «+ У кошик»', /\+ У кошик/.test(await p.locator(`article[data-a="${a}"] .fav`).textContent()));
+  ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
+const fill = async (p, name) => { await p.click('#fsend'); await p.fill('#lf [name=name]', name); await p.fill('#lf [name=phone]', '+38 000 000 00 00'); await p.check('#lf [name=agree]'); };
+T['покупець: комод → обране → світло → столик → кошик → заявка → CRM → сповіщення'] = async () => {
+  b.reset(); const p = await client(); await go(p, '/');
+  await p.click('.axb'); ok('меню відкривається, є «Обране» і «Кошик»', await p.locator('.axp a[href="/catalog/?like"]').isVisible() && await p.locator('.axp a[href="/catalog/?fav"]').isVisible());
+  await p.locator('.axp summary', { hasText: 'Корпусні меблі' }).click(); await p.locator('.axp a[href="/catalog/komody/"]').click(); await p.waitForLoadState('load');
+  await p.locator('.hl[data-a="SB-01001"]').click(); await p.locator('article.c a[href="/catalog/m/SB-01001/"]').first().click(); await p.waitForURL('**/SB-01001/'); await pick(p, 'i', '160 см'); await p.click('.mfav');
+  await go(p, '/catalog/svitylnyky/'); const lamp = await p.locator('.hf').first().getAttribute('data-a'); await p.locator('.hf').first().click();
+  await go(p, '/catalog/'); await p.fill('#q', 'CT-01001'); await p.locator('article[data-a="CT-01001"] a.nm').click(); await p.waitForURL('**/CT-01001/'); await pick(p, 'i', '120×120×30 см'); await p.click('.mfav');
+  await cart(p); await p.locator('.fvi[data-a="CT-01001"] [data-q="1"]').click(); const tot = await total(p);
+  await fill(p, 'TEST покупець'); drop = 1; await p.click('#lfb'); await p.waitForFunction(() => document.getElementById('lfe').textContent); ok('зв\'язок обірвався після збереження: людина бачить, що треба повторити', /Не вдалося/.test(await p.textContent('#lfe')));
+  await p.click('#lfb'); await p.waitForSelector('#lfok:not([hidden])'); await shot(p, 'zaiavka');
+  const L = await b.leads(), x = L[0], g = (a) => x.items.find((i) => i.a === a);
+  ok('у панелі одна заявка попри повтор', L.length === 1, L.length);
+  ok('у заявці всі моделі, розміри, кількість', x.items.length === 3 && g('SB-01001').l === '160 см' && g('CT-01001').l === '120×120×30 см' && g('CT-01001').q === 2 && !!g(lamp), x.items);
+  ok('сума, доставка й контакти', num(x.tot) === tot && x.dm === 'морем' && x.phone === '+38 000 000 00 00', x);
+  ok('одне сповіщення в Телеграм', b.tgSent.length === 1 && b.tgSent[0].includes('×2'), b.tgSent);
+  const e = await ev(p); ok('TEST: конверсій нема', e.includes('ga:test_lead') && !e.some((y) => /^ads:|generate_lead|lead_submit/.test(y)), e);
+  ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
+T['справжня заявка рахується рівно раз'] = async () => {
+  b.reset(); const p = await client(); await card(p, 'SB-01001'); await p.click('.mfav'); await cart(p); await fill(p, 'Олена'); await p.dblclick('#lfb'); await p.waitForSelector('#lfok:not([hidden])');
+  let e = (await ev(p)).filter((x) => /^ads:|generate_lead|lead_submit/.test(x)); ok('кошик: по одній події Ads, GA4 і dataLayer, заявка одна', e.length === 3 && new Set(e).size === 3 && (await b.leads()).length === 1, e);
+  await card(p, 'SB-01001'); await p.click('.alo'); await p.fill('.alf [name=name]', 'Тестова Марія'); await p.fill('.alf [name=phone]', '0501112233'); await p.click('.alb'); await p.waitForSelector('.alok:not([hidden])');
+  e = (await ev(p)).filter((x) => /^ads:|generate_lead|lead_submit/.test(x)); ok('форма на картці: так само, прізвище «Тестова» не є тестом', e.length === 3 && new Set(e).size === 3, e);
+  await go(p, '/'); await p.click('.alo'); await p.fill('.alf [name=name]', 'ТЕСТ форма'); await p.fill('.alf [name=phone]', '0501112233'); await p.click('.alb'); await p.waitForSelector('.alok:not([hidden])');
+  e = await ev(p); ok('форма на головній, ТЕСТ: конверсій нема', !e.some((x) => /^ads:|generate_lead|lead_submit|lead_sent/.test(x)), e); await p.context().close();
+};
+
+T['дизайнер: анкета → гайд → CRM → сповіщення'] = async () => {
+  b.reset(); const send = async (name, meta) => { const p = await client(); await go(p, '/designers/?utm_source=ig&fbclid=TestClickId_12345'); await p.waitForSelector('#partner-submit:not([disabled])');
+    await p.fill('#partner-native-form [name=name]', name); await p.fill('#partner-native-form [name=phone]', '+380000000000'); await p.fill('#partner-native-form [name=city]', 'Львів'); await p.selectOption('#partner-native-form [name=role]', 'designer');
+    await p.check('[name=operationalConsent]'); if (meta) await p.check('[name=marketingConsent]'); await p.click('#partner-submit'); await p.waitForSelector('#partner-success:not([hidden])'); await p.waitForTimeout(500); return p; };
+  let p = await send('TEST дизайнер', true); await p.locator('#partner-success').scrollIntoViewIfNeeded(); await shot(p, 'anketa');
+  const href = await p.getAttribute('#partner-success .pn-download', 'href'), pdf = fs.readFileSync(ROOT + href.slice(1)); ok('після анкети є гайд, файл справжній PDF', pdf.subarray(0, 5).toString() === '%PDF-' && pdf.length > 1e5, href);
+  const L = await b.leads(); ok('одна заявка дизайнера в панелі', L.length === 1 && L[0].kind === 'designer' && L[0].city === 'Львів' && L[0].attribution.source === 'instagram', L);
+  ok('одне сповіщення', b.tgSent.length === 1 && /Анкета дизайнера/.test(b.tgSent[0]));
+  let e = await ev(p), fb = await p.evaluate(() => window.FB || null); ok('TEST: ні Ads, ні GA4, ні Meta, навіть зі згодою', !e.some((x) => /^ads:|generate_lead/.test(x)) && !fb, { e, fb }); await p.context().close();
+  p = await send('Олена', false); e = (await ev(p)).filter((x) => /^ads:|generate_lead/.test(x)); fb = await p.evaluate(() => window.FB || null); ok('справжня без згоди Meta: Ads і GA4 по разу, Meta нічого', e.length === 2 && !fb, { e, fb }); await p.context().close();
+  p = await send('Олена', true); fb = await p.evaluate(() => window.FB || null); const lead = (fb || []).filter((x) => x.includes('Lead')); ok('справжня зі згодою: один Lead у Meta', lead.length === 1, fb);
+  ok('у Meta не йдуть ім\'я, телефон, місто', !/Олена|380|Львів/.test(JSON.stringify(fb)) && !/Олена|380|Львів/.test(p.url())); await p.context().close();
+};
+
+T['пошук, фільтри, кнопки'] = async () => {
+  const p = await client(); await go(p, '/catalog/'); await p.click('#fbtn'); await p.locator('#fr .chip', { hasText: 'Спальня' }).click(); await p.click('#fdone'); await p.waitForFunction(() => document.querySelector('#main article'));
+  ok('фільтр «Спальня»', (await p.$$eval('#main h2', (x) => x.map((y) => y.textContent))).every((t) => !/Обідні|Сантехніка/.test(t)) && /1/.test(await p.textContent('#fcnt')));
+  await p.click('#fbtn'); await p.click('#freset'); await p.click('#fdone'); await p.fill('#q', 'йййй'); await p.waitForFunction(() => /Нічого не знайдено/.test(document.getElementById('main').textContent)); ok('порожній пошук пояснює', true);
+  await p.fill('#q', 'SB-01001'); await p.waitForFunction(() => document.querySelectorAll('#main article').length === 1); ok('пошук за артикулом', true);
+  await p.locator('.cur [data-c=USD]').click(); ok('валюта $', /\$/.test(await p.textContent('.tp'))); await p.locator('.askb').click(); ok('«Запитати» відкриває контакти', await p.isVisible('#sheet')); await p.click('#shx');
+  for (const u of ['/ru/catalog/komody/', '/stil/loft/', '/materialy/', '/vidguky/', '/dostavka/', '/interier/', '/faq/', '/404.html']) { await go(p, u); ok(`${u}: шапка має «Обране» і кошик`, await p.locator('.axh2').count() === 1 && await p.locator('.axk').count() === 2); }
+  await go(p, '/ru/catalog/komody/'); ok('російська сторінка: підпис російською', await p.getAttribute('.axh2', 'aria-label') === 'Избранное');
+  ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
+T['усі моделі каталогу: останній розмір і колір'] = async () => {
+  const L = DATA.map((d) => ({ a: d.a, s: d.p.at(-1)[0], c: d.o.length > 1 ? d.o.at(-1) : '', q: 1 }));
+  const p = await client({ accCart: L, accFav: L.map((l) => l.a) }); p.setDefaultTimeout(60000); const r = await cart(p), bad = r.filter((x, i) => { const d = by(x.a), v = d.p.at(-1), sea = d.ps.at(-1)[0]; return x.s !== v[0] || x.c !== L[i].c || (v[1] == null ? !/запитом/.test(x.pr) : num(x.pr.split('₴')[0]) !== uah(sea)); });
+  ok(`${DATA.length} моделей: розмір, колір і ціна ті самі`, r.length === DATA.length && !bad.length, bad.slice(0, 5));
+  ok('сума всіх рядків', await total(p) === DATA.reduce((t, d) => t + (d.p.at(-1)[1] == null ? 0 : uah(d.ps.at(-1)[0])), 0));
+  const q = await client({ accFav: DATA.map((d) => d.a), accFavQ: Object.fromEntries(DATA.map((d) => [d.a, { i: d.p.length - 1, c: Math.max(0, d.o.length - 1), q: 1 }])) }); q.setDefaultTimeout(60000);
+  const o = await cart(q); ok('те саме зі старого кошика з номерами', o.length === DATA.length && o.every((x, i) => x.s === L[i].s && x.c === L[i].c), o.filter((x, i) => x.s !== L[i].s).slice(0, 5));
+  await p.context().close(); await q.context().close();
+};
+
+const scan = 'усі моделі каталогу: останній розмір і колір';
+for (const [n, f] of Object.entries(T)) {
+  if ((n === scan) !== (KIND === 'scan')) continue;
+  console.log('— ' + n); data = DATA; drop = 0;
+  try { await f(); } catch (e) { ok(n + ': не дійшла до кінця', false, String(e.message).split('\n').slice(0, 14).join(' | ') + ' | ' + last.url() + ' | ' + last.errs.join(' | ')); await shot(last, 'pomylka-' + n.replace(/[^а-яіїєґa-z0-9]+/gi, '-').slice(0, 30)).catch(() => {}); }
+}
+await br.close(); process.exit(ok.end() ? 1 : 0);
