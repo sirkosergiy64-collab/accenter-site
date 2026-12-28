@@ -411,8 +411,11 @@ function banner(){
 if($('nwl'))$('nwl').onclick=()=>setView({kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))});
 function saveFav(){ls.set('accFav',[...FAV]);$('favn').textContent=FAV.size;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').textContent='Кошик · '+FAV.size;fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
 let FQ=ls.get('accFavQ',{});
-let DM=ls.get('accDM','r');
-const fq=a=>FQ[a]||(FQ[a]={i:0,q:1});
+/* У списку видно найнижчу ціну, вона морем: у кошик іде та сама доставка й той самий розмір, доки людина не вибере інше (28.12.2026) */
+let DM=ls.get('accDM','s');
+const lowi=a=>{const d=DATA.find(x=>x.a===a);if(!d)return 0;const v=d.p.map((r,i)=>r[1]==null?Infinity:Math.min(r[1],(d.ps&&d.ps[i]&&d.ps[i][0])??Infinity));return Math.max(0,v.indexOf(Math.min(...v)))};
+const dmText=()=>DM==='s'?'морем, 2–2,5 місяця':'залізницею, 30–40 днів';
+const fq=a=>FQ[a]||(FQ[a]={i:lowi(a),q:1});
 const clr=d=>d.o&&d.o.length>1?d.o[Math.min(fq(d.a).c||0,d.o.length-1)]:'';
 function favItems(){return [...FAV].map(a=>DATA.find(d=>d.a===a)).filter(Boolean)}
 function favLine(d,n){const s=fq(d.a),i=n==null?Math.min(s.i,d.p.length-1):n,r=d.p[i]||[null,null,null];let lo=r[1]==null?null:r[1],hi=r[2],sea=false;if(DM==='s'&&lo!=null&&d.ps&&d.ps[i]&&d.ps[i][0]!=null&&d.ps[i][0]<lo){lo=d.ps[i][0];hi=d.ps[i][1];sea=true}return{r,q:1,lo,hi,from:lo!=null&&hi!=null&&lo!==hi,sea}}
@@ -422,7 +425,7 @@ function favPanel(){
   let tot=0,req=0,from=false,qn=0;
   const rows=it.map(d=>{const L=favLine(d);qn+=L.q;if(L.lo==null)req++;else{tot+=L.lo;if(L.from)from=true}
     const opts=d.p.map((r,i)=>`<option value="${i}"${i===fq(d.a).i?' selected':''}>${esc(r[0])}${r[1]==null?'':' — '+(o=>price(o.lo,o.hi))(favLine(d,i))}</option>`).join('');
-    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${d.o&&d.o.length>1?`<select class="fvc" aria-label="Колір" style="margin-top:6px">${d.o.map((o,i)=>`<option value="${i}"${i===(fq(d.a).c||0)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:''}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}</div>`}</div><button class="fvh fvx" aria-label="Прибрати з кошика"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('');
+    return `<div class="fvi" data-a="${esc(d.a)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${d.p.length>1?`<select class="fvs" aria-label="Розмір">${opts}</select>`:`<div class="fva">${esc(d.p[0]?d.p[0][0]:'')}</div>`}${d.o&&d.o.length>1?`<select class="fvc" aria-label="Колір" style="margin-top:6px">${d.o.map((o,i)=>`<option value="${i}"${i===(fq(d.a).c||0)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:''}${L.lo==null?'':`<div class="fvpr">${(L.from?'від ':'')+one(L.lo)}<small>${dmText()}</small></div>`}</div><button class="fvh fvx" aria-label="Прибрати з кошика"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('');
   return `${vizBlock(it)}<div class="fvl">${rows}</div>
   <div class="ftot"><div><small>${pl(it.length,'модель','моделі','моделей')}</small><div class="dmt" role="group" aria-label="Спосіб доставки"><button data-dm="r" class="${DM==='r'?'on':''}">Залізницею · 30–40 дн.</button><button data-dm="s" class="${DM==='s'?'on':''}">Морем · 2–2,5 міс.</button></div>${tot?`<b>Разом: ${(from?'від ':'')+one(tot)}</b>`:''}<small>${tot?'Ціни з доставкою до Львова. ':''}Точну суму підтвердить менеджер.</small></div><button class="tb g" id="fsend">Надіслати заявку менеджеру</button></div>
   <p class="fnote">Кошик зберігається в цьому браузері. Це не оплата: ви надсилаєте заявку менеджеру, він підтверджує ціни, строки й наявність. Щоб відкрити кошик з іншого пристрою, натисніть «Поділитися добіркою» вгорі.</p>`;
