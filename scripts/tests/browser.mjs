@@ -12,7 +12,7 @@ const br = await (KIND === 'iphone' ? webkit : chromium).launch();
 const opt = KIND === 'mobile' ? devices['Pixel 7'] : KIND === 'iphone' ? devices['iPhone 14'] : { viewport: { width: 1400, height: 900 } };
 const MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml', txt: 'text/plain', pdf: 'application/pdf', webmanifest: 'application/json' };
 
-let data = DATA, drop = 0;   // drop: скільки відповідей сервера «загубити» після збереження
+let last, data = DATA, drop = 0;   // drop: скільки відповідей сервера «загубити» після збереження
 async function client(ls = {}) {
   const c = await br.newContext({ ...opt, serviceWorkers: 'block', locale: 'uk-UA' });
   await c.route('**/*', async (rt) => {
@@ -31,7 +31,7 @@ async function client(ls = {}) {
     return rt.fulfill({ contentType: MIME[f.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
   await c.addInitScript((s) => { if (location.hostname === 'accenter.agency' && !sessionStorage.seed) { sessionStorage.seed = 1; for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); } }, ls);
-  const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.setDefaultTimeout(15000);
+  const p = last = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.setDefaultTimeout(15000);
   return p;
 }
 const go = async (p, u) => { await p.goto(SITE + u, { waitUntil: 'load' }); if (u.startsWith('/catalog/?') || u === '/catalog/') await ready(p); };
@@ -175,7 +175,7 @@ T['дизайнер: анкета → гайд → CRM → сповіщення'
     await p.fill('#partner-native-form [name=name]', name); await p.fill('#partner-native-form [name=phone]', '+380000000000'); await p.fill('#partner-native-form [name=city]', 'Львів'); await p.selectOption('#partner-native-form [name=role]', 'designer');
     await p.check('[name=operationalConsent]'); if (meta) await p.check('[name=marketingConsent]'); await p.click('#partner-submit'); await p.waitForSelector('#partner-success:not([hidden])'); await p.waitForTimeout(500); return p; };
   let p = await send('TEST дизайнер', true); await p.locator('#partner-success').scrollIntoViewIfNeeded(); await shot(p, 'anketa');
-  const href = await p.getAttribute('.pn-download', 'href'), pdf = fs.readFileSync(ROOT + href.slice(1)); ok('після анкети є гайд, файл справжній PDF', pdf.subarray(0, 5).toString() === '%PDF-' && pdf.length > 1e5, href);
+  const href = await p.getAttribute('#partner-success .pn-download', 'href'), pdf = fs.readFileSync(ROOT + href.slice(1)); ok('після анкети є гайд, файл справжній PDF', pdf.subarray(0, 5).toString() === '%PDF-' && pdf.length > 1e5, href);
   const L = await b.leads(); ok('одна заявка дизайнера в панелі', L.length === 1 && L[0].kind === 'designer' && L[0].city === 'Львів' && L[0].attribution.source === 'instagram', L);
   ok('одне сповіщення', b.tgSent.length === 1 && /Анкета дизайнера/.test(b.tgSent[0]));
   let e = await ev(p), fb = await p.evaluate(() => window.FB || null); ok('TEST: ні Ads, ні GA4, ні Meta, навіть зі згодою', !e.some((x) => /^ads:|generate_lead/.test(x)) && !fb, { e, fb }); await p.context().close();
@@ -209,6 +209,6 @@ const scan = 'усі моделі каталогу: останній розмі�
 for (const [n, f] of Object.entries(T)) {
   if ((n === scan) !== (KIND === 'scan')) continue;
   console.log('— ' + n); data = DATA; drop = 0;
-  try { await f(); } catch (e) { ok(n + ': не дійшла до кінця', false, String(e.message).split('\n').slice(0, 6).join(' | ')); }
+  try { await f(); } catch (e) { ok(n + ': не дійшла до кінця', false, String(e.message).split('\n').slice(0, 14).join(' | ') + ' | ' + last.url() + ' | ' + last.errs.join(' | ')); await shot(last, 'pomylka-' + n.replace(/[^а-яіїєґa-z0-9]+/gi, '-').slice(0, 30)).catch(() => {}); }
 }
 await br.close(); process.exit(ok.end() ? 1 : 0);
