@@ -68,6 +68,10 @@ const run = async (tag, vp, bf) => {
   await p.locator('.pgm button').click(); await p.locator('main article.c a.tl').nth(66).scrollIntoViewIfNeeded(); await p.waitForTimeout(200); const h = await p.locator('main article.c a.tl').nth(66).getAttribute('href'), s0 = await top(h.split('/')[3]);
   await p.locator('main article.c a.tl').nth(66).click(); await p.waitForURL('**/m/**'); await p.goBack({ waitUntil: 'load' }); await p.waitForTimeout(900); const s1 = await top(h.split('/')[3]);
   ok('сторінка категорії, «Назад»: та сама кількість і місце', await cnt() === 80 && Math.abs(s1 - s0) < 6, `${await cnt()}, зсув ${s1 - s0} px`);
+  // браузер сам місце не відновив (так буває в Safari): сторінка ставить картку, де вона була
+  await p.goto('about:blank'); await open('/catalog/svitylnyky/'); await p.evaluate(() => { history.scrollRestoration = 'manual' }); await p.locator('.pgm button').click(); await p.locator('main article.c a.tl').nth(66).scrollIntoViewIfNeeded(); await p.waitForTimeout(200); const s2 = await top(h.split('/')[3]);
+  await p.locator('main article.c a.tl').nth(66).click(); await p.waitForURL('**/m/**'); await p.goBack({ waitUntil: 'load' }); await p.waitForTimeout(1000); const s3 = await top(h.split('/')[3]);
+  ok('сторінка категорії, «Назад» без допомоги браузера: те саме місце', await cnt() === 80 && Math.abs(s3 - s2) < 6, `${await cnt()}, зсув ${s3 - s2} px`);
   await open('/ru/catalog/svitylnyky/'); ok('російська сторінка: кнопка російською', (await p.locator('.pgm').innerText()).includes('Показать ещё 40'));
   ok('ширина без прокрутки вбік', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   ok('без помилок у коді', !er.length, er.join(' | ')); await b.close();
