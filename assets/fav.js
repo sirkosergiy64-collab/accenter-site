@@ -16,7 +16,8 @@
   css.textContent = `
 .c,.gal{position:relative}
 .hf,.hl{position:absolute;top:10px;right:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;padding:0}
-.hf{top:60px}
+.c .hf{top:60px}
+article.c.t .hl{width:34px;height:34px;top:8px;right:8px}article.c.t .hf{top:50px}article.c.t .hl svg{width:17px;height:17px}
 .hf svg,.hl svg{width:21px;height:21px;fill:none;stroke:#6b6357;stroke-width:1.8}
 .hf.on svg,.hl.on svg{fill:#C9A063;stroke:#C9A063}`;
   document.head.appendChild(css);
