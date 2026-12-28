@@ -33,6 +33,26 @@
   });
   const mf = document.querySelector('.mfav'), mn = document.querySelector('.mfn');
 
+  /* Розмір і колір на картці (28.12.2026): у кошик іде саме те, що зараз вибрано на сторінці. */
+  const Q = 'accFavQ', sel = mf ? [...document.querySelectorAll('.vsel')] : [];
+  const getQ = () => { try { return JSON.parse(localStorage.getItem(Q) || '{}') || {} } catch (_) { return {} } };
+  const saveSel = () => {
+    if (!sel.length) return;
+    const q = getQ(), s = q[mf.dataset.a] || { i: 0, q: 1 };
+    sel.forEach(x => { const on = x.querySelector('button.on'); if (on) s[x.dataset.k] = +on.dataset.v });
+    q[mf.dataset.a] = s;
+    try { localStorage.setItem(Q, JSON.stringify(q)) } catch (_) {}
+  };
+  const showSel = () => {   // повернулись «Назад»: показуємо розмір, який зараз у кошику
+    const s = mf && getQ()[mf.dataset.a];
+    if (s) sel.forEach(x => {
+      const v = +(s[x.dataset.k] || 0);
+      if (!x.querySelector('button[data-v="' + v + '"]')) return;
+      x.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+      if (x.dataset.k === 'i') document.querySelectorAll('table.t tbody tr').forEach((r, n) => r.classList.toggle('sel', n === v));
+    });
+  };
+
   const ui = () => {
     const f = get();
     hearts.forEach(b => { const on = f.includes(b.dataset.a); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Прибрати з кошика' : 'Додати в кошик') });
@@ -47,8 +67,8 @@
     if (add) { pill.classList.remove('b'); void pill.offsetWidth; pill.classList.add('b') }
   };
   hearts.forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggle(b.dataset.a) }));
-  if (mf) mf.addEventListener('click', () => toggle(mf.dataset.a));
+  if (mf) mf.addEventListener('click', () => { if (!get().includes(mf.dataset.a)) saveSel(); toggle(mf.dataset.a) });
   addEventListener('storage', e => { if (e.key === K) ui() });
-  addEventListener('pageshow', ui);
+  addEventListener('pageshow', e => { if (e.persisted) showSel(); ui() });
   ui();
 })();

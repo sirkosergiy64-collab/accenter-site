@@ -162,6 +162,7 @@
         try { localStorage.setItem('accLead', JSON.stringify({ name: name, phone: phone })); } catch (_) {}
         f.hidden = true; var ok = box.querySelector('.alok'); ok.querySelector('p').textContent = T.ok(name, j.id); ok.hidden = false;
         box.querySelector('h2').textContent = T.okH;
+        if (/^\s*(тест|test)(?![a-zа-яіїєґ])/i.test(name)) { ev('test_lead'); return; }   // ТЕСТ в імені: наша перевірка, не конверсія
         try { window.dataLayer && dataLayer.push({ event: 'lead_submit', lead_source: 'site_form_' + src, method: VIA }); } catch (_) {}
         try { window.awc && awc('lead'); } catch (_) {}
         ev('generate_lead', { lead_source: 'site_form_' + src, method: VIA, item_id: item ? item.a : undefined });

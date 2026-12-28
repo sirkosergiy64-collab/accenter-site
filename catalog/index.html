@@ -434,12 +434,18 @@ function favText(){
   return `Добрий день! Мене цікавлять моделі з каталогу Accenter:\n${lines.join('\n')}\nДоставка: ${DM==='s'?'морем (2–2,5 місяця)':'залізницею (30–40 днів)'}\nРазом: ${tot?(from?'від ':'')+one(tot):'за запитом'}${req?' (+ '+req+' з ціною за запитом)':''}\nДобірка: ${SITE}?sel=${[...FAV].map(encodeURIComponent).join(',')}`;
 }
 function saveQ(){ls.set('accFavQ',FQ)}
+/* Кошик могли змінити на картці чи в іншій вкладці: беремо свіжий стан, щоб не затерти його старим (28.12.2026) */
+function syncCart(){const f=ls.get('accFav',[]),same=JSON.stringify(f)===JSON.stringify([...FAV]);FAV=new Set(f);FQ=ls.get('accFavQ',{});if(!DATA.length)return;
+  if(VIEW&&VIEW.kind==='fav'){VIEW.set=new Set(FAV);saveFav();render();return}
+  if(same)return;saveFav();document.querySelectorAll('.c[data-a] .fav').forEach(b=>{const on=FAV.has(b.closest('.c').dataset.a);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Прибрати з кошика':'Додати в кошик');b.textContent=on?'✓ У кошику':'+ У кошик'})}
+addEventListener('pageshow',e=>{if(e.persisted)syncCart()});
+addEventListener('storage',e=>{if(e.key==='accFav'||e.key==='accFavQ')syncCart()});
 main.addEventListener('click',e=>{const b=e.target.closest('.dmt button');if(!b)return;DM=b.dataset.dm;ls.set('accDM',DM);render()});
 main.addEventListener('change',e=>{const c=e.target.closest('.fvc');if(c){fq(c.closest('.fvi').dataset.a).c=+c.value;saveQ();render();return}});
 main.addEventListener('change',e=>{const s=e.target.closest('.fvs');if(!s)return;fq(s.closest('.fvi').dataset.a).i=+s.value;saveQ();render()});
 main.addEventListener('click',e=>{
   const fi=e.target.closest('.fvi');if(!fi)return;const a=fi.dataset.a,s=fq(a);
-  if(e.target.closest('.fvh')){FAV.delete(a);delete FQ[a];saveQ();saveFav();VIEW.set=new Set(FAV);render()}
+  if(e.target.closest('.fvh')){FAV.delete(a);saveFav();VIEW.set=new Set(FAV);render()}   // вибраний розмір і колір пам'ятаємо: додадуть знову — буде той самий
 });
 main.addEventListener('click',e=>{if(!e.target.closest('#fsend'))return;$('toast').classList.remove('show');openLead()});
 let LVIA='Дзвінок';
@@ -460,7 +466,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,
   try{const u=await leadUrl();if(!u)throw 0;const r=await fetch(u+'/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,via:LVIA,msg:f.msg.value.trim(),hp:f.hp.value,agree:1,items,tot:tot?(from?'від ':'')+one(tot):'',dm:DM==='s'?'морем':'залізницею',page:location.href.slice(0,200)})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw j.error||r.status;
     ls.set('accLead',{name,phone});f.hidden=true;$('lfokm').textContent='Дякуємо, '+name+'! Менеджер зв’яжеться з вами'+(LVIA==='Дзвінок'?' телефоном':' в '+LVIA)+' найближчим часом. Номер заявки: '+j.id+'.';$('lfok').hidden=false;
-    try{window.dataLayer&&dataLayer.push({event:'lead_submit',items:items.length});window.awc&&awc('lead');window.gtag&&gtag('event','generate_lead',{lead_source:'cart_form',method:LVIA,items:items.length,page_path:location.pathname})}catch(_){}
+    try{if(/^\s*(тест|test)(?![a-zа-яіїєґ])/i.test(name))window.gtag&&gtag('event','test_lead',{page_path:location.pathname});else{window.dataLayer&&dataLayer.push({event:'lead_submit',items:items.length});window.awc&&awc('lead');window.gtag&&gtag('event','generate_lead',{lead_source:'cart_form',method:LVIA,items:items.length,page_path:location.pathname})}}catch(_){}   // ТЕСТ в імені — не конверсія
   }catch(x){er.textContent=x==='limit'?'Забагато спроб. Напишіть нам у Telegram або Viber.':'Не вдалося надіслати. Напишіть нам у Telegram або Viber — список моделей уже скопійовано.';try{navigator.clipboard.writeText(favText())}catch(_){}}
   b.disabled=false;b.textContent='Надіслати заявку'});
 
