@@ -236,7 +236,6 @@ async function lead(body, req, env, o) {
   await kvPut(env, 'lt:' + id, JSON.stringify({ tg: L.tg, e: L.tg ? '' : (st.e || '') }), { expirationTtl: 90 * 86400 }); // чи дійшло в Telegram (окремий ключ: KV не дає двічі писати той самий ключ за секунду)
   return json(o, { ok: 1, id });
 }
-<<<<<<< Updated upstream
 /* Анкета дизайнера з /designers/ (28.12.2026): те саме сповіщення в Telegram, що й для заявок. З 26.12 анкета падала лише в панель. */
 async function partnerTg(env, L) {
   try {
@@ -247,10 +246,7 @@ async function partnerTg(env, L) {
     await kvPut(env, 'lt:' + L.id, JSON.stringify({ tg: ok, e: ok ? '' : (st.e || '') }), { expirationTtl: 90 * 86400 });
   } catch (_) {}   // анкету вже збережено: збій сповіщення не має лякати людину помилкою
 }
-// Статистика сайту (Google Analytics) — лише власник. Дані кладе в KV ключ 'stats' той самий конвеєр, що й панель менеджера.
-=======
 // Статистика сайту (Google Analytics) — лише власник. Дані в KV ключ 'stats' щоранку кладе stats.mjs (з 28.12.2026).
->>>>>>> Stashed changes
 async function stats(body, req, env, o) {
   const role = await member(env, body.code);
   if (!role) return json(o, { error: 'code' }, 403);
