@@ -17,6 +17,11 @@ if(!ev)return;p.page_path=location.pathname;var card=el.closest('article');if(ca
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Каталог дизайнерських меблів з цінами | Accenter</title>
 <link rel="canonical" href="https://accenter.agency/catalog/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Каталог дизайнерських меблів з цінами — Accenter">
+<meta property="og:description" content="Каталог Accenter: авторські меблі з цінами. Доставка в Україну та Європу з фабрик Китаю.">
+<meta property="og:image" content="https://accenter.agency/assets/hero/aqua.jpg">
+<meta property="og:url" content="https://accenter.agency/catalog/">
 <meta name="description" content="Каталог Accenter: авторські меблі з цінами. Доставка в Україну та Європу з фабрик Китаю.">
 <link rel="icon" href="/assets/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -498,7 +503,8 @@ main.addEventListener('click',e=>{
 });
 main.addEventListener('click',e=>{if(!e.target.closest('#fsend'))return;$('toast').classList.remove('show');openLead()});
 let LVIA='Дзвінок';const LMAX=200;   // LMAX: стільки позицій приймає сервер (MAX_LINES у viz/worker.js)
-function openLead(){const f=$('lf');f.hidden=false;$('lfok').hidden=true;$('lfe').textContent='';const it=favItems();$('lfm').textContent=(it.length?'У заявці '+pl(it.length,'модель','моделі','моделей')+'. ':'')+'Залиште ім’я і телефон — менеджер зв’яжеться, підтвердить ціни, строки й наявність. Це ще не оплата.';
+const track=(n,p)=>{try{window.gtag&&gtag('event',n,{page_path:location.pathname,...p})}catch(_){}};   // дії, не конверсії
+function openLead(){const f=$('lf');track('begin_checkout',{lines:favItems().length});f.hidden=false;$('lfok').hidden=true;$('lfe').textContent='';const it=favItems();$('lfm').textContent=(it.length?'У заявці '+pl(it.length,'модель','моделі','моделей')+'. ':'')+'Залиште ім’я і телефон — менеджер зв’яжеться, підтвердить ціни, строки й наявність. Це ще не оплата.';
   const c=ls.get('accLead',{});if(c.name&&!f.name.value)f.name.value=c.name;if(c.phone&&!f.phone.value)f.phone.value=c.phone;if(c.msg&&!f.msg.value)f.msg.value=c.msg;if(c.via&&c.via!==LVIA){const v=[...document.querySelectorAll('.lfv button')].find(x=>x.dataset.v===c.via);if(v)v.click()}$('lfs').hidden=false}
 $('lfx').onclick=$('lfdone').onclick=()=>{$('lfs').hidden=true};
 $('lfs').addEventListener('click',e=>{if(e.target.id==='lfs')$('lfs').hidden=true});
@@ -587,7 +593,7 @@ main.addEventListener('click',e=>{
 main.addEventListener('click',async e=>{
   const pn=e.target.closest('.vzp2');if(pn&&!e.target.closest('.vzt a')){document.querySelectorAll('.vzp2.on').forEach(x=>x!==pn&&x.classList.remove('on'));pn.classList.toggle('on');return}
   const st=e.target.closest('.vzs button');if(st){VIZ_ST=st.dataset.vs;st.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===st));return}
-  if(e.target.closest('#vizgo')){vizRun();return}
+  if(e.target.closest('#vizgo')){if(!VIZ_BUSY)track('open_ai_interior',{lines:favItems().length,style:VIZ_ST});vizRun();return}
   if(e.target.closest('#vizsh')&&VIZ_RES){try{const b=await (await fetch(VIZ_RES)).blob(),f=new File([b],'accenter-interior.png',{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Мій інтер\'єр — Accenter',text:favText()});else{const a=document.createElement('a');a.href=VIZ_RES;a.download='accenter-interior.png';a.click()}}catch(_){}}
 });
 let toastT;

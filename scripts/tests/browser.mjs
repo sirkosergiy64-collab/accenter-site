@@ -238,6 +238,43 @@ T['дизайнер: анкета → гайд → CRM → сповіщення'
   ok('у Meta не йдуть ім\'я, телефон, місто', !/Олена|380|Львів/.test(JSON.stringify(fb)) && !/Олена|380|Львів/.test(p.url())); await p.context().close();
 };
 
+T['сторінка дизайнерів і облік дій (список від 28.12)'] = async () => {
+  b.reset(); let p = await client(); await go(p, '/designers/'); await p.waitForSelector('#partner-submit:not([disabled])');
+  const cta = await p.$$eval('main a, header a', (x) => x.filter((e) => /партнер|анкет|гайд/i.test(e.textContent) && e.offsetParent).map((e) => e.getAttribute('href')));
+  ok('усі кнопки дизайнера ведуть до однієї анкети', cta.length >= 3 && cta.every((h) => h === '#partner-form'), cta);
+  const tb = await p.$$eval('.mt tr', (x) => x.map((r) => [...r.children].map((c) => c.textContent.trim()))); ok('таблиця «Закупівля / Комісія», без відсотків і сум', tb.length === 5 && tb.every((r) => r.length === 3) && !/%|\$|грн|₴/.test(tb.flat().join()), tb);
+  await p.locator('.mt').scrollIntoViewIfNeeded(); await shot(p, 'tablytsia');
+  await p.fill('#partner-native-form [name=name]', 'Олена'); await p.fill('#partner-native-form [name=phone]', '+380000000000'); await p.fill('#partner-native-form [name=city]', 'Львів'); await p.selectOption('#partner-native-form [name=role]', 'studio'); await p.check('[name=operationalConsent]'); await p.click('#partner-submit'); await p.waitForSelector('#partner-success:not([hidden])');
+  ok('після анкети видно підтвердження, номер і Telegram менеджера', await p.isVisible('#partner-success a[href="https://t.me/accentrua"]') && /^p-/.test(await p.textContent('[data-receipt]')) && await p.isHidden('#partner-native-form').catch(() => true)); await shot(p, 'pidtverdzhennia');
+  const n0 = (await ev(p)).filter((x) => /^ads:/.test(x)).length; await p.evaluate(() => { const a = document.querySelector('#partner-success a[href*="t.me"]'); a.addEventListener('click', (e) => e.preventDefault()); a.click(); });
+  let e = await ev(p); ok('Telegram після анкети: подія є, другої конверсії Ads нема', e.includes('ga:contact_click') && e.filter((x) => /^ads:/.test(x)).length === n0, e); await p.context().close();
+  b.reset(); p = await client(); const lead = async () => { await p.click('.alo'); await p.fill('.alf [name=name]', 'TEST звідки'); await p.fill('.alf [name=phone]', '0501112233'); await p.click('.alb'); await p.waitForSelector('.alok:not([hidden])'); };
+  await go(p, '/catalog/komody/'); await lead(); let L = await b.leads(); ok('заявка з категорії каже менеджеру, з якої вона сторінки', L.length === 1 && /Зі сторінки: .*комоди/i.test(L[0].msg) && /комоди/i.test(b.tgSent[0]), { L, t: b.tgSent });
+  b.reset(); await go(p, '/catalog/'); await p.click('#fbtn'); await p.locator('#fr .chip', { hasText: 'Спальня' }).click(); await p.click('#fdone'); await p.waitForTimeout(400); await lead(); L = await b.leads(); ok('заявка з каталогу несе вибраний фільтр', L.length === 1 && /Каталог \(.*Спальня.*\)/.test(L[0].msg), L);
+  await card(p, 'SB-01001'); await p.click('.mfav'); await cart(p); await p.click('#fsend'); await p.waitForSelector('#lfs:not([hidden])'); e = await ev(p); ok('відкрили заявку в кошику: одна подія begin_checkout, конверсій нема', e.filter((x) => x === 'ga:begin_checkout').length === 1 && !e.some((x) => /^ads:|generate_lead|lead_submit/.test(x)), e);
+  await p.click('#lfx'); if (await p.locator('#vizgo').count()) { await p.click('#vizgo'); e = await ev(p); ok('«Створити інтер\'єр»: одна подія open_ai_interior', e.filter((x) => x === 'ga:open_ai_interior').length === 1, e); }
+  ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
+if (KIND !== 'desktop') T['360 і 390 px: плаваючі кнопки нічого не ховають'] = async () => {
+  const p = await client({ accCart: [{ a: 'SB-01001', s: '160 см', c: '', q: 1 }], accFav: ['SB-01001'] });
+  for (const w of [360, 390]) for (const u of ['/designers/', '/catalog/komody/', '/catalog/m/SB-01001/']) {
+    await p.setViewportSize({ width: w, height: 740 }); await go(p, u); if (u === '/designers/') await p.waitForSelector('#partner-submit:not([disabled])'); await p.waitForTimeout(900);
+    ok(`${w} px ${u}: нічого не вилазить убік`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), await p.evaluate(() => document.documentElement.scrollWidth));
+    const hid = await p.evaluate(async () => {   // чи можна докрутити так, щоб кнопку, поле чи посилання було видно й натиснути
+      const out = [], fix = (e) => { for (; e && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return true; return false; };
+      for (const e of document.querySelectorAll('main a,main button,main input,main select,.alf button,footer a,footer button')) {
+        const r0 = e.getBoundingClientRect(); if (!r0.width || !r0.height || r0.width < 8 || fix(e) || e.closest('[hidden],[aria-hidden=true],details:not([open])') || getComputedStyle(e).visibility === 'hidden') continue;
+        e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); await new Promise(requestAnimationFrame);
+        const r = e.getBoundingClientRect(), pts = [.5, .15, .85].map((k) => document.elementFromPoint(Math.min(innerWidth - 2, r.left + r.width * k), r.top + r.height / 2));
+        const cov = pts.filter((t) => t && !e.contains(t) && !t.contains(e) && fix(t)); if (cov.length) out.push((e.textContent.trim() || e.name || e.getAttribute('aria-label') || e.tagName).slice(0, 40) + ' ← ' + cov.map((t) => t.className || t.tagName).join() + ' @' + Math.round(r.top));
+      } return out; });
+    ok(`${w} px ${u}: кожну кнопку, поле й посилання видно цілими`, !hid.length, hid);
+    await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(400); if (w === 360) await shot(p, 'nyz' + u.replace(/\W/g, '-').slice(0, 14));
+  }
+  await p.context().close();
+};
+
 T['пошук, фільтри, кнопки'] = async () => {
   const p = await client(); await go(p, '/catalog/'); await p.click('#fbtn'); await p.locator('#fr .chip', { hasText: 'Спальня' }).click(); await p.click('#fdone'); await p.waitForFunction(() => document.querySelector('#main article'));
   ok('фільтр «Спальня»', (await p.$$eval('#main h2', (x) => x.map((y) => y.textContent))).every((t) => !/Обідні|Сантехніка/.test(t)) && /1/.test(await p.textContent('#fcnt')));

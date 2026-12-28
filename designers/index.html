@@ -10,12 +10,17 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
 if(/wa\.me/.test(h)){ev='contact_click';p.method='whatsapp'}else if(/t\.me\/(\+|accentrua)/.test(h)){ev='contact_click';p.method='telegram'}else if(/^viber:/.test(h)){ev='contact_click';p.method='viber'}else if(/^tel:/.test(h)){ev='contact_click';p.method='phone'}
 else if(h==='#partner-form'){ev='partner_signup_click'}else if(/t\.me\/accentr_home/.test(h)){ev='channel_click'}
 else if(/(^| )dl( |$)/.test(c)){ev='delivery_calc_open'}else if(/(^| )askb( |$)/.test(c)){ev='ask_model_click'}
-if(!ev)return;p.page_path=location.pathname;var card=el.closest('article');if(card){var a=card.querySelector('.art');if(a)p.item_id=a.textContent.trim()}gtag('event',ev,p);if(ev==='contact_click')awc('contact');/* clicks are not conversions */else if(ev==='channel_click')awc('channel')},true);
+if(!ev)return;p.page_path=location.pathname;var card=el.closest('article');if(card){var a=card.querySelector('.art');if(a)p.item_id=a.textContent.trim()}gtag('event',ev,p);if(ev==='contact_click'&&!el.closest('#partner-success'))awc('contact');/* clicks are not conversions; після анкети конверсію вже пораховано */else if(ev==='channel_click')awc('channel')},true);
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Партнерська програма для дизайнерів і дизайн-агенцій | Accenter</title>
-<meta name="description" content="Ексклюзивні умови для дизайнерів інтер'єру та агенцій: партнерський прайс, каталог без цін і бренду для ваших клієнтів, персональний менеджер.">
+<meta name="description" content="Меблі з Китаю для проєктів дизайнерів інтер'єру, архітекторів і студій: партнерський прайс, каталог без цін і бренду для ваших клієнтів, персональний менеджер.">
 <link rel="canonical" href="https://accenter.agency/designers/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Партнерська програма для дизайнерів і дизайн-агенцій — Accenter">
+<meta property="og:description" content="Меблі з Китаю для проєктів дизайнерів інтер'єру, архітекторів і студій: партнерський прайс, каталог без цін і бренду для ваших клієнтів, персональний менеджер.">
+<meta property="og:image" content="https://accenter.agency/assets/hero/aqua.jpg">
+<meta property="og:url" content="https://accenter.agency/designers/">
 <link rel="icon" href="/assets/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>:root{--band:#1d1a16;--gold:#C9A063;--cream:#EEE8DC;--mute:#a69e92;--bg:#f7f5f1;--ink:#1b1a18;--line:#e8e2d8}
@@ -72,6 +77,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 .gd h2{font:400 clamp(24px,3vw,34px)/1.15 Lora,serif;margin:0 0 10px}.gd p{color:#5c564d;margin:0 0 16px;max-width:30em}
 .gd span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--gold);color:#94723e;font-weight:600;font-size:15px}
 .nv{display:flex;align-items:center;gap:14px}@media(max-width:560px){.nv .in{display:none}}.nv .in{color:var(--cream);font-size:14px;text-decoration:none}.card p{margin:0;color:#5c564d;font-size:14.5px}
+.mt table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.4}.mt th,.mt td{padding:12px 10px;text-align:left;vertical-align:top;font-weight:400;color:#5c564d;border-top:1px solid var(--line);overflow-wrap:break-word}.mt thead th{font:500 19px/1.2 Lora,serif;color:var(--ink)}.mt thead th,.mt thead td{border:0;padding-top:0}.mt th[scope=row]{font-weight:600;color:var(--ink)}@media(max-width:560px){.mt{padding:18px 8px}.mt table{font-size:13.5px}.mt th,.mt td{padding:10px 6px}.mt thead th{font-size:17px}}
 ol.st{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
 ol.st li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 56px;position:relative}
 ol.st li:before{content:counter(s);position:absolute;left:16px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1d1a16;font-weight:700;display:grid;place-items:center}
@@ -131,6 +137,7 @@ ol.st li:before{content:counter(s);position:absolute;left:16px;top:12px;width:28
       <h3 id="partner-success-heading" tabindex="-1">Дякуємо! Заявку отримано.</h3><p>Ваш гайд уже готовий до завантаження. Менеджер зв’яжеться з вами щодо умов для вашого проєкту.</p>
       <small>Номер заявки: <span data-receipt></span></small>
       <a class="pn-download" href="/designers/accenter-gaid.pdf" target="_blank" rel="noopener noreferrer">Завантажити гайд (PDF)</a>
+      <p class="pn-contact">Терміновий проєкт? Напишіть менеджеру в <a href="https://t.me/accentrua" target="_blank" rel="noopener">Telegram</a> або телефонуйте <a href="tel:+380735058504">073 505 85 04</a>.</p>
       <div class="pn-terms"><h4>Дві моделі партнерства</h4>
         <p><strong>Закупівля:</strong> купуєте за партнерською ціною й самі виставляєте рахунок клієнту.</p>
         <p><strong>Комісія:</strong> клієнт платить Accenter напряму, ви отримуєте винагороду після повної оплати.</p>
@@ -148,10 +155,14 @@ ol.st li:before{content:counter(s);position:absolute;left:16px;top:12px;width:28
   <div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div><b>Підбір за референсом</b><p>Надішліть фото чи специфікацію — підберемо аналоги в каталозі та у фабрик.</p></div>
   <div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></div><b>3D-моделі</b><p>SketchUp і 3ds Max — на запит для конкретних моделей, якщо фабрика їх надає.</p></div>
  </div></section>
- <section class="sec"><h2>Дві моделі співпраці</h2><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-  <div class="card"><b>Закупівля</b><p>Купуєте за партнерською ціною й самі виставляєте рахунок клієнту за своєю ціною.</p></div>
-  <div class="card"><b>Комісія</b><p>Клієнт платить нам напряму, ви отримуєте винагороду після повної оплати. Ваші гроші не задіяні.</p></div>
- </div></section>
+ <section class="sec"><h2>Дві моделі співпраці</h2><div class="card mt"><table>
+  <thead><tr><td></td><th scope="col">Закупівля</th><th scope="col">Комісія</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">Хто платить нам</th><td>Ви, за партнерською ціною</td><td>Ваш клієнт, напряму</td></tr>
+  <tr><th scope="row">Рахунок клієнту</th><td>Виставляєте ви, за своєю ціною</td><td>Вам виставляти не треба</td></tr>
+  <tr><th scope="row">Ваш заробіток</th><td>Різниця між вашою і партнерською ціною</td><td>Фіксована винагорода після повної оплати</td></tr>
+  <tr><th scope="row">Ваші гроші</th><td>Потрібні для оплати замовлення</td><td>Не задіяні</td></tr>
+  </tbody></table></div></section>
  <section class="sec"><h2>Як почати</h2><ol class="st">
   <li>Заповніть коротку анкету прямо на сайті.</li>
   <li>Отримайте гайд та основні умови; менеджер надасть прайс і каталог без цін.</li>
