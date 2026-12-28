@@ -594,7 +594,7 @@ $('ffab').onclick=openFav;
 /* Кошик і «Обране» мають свою адресу: перезавантаження лишає на місці, «Назад» повертає в каталог з тими самими фільтрами */
 let PREV=null;const vq=v=>v&&(v.kind==='fav'||v.kind==='like')?'?'+v.kind:'';
 const paint=()=>{saveFav();document.body.classList.toggle('favv',inCart());render()};
-function setView(v){const to=vq(v),was=vq(VIEW);try{if(to&&!was){PREV=VIEW;history.replaceState({y:scrollY,n:LIM},'');history.pushState(null,'',location.pathname+to)}else history.replaceState(null,'',location.pathname+to)}catch(_){}
+function setView(v){clearTimeout(tm);const to=vq(v),was=vq(VIEW);try{if(to&&!was){PREV=VIEW;history.replaceState({y:scrollY,n:LIM},'');history.pushState(null,'',location.pathname+to)}else history.replaceState(null,'',location.pathname+to)}catch(_){}
   VIEW=v;paint();scrollTo({top:document.querySelector('.bar').offsetTop,behavior:'instant'})}
 addEventListener('popstate',e=>{if(!DATA.length)return;const sp=new URLSearchParams(location.search),k=sp.has('fav')?'fav':sp.has('like')?'like':'';if('?'+k===(vq(VIEW)||'?'))return;
   VIEW=k?{kind:k,set:new Set(k==='fav'?FAV:LIKE)}:PREV;if(!k&&e.state&&e.state.n){SIG=sigOf();LIM=e.state.n}paint();scrollTo({top:e.state&&e.state.y||0,behavior:'instant'})});

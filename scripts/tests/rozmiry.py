@@ -1,10 +1,10 @@
 """Розміри в ціні мають збігатися з розмірами в характеристиках.
-Запуск: python3 tests/rozmiry.py [--list]
+Запуск: python3 scripts/tests/rozmiry.py [--list]
 Падає, якщо розбіжностей стало більше, ніж LIMIT, або якщо зіпсовано вже виправлену картку,
 або якщо на сторінці картки інші характеристики, ніж у catalog/data.json.
 LIMIT лише зменшувати: частина рядків може бути хибною тривогою (ліжка, комплекти, світильники)."""
 import collections, html, json, os, re, sys
-R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'catalog') + '/'
+R = os.path.join(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."), 'catalog') + '/'
 LIMIT = 192
 FIXED = """SF-01010 SB-02002 SB-09006 CN-02009 CN-02012 CN-02017 CN-02020 CN-02022 CN-02023 CN-02025 CN-02055 CN-02056
 CN-02069 CN-02086 CN-03006 CN-05001 CN-05004 CN-05008 CN-05010 CN-05011 CB-02006 CB-02009 CT-05006 CT-05021 CT-05035

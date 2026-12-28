@@ -1,7 +1,7 @@
 // Показ по 40 у каталозі: фільтри, пошук, кошик, «Назад», категорії. Перевірка у справжньому Chromium.
-// Запуск: PW=<тека з playwright> CHROME=<шлях до chromium> node tests/katalog-40.mjs
+// Запуск: PW=<тека з playwright> CHROME=<шлях до chromium> node scripts/tests/katalog-40.mjs
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module'; import { fileURLToPath } from 'url';
-const R = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { chromium } = createRequire((process.env.PW || R) + '/')('playwright');
 const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', jpg: 'image/jpeg', svg: 'image/svg+xml' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(R, p); if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'max-age=600' }); fs.createReadStream(f).pipe(r) }).listen(0);
