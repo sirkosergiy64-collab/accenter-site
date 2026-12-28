@@ -319,7 +319,8 @@ async function worker(path,body){WURL=WURL||await url('viz_url.txt');const r=awa
 async function office(action,extra){
   OURL=OURL||await url('office_url.txt');if(!/^https:\/\/script\.google\.com\//.test(OURL))throw {code:'nourl'};
   const body=JSON.stringify(Object.assign({code:S.code,action},extra||{}));let r,last;
-  for(let t=0;t<2;t++){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),action==='boot'?30000:45000);
+  const once=action==='saveDeal'&&extra&&extra.deal&&extra.deal.isNew;   // нову угоду сам не повторюємо: таблиця могла записати, а відповідь загубитись
+  for(let t=once?1:0;t<2;t++){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),action==='boot'?30000:45000);
     try{r=await fetch(OURL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:ac.signal});clearTimeout(tm);break}catch(e){clearTimeout(tm);last=e;r=null}}
   if(!r)throw {code:'net',detail:String(last&&last.name||'')};
   const j=await r.json();if(j.error)throw {code:j.error,detail:j.detail};return j}
@@ -503,16 +504,22 @@ async function delLead(b){
   catch(e){b.disabled=false;alert('Не вдалося видалити заявку. Спробуйте ще раз.')}
 }
 async function confirmPartnerDone(L){const r=await worker('/leads',{code:S.code,done:L.id,st:'done'});if(!r.j||!Array.isArray(r.j.leads)||!r.j.leads.some(x=>x.id===L.id&&x.st==='done'))throw Error('Угода збережена, але не підтверджено закриття заявки. Повторіть спробу.');}
-async function leadToDeal(id,b){const L=(LEADS||[]).find(x=>x.id===id);if(!L)return;b.disabled=true;b.textContent='Створюю…';
+/* одна заявка — одна угода: повторний дотик не діє (MOVING), а двоє менеджерів розходяться на сервері заявок (take) */
+const MOVING=new Set(),TK=Math.random().toString(36).slice(2,14);
+async function leadToDeal(id,b){if(MOVING.has(id))return;MOVING.add(id);try{await moveLead(id,b)}finally{MOVING.delete(id)}}
+async function moveLead(id,b){const L=(LEADS||[]).find(x=>x.id===id);if(!L)return;b.disabled=true;b.textContent='Створюю…';
   const v=Array(W).fill('');const partner=L.kind==='designer'?window.AccenterPartnerDeal&&window.AccenterPartnerDeal.map(L):null;
   if(L.kind==='designer'&&!partner){b.disabled=false;b.textContent='→ в CRM';alert('Не вдалося підготувати партнерську заявку');return}
   v[F.client]=L.name;v[F.contact]=L.phone+(L.via?' ('+L.via+')':'');v[F.channel]='Сайт (кошик)';v[F.type]='Приватний клієнт';
   v[F.req]=(L.items||[]).map(x=>x.n+(x.l?', '+x.l:'')+(x.q>1?' ×'+x.q:'')+(x.p?' — '+x.p:'')).join('; ')+(L.msg?' · Коментар: '+L.msg:'');
-  v[F.models]=(L.items||[]).map(x=>x.a).join(', ');v[F.src]='Каталог';const t=/^\$\s?([\d\s,.]+)/.exec(L.tot||'');if(t)v[F.sum]=t[1].replace(/[\s,]/g,'');
-  v[F.status]='Нова заявка';v[F.who]=ME().n||'';v[F.next]='Звʼязатися з клієнтом';v[F.date]=toIso(String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear());v[F.ship]=L.dm&&/мор/i.test(L.dm)?'Море':'Залізниця';v[F.note]='Заявка з сайту №'+L.id;
+  v[F.models]=(L.items||[]).map(x=>x.a).join(', ');v[F.src]='Каталог';const t=/^\$\s?([\d\s,.]+)/.exec(L.tot||'');if(L.usd>0)v[F.sum]=String(L.usd);else if(t)v[F.sum]=t[1].replace(/[\s,]/g,'');   // «Сума» в CRM завжди в доларах
+  v[F.status]='Нова заявка';v[F.who]=ME().n||'';v[F.next]='Звʼязатися з клієнтом';v[F.date]=toIso(String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear());v[F.ship]=L.dm&&/мор/i.test(L.dm)?'Море':'Залізниця';v[F.note]='Заявка з сайту №'+L.id+(L.tot&&!t?' · Сума на сайті: '+L.tot+(L.usd>0?' ($'+L.usd+')':''):'');
   if(partner){for(const k of ['client','contact','channel','type','req','city','status','note'])v[F[k]]=partner[k];v[F.src]='';v[F.models]='';v[F.ship]='';}
-  try{const known=partner&&DB.deals.rows.find(r=>String(r.v[F.note]||'').includes('Заявка з партнерської анкети №'+L.id));
+  try{const {j:w}=await worker('/leads',{code:S.code,take:L.id,tk:TK});
+    const f=await office('boot',{lite:1});if(f.deals)DB.deals=f.deals;   // свіжий список угод: цю заявку міг уже перенести інший менеджер або минула спроба, що обірвалась
+    const known=DB.deals.rows.find(r=>String(r.v[F.note]||'').includes((partner?'Заявка з партнерської анкети №':'Заявка з сайту №')+L.id));   // вже перенесена: другої угоди не створюємо
     if(known){await confirmPartnerDone(L);L.st='done';drawLeads();drawCrm();openDeal(known.v[F.id]);return}
+    if(w&&(w.take==='busy'||w.take==='done')){b.disabled=false;b.textContent='→ в CRM';alert(w.take==='done'?'Цю заявку вже опрацьовано. Оновіть сторінку, щоб побачити угоду.':'Цю заявку просто зараз переносить хтось інший. Оновіть сторінку за хвилину.');return}
     const j=await office('saveDeal',{deal:{v,isNew:true,client:(can('clients')&&byPhone(L.phone))||undefined}});DB.deals.rows.push(j.deal);
     if(partner)await confirmPartnerDone(L);else try{await worker('/leads',{code:S.code,done:L.id,st:'done'})}catch(e){}
     L.st='done';drawLeads();drawCrm();openDeal(j.deal.v[F.id])}catch(e){b.disabled=false;b.textContent='→ в CRM';alert(errText(e))}}
@@ -684,7 +691,7 @@ async function dealCost(upd){
 async function saveDeal(){
   if(!editing)return;if(!$('f2').value.trim()){$('sv').textContent='Вкажіть клієнта';$('f2').focus();return}
   if($('f13').value==='Втрачено'&&!$('f24').value){$('sv').innerHTML='<span class="late">Виберіть причину втрати</span>';$('f24').focus();return}
-  const b=$('save');b.disabled=true;$('sv').textContent='Записую в таблицю…';
+  const b=$('save');if(b.disabled)return;b.disabled=true;$('sv').textContent='Записую в таблицю…';
   const v=editing.orig.slice();v[0]=editing.id||'';
   for(let j=1;j<W;j++){if([12,22,27,28,29].includes(j))continue;const el=$('f'+j);if(el)v[j]=el.value.trim()}
   try{const j=await office('saveDeal',{deal:{v,isNew:editing.isNew,client:editing.client||undefined}});

@@ -152,14 +152,16 @@
       if (!name) { er.textContent = T.eName; fN.focus(); return; }
       if (dg.length < 9 || dg.length > 15) { er.textContent = T.ePhone; fP.focus(); return; }
       b.disabled = true; b.textContent = T.sending;
+      try { localStorage.setItem('accLead', JSON.stringify({ name: name, phone: phone })); } catch (_) {}
+      var rid = window.accRid ? accRid.get([name, dg, VIA, item]) : '';   // та сама спроба ще раз, навіть після перезавантаження, не створить другої заявки
       leadUrl().then(function (u) {
         if (!u) throw 0;
         return fetch(u + '/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: name, phone: phone, via: VIA, msg: '', hp: fH.value, agree: 1, items: item ? [item] : [], page: location.href.slice(0, 200) }) });
+          body: JSON.stringify({ name: name, phone: phone, via: VIA, msg: '', hp: fH.value, agree: 1, rid: rid, items: item ? [item] : [], page: location.href.slice(0, 200) }) });
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw (j.error || r.status); return j; });
       }).then(function (j) {
-        try { localStorage.setItem('accLead', JSON.stringify({ name: name, phone: phone })); } catch (_) {}
+        if (rid) accRid.done(rid);
         f.hidden = true; var ok = box.querySelector('.alok'); ok.querySelector('p').textContent = T.ok(name, j.id); ok.hidden = false;
         box.querySelector('h2').textContent = T.okH;
         if (/^\s*(тест|test)(?![a-zа-яіїєґ])/i.test(name)) { ev('test_lead'); return; }   // ТЕСТ в імені: наша перевірка, не конверсія

@@ -10,6 +10,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write   # сигнал про зупинку
 concurrency:
   group: pages-site
   cancel-in-progress: true
@@ -28,6 +29,8 @@ jobs:
           # Безпека (14.12.2026): з ops/ на сайт ідуть лише дві адреси, які потрібні офісу й панелі.
           # Решта службових файлів (журнали, оцінки, .enc, код Worker у viz/) — тільки в репозиторії.
           mkdir -p /tmp/site/ops && cp ops/office_url.txt ops/viz_url.txt /tmp/site/ops/
+          # ціни в заголовках і розмітці для Google: за сьогоднішнім курсом, як на самій сторінці. Розходяться — не публікуємо
+          set -o pipefail; python3 scripts/google_fresh.py /tmp/site 2>&1 | tee /tmp/google.log
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
           python3 .github/scripts/slim_site.py /tmp/site
           du -sh /tmp/site
@@ -49,3 +52,12 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           timeout: 1800000
+      # Зупинка не має лишитись непоміченою: Телеграм і завдання на GitHub, один раз на зупинку
+      - name: Сигнал про публікацію
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+        run: bash .github/scripts/publish_signal.sh ${{ (steps.dep1.outcome == 'success' || steps.dep2.outcome == 'success') && 'ok' || 'fail' }}

@@ -36,7 +36,6 @@ DEF = {'Консолі': [120, 35, 80], 'Журнальні столи': [100, 6
 esc = lambda s: html.escape(str(s), quote=True)
 fmt = lambda n: f'{round(n):,}'.replace(',', ' ')
 
-RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
 # shippingDetails не додаємо: Google вимагає в ньому термін доставки (deliveryTime), а реального терміну поки немає (Сергій, 22.12)
 def dims(label, cat):
     df = DEF.get(cat, [100, 50, 80])
@@ -349,7 +348,7 @@ def page(d, rel):
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': n, 'sku': a, 'description': desc,
           'image': f'{SITE}/catalog/img/{a}.jpg', 'brand': {'@type': 'Brand', 'name': 'Accenter'},  # category не даємо: Google чекає тут свою таксономію товарів
           **({} if nop else {'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(lo),  # Offer (не AggregateOffer): лише так товар може потрапити у вкладку «Покупки»
-                     'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{a}/', 'hasMerchantReturnPolicy': RET}})}
+                     'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{a}/'}})}
     _bl = [('Головна', SITE + '/'), ('Каталог', SITE + '/catalog/')] + ([(cat, f'{SITE}/catalog/{slug}/')] if slug else []) + [(n, f'{SITE}/catalog/m/{a}/')]
     bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i + 1, 'name': t, 'item': u} for i, (t, u) in enumerate(_bl)]}

@@ -1,0 +1,189 @@
+# Перевірка шляху клієнта на копії: кошик, «Обране», заявки, облік. Нічого не публікує й не шле справжніх заявок.
+name: Перевірка сайту
+on:
+  pull_request:
+    paths: ['assets/**', 'catalog/index.html', 'catalog/data.json', 'viz/**', 'designers/index.html', 'index.html', 'garantiya/index.html', 'scripts/tests/**', 'scripts/vidkat/**', 'scripts/google_fresh.py', '.github/scripts/publish_signal.sh', '.github/workflows/site-tests.yml', '.github/workflows/pages-site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [desktop, mobile, iphone, scan, katalog, katalog-safari]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.html
+            /assets/*
+            !/assets/video/
+            !/assets/real/
+            !/assets/posts/
+            !/assets/tg/
+            /ops/viz_url.txt
+            /viz/
+            /scripts/tests/
+            /scripts/test-native-partner.mjs
+            /scripts/google_fresh.py
+            /scripts/vidkat/
+            /.github/workflows/viz-worker.yml
+            /.github/scripts/publish_signal.sh
+            /office/index.html
+            /designers/
+            /ru/catalog/komody/
+            /stil/loft/
+            /materialy/index.html
+            /vidguky/index.html
+            /dostavka/index.html
+            /interier/index.html
+            /faq/index.html
+            /garantiya/index.html
+            /kontakty/index.html
+            /catalog/*.json
+            /catalog/index.html
+            /catalog/komody/index.html
+            /catalog/svitylnyky/index.html
+            /catalog/m/
+            /ru/catalog/svitylnyky/
+            /catalog/img/SB-*.jpg
+            /catalog/img/CH-*.jpg
+            /catalog/img/CT-01001.jpg
+            /catalog/img/g/SB-01001/
+            /catalog/img/g/CH-02016/
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/tests/worker.mjs
+      - name: Браузер
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps ${{ (matrix.kind == 'iphone' || matrix.kind == 'katalog-safari') && 'webkit' || 'chromium' }}
+      - name: Розміри в ціні й характеристиках збігаються
+        if: matrix.kind == 'scan'
+        run: python3 scripts/tests/rozmiry.py
+      - name: Ціна для Google така сама, як на сторінці
+        if: matrix.kind == 'scan'
+        run: python3 scripts/tests/google.py
+      - name: Гонки заявок у рушії Cloudflare
+        if: matrix.kind == 'scan'
+        run: |
+          npm install --prefix /tmp/mf --no-audit --no-fund miniflare@4
+          MF=/tmp/mf node scripts/tests/kv.mjs
+      - name: Анкета дизайнера, перевірка Dot
+        if: matrix.kind == 'scan'
+        run: node scripts/test-native-partner.mjs
+      - name: Зупинка публікації дає сигнал
+        if: matrix.kind == 'scan'
+        run: node scripts/tests/signal.mjs
+      - name: Старий сайт для перевірки відкату
+        if: matrix.kind == 'scan'
+        uses: actions/checkout@v4
+        with:
+          ref: c9a177397a7acf869a1c776c92157c037091db7c
+          path: staryi
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets/*
+            !/assets/video/
+            !/assets/real/
+            !/assets/posts/
+            !/assets/tg/
+            /ops/viz_url.txt
+            /viz/
+            /index.html
+            /.github/workflows/viz-worker.yml
+            /catalog/*.json
+            /catalog/index.html
+            /catalog/komody/index.html
+            /catalog/m/SB-01001/
+            /catalog/m/CT-01001/
+            /catalog/m/SF-01010/
+      - name: Відкат після змін бота, старий кошик питає розмір
+        if: matrix.kind == 'scan'
+        run: |
+          bash scripts/tests/vidkat-git.sh staryi /tmp/vidkat
+          node scripts/tests/vidkat.mjs /tmp/vidkat
+      - name: Показ по 40
+        if: startsWith(matrix.kind, 'katalog')
+        run: node scripts/tests/katalog-40.mjs
+        env: { ENGINE: "${{ matrix.kind == 'katalog-safari' && 'webkit' || 'chromium' }}" }
+      - run: node scripts/tests/browser.mjs ${{ matrix.kind }} shots
+        if: ${{ !startsWith(matrix.kind, 'katalog') }}
+        env: { SHOT_LOG: '1' }   # знімки екранів лишаються в журналі запуску
+  # Головна на телефоні: швидкість і вигляд до (те, що зараз на сайті) і після
+  golovna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /manifest.webmanifest
+            /sw.js
+            /assets/*
+            !/assets/video/
+            !/assets/real/
+            !/assets/posts/
+            !/assets/tg/
+            /scripts/tests/
+            /.github/scripts/
+            /ops/viz_url.txt
+            /catalog/*.json
+            /catalog/img/SB-0100*.jpg
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: do
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /manifest.webmanifest
+            /sw.js
+            /assets/*
+            !/assets/video/
+            !/assets/real/
+            !/assets/posts/
+            !/assets/tg/
+            /catalog/*.json
+            /catalog/img/SB-0100*.jpg
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Стиснути фото так само, як під час викладки
+        run: |
+          mkdir -p /tmp/pislia && cp -r index.html manifest.webmanifest sw.js assets catalog /tmp/pislia/
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 .github/scripts/slim_site.py /tmp/pislia; python3 .github/scripts/slim_site.py do
+      - run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1 lighthouse@12
+          npx playwright install --with-deps chromium
+      - run: node scripts/tests/speed.mjs do /tmp/pislia shots
+      - name: Перший екран до і після
+        if: always()
+        run: |
+          python3 - <<'P'
+          import base64, io
+          from PIL import Image, ImageChops, ImageStat
+          for n in ('tel', 'comp'):
+              a, b = [Image.open(f'shots/golovna-{n}-{k}.png').convert('RGB') for k in ('do', 'pislia')]
+              d = ImageChops.difference(a, b).convert('L'); big = d.point(lambda v: 255 if v > 40 else 0)
+              print(n, 'середня різниця', round(ImageStat.Stat(d).mean[0], 2), 'із 255; помітних точок', round(100 * ImageStat.Stat(big).mean[0] / 255, 2), '%, де', big.getbbox())
+              for k, i in (('do', a), ('pislia', b)):
+                  o = io.BytesIO(); i.save(o, 'JPEG', quality=88); print(f'ЗНІМОК golovna-{n}-{k}', base64.b64encode(o.getvalue()).decode())
+          P

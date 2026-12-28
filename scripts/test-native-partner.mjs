@@ -67,7 +67,9 @@ async function verifyBackend(){
  const id=valid.data.id;assert.match(id,/^p-[0-9a-f]{24}$/);
  assert.equal((await VIZ.list({prefix:'lead:p-',limit:1000})).keys.length,1);
  const repeat=await call('/partner-lead',payload);assert.equal(repeat.data.id,id);assert.equal((await VIZ.list({prefix:'lead:p-',limit:1000})).keys.length,1);
- const bad=await call('/partner-lead',{...payload,name:'different input'});assert.equal(bad.status,409);
+ // corrected data under the same request UUID: a record of its own, the first one stays intact (28.12.2026; before that 409)
+ {const fixed=await call('/partner-lead',{...payload,phone:'+380000000001'});assert.equal(fixed.status,200);assert.notEqual(fixed.data.id,id);
+  const both=await Promise.all([id,fixed.data.id].map(k=>VIZ.get('lead:'+k,'json')));assert.deepEqual(both.map(x=>x.phone),[payload.phone,'+380000000001']);await VIZ.delete('lead:'+fixed.data.id);}
  const queue=await call('/leads',{code:'TEST-MGR'});assert.equal(queue.status,200);assert.equal(queue.data.leads.length,1);assert.equal(queue.data.leads[0].kind,'designer');assert.equal(queue.data.leads[0].fingerprint,undefined);
  assert.equal(queue.data.leads[0].attribution.source,'instagram');assert.equal(queue.data.leads[0].attribution.email,undefined);
  const restricted=await call('/leads',{code:'TEST-PARTNER'});assert.equal(restricted.data.leads.length,0);
@@ -77,7 +79,7 @@ async function verifyBackend(){
  const helperContext={};vm.createContext(helperContext);vm.runInContext(fs.readFileSync(path.join(base,'assets/partner-deal.js'),'utf8'),helperContext);
  const F={id:0,created:1,client:2,contact:3,channel:4,type:5,req:6,src:7,models:8,sum:9,pre:10,paid:11,left:12,status:13,next:14,date:15,who:16,ship:17,city:18,eta:19,note:20};
  const saves=[];const ctx={LEADS:queue.data.leads,W:32,F,window:{AccenterPartnerDeal:helperContext.AccenterPartnerDeal},ME:()=>({n:'TEST'}),T0:new Date(),toIso:x=>x,
-  DB:{deals:{rows:[]}},S:{code:'TEST-MGR'},can:()=>true,byPhone:()=>'',office:async(route,data)=>{assert.equal(route,'saveDeal');saves.push(data);const v=data.deal.v.slice();v[0]='CRM-TEST';return {deal:{v}};},
+  DB:{deals:{rows:[]}},S:{code:'TEST-MGR'},can:()=>true,byPhone:()=>'',office:async(route,data)=>{if(route==='boot')return {deals:{rows:ctx.DB.deals.rows.slice()}};assert.equal(route,'saveDeal');saves.push(data);const v=data.deal.v.slice();v[0]='CRM-TEST';return {deal:{v}};},
   worker:async(route,data)=>({j:(await call(route,data)).data}),drawLeads:()=>{},drawCrm:()=>{},openDeal:()=>{},alert:x=>{throw Error(x);},errText:e=>String(e)};
  vm.createContext(ctx);vm.runInContext(officeHtml.slice(start,end),ctx);await ctx.leadToDeal(id,{});
  assert.equal(saves.length,1);assert.equal(saves[0].deal.v[F.type],'Дизайнер / агенція');assert.equal(saves[0].deal.v[F.channel],'Instagram');assert.equal(saves[0].deal.v[F.city],'TEST CITY');assert.equal(saves[0].deal.v[F.status],'Нова заявка');

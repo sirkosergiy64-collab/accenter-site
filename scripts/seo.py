@@ -71,7 +71,6 @@ def mat_links(cat, sub):
     if not L: return ''
     return '<section class="wrap more"><h2>За матеріалом</h2><div class="links">' + ''.join(f'<a href="/materialy/{m[1]}/{g[1]}/">{esc(g[2])} {esc(m[2])}</a>' for m, g in L) + '<a href="/materialy/">Усі матеріали →</a></div></section>'
 fmt = lambda n: f'{n:,}'.replace(',', ' ')
-RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
 # shippingDetails не додаємо: Google вимагає в ньому термін доставки (deliveryTime), а реального терміну поки немає (Сергій, 22.12)
 def price(a, b): return 'за запитом' if a is None else f'${fmt(a)}' if a == b else f'від ${fmt(a)}'
 def pl(n,a,b,c):
@@ -153,8 +152,8 @@ def page(cat, slug, h1, kw, where, sub=None):
         'itemListElement': [{'@type': 'ListItem', 'position': n + 1, 'item': {
             '@type': 'Product', 'name': d['n'], 'description': (d.get('x') or d.get('d') or d['n'])[:300], 'sku': d['a'], 'image': f'{SITE}/catalog/img/{d["a"]}.jpg',
             'brand': {'@type': 'Brand', 'name': 'Accenter'},
-            **({'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(min(r[1] for r in d['p'])),
-                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
+            **({'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(low([d])),
+                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/'}} if d['p'][0][1] is not None else {})}}
             for n, d in enumerate(items)]}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Accenter', 'item': SITE + '/'},
@@ -202,6 +201,7 @@ def page(cat, slug, h1, kw, where, sub=None):
 {style_links(cat, sub)}{mat_links(cat, sub)}<section class="wrap more"><h2>Інші категорії</h2><div class="links">{others}</div></section>
 <footer><div class="wrap"><span>Accenter · дизайнерські та авторські меблі · <a href="tel:+380735058504" style="color:inherit;text-decoration:none">073 505 85 04</a></span>{SOC_HTML}</div></footer>
 <script src="/assets/fav.js?v=2" defer></script>
+<script src="/assets/pager.js?v=1" defer></script>
 </body>
 </html>
 '''
@@ -216,7 +216,7 @@ for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
     for _k, _n, _h in _SUB:
         _s = page(_c, f'{_b}/{_k}', _h, SUBKW.get(f'{_b}/{_k}', f'{_h}: ціни, фото, доставка в Україну'), SUBWHERE.get(f'{_b}/{_k}', 'у вітальню, спальню й кабінет'), _k)
         if _s: slugs.append(_s)
-urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/materialy/', '0.8'), ('/faq/', '0.6'), ('/vidguky/', '0.7'), ('/garantiya/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
+urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/kontakty/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/materialy/', '0.8'), ('/faq/', '0.6'), ('/vidguky/', '0.7'), ('/garantiya/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
 _keep = ''.join(re.findall(r'  <url><loc>[^<]*/(?:stil|materialy)/[^<]+</loc>.*?</url>\n', open(SM, encoding='utf-8').read())) if os.path.exists(SM) else ''  # сторінки стилів додає seo_styles.py: не губимо їх при перезапуску
 open(SM, 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + _keep + '</urlset>\n')
