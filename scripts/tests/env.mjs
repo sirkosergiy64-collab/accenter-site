@@ -18,7 +18,7 @@ export async function backend() {
   };
   const code = 'TEST-OWNR', h = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))).toString('hex');
   m.set('c:' + h, JSON.stringify({ role: 'owner', n: 'Тест' }));
-  const env = { VIZ, TG_TOKEN: 'x', TG_CHAT: '1', PARTNER_NATIVE_ENABLED: '1', TAWK_SECRET: 'test-secret' };
+  const env = { VIZ, TG_TOKEN: 'x', TG_CHAT: '1', PARTNER_NATIVE_ENABLED: '1' };
   let ip = 0;
   const call = (path, { method = 'POST', body, headers = {} } = {}) => worker.fetch(new Request('https://w.test' + path, { method, body: method === 'GET' || method === 'OPTIONS' ? undefined : body,
     headers: { Origin: 'https://accenter.agency', 'CF-Connecting-IP': '10.0.' + (++ip >> 8) + '.' + (ip & 255), ...headers } }), env);

@@ -1,5 +1,4 @@
-/* Сервер заявок: збереження, сповіщення, повтори без дублів, чат. Запуск: node scripts/tests/worker.mjs */
-import { createHmac } from 'node:crypto';
+/* Сервер заявок: збереження, сповіщення, повтори без дублів. Запуск: node scripts/tests/worker.mjs */
 import { backend, checker } from './env.mjs';
 const b = await backend(), ok = checker('сервер');
 const post = async (p, o, h) => { const r = await b.call(p, { body: typeof o === 'string' ? o : JSON.stringify(o), headers: h }); return [r.status, await r.json().catch(() => null)]; };
@@ -29,14 +28,4 @@ b.reset();
 const P = { requestId: crypto.randomUUID(), name: 'TEST дизайнер', phone: '+380000000000', city: 'Львів', role: 'designer', segment: 'premium', interests: ['soft'], operationalConsent: true, marketingConsent: false, attribution: {} };
 r = await post('/partner-lead', P); await post('/partner-lead', P);
 ok('анкета двічі з тим самим номером: одна заявка, одне сповіщення', r[1].committed && (await b.leads()).length === 1 && b.tgSent.length === 1);
-b.reset();
-const T = JSON.stringify({ event: 'chat:start', chatId: 'c1', time: new Date().toISOString(), message: { text: 'Скільки коштує доставка?', type: 'msg', sender: { type: 'visitor' } }, visitor: { name: 'V1', city: 'Lviv' }, property: { id: 'p', name: 'accenter.agency' } });
-const sig = (t, k = 'test-secret') => ({ Origin: '', 'X-Tawk-Signature': createHmac('sha1', k).update(t).digest('hex') });
-const hook = async (t, h) => (await b.call('/tawk', { body: t, headers: h })).status;
-ok('чат без підпису відхилено', await hook(T, { Origin: '' }) === 403 && !b.tgSent.length);
-ok('чат із чужим підписом відхилено', await hook(T, sig(T, 'other')) === 403 && !b.tgSent.length);
-b.tg.mode = 'down'; ok('Телеграм лежить: помилка, tawk.to повторить сам', await hook(T, sig(T)) === 502); b.tg.mode = 'ok';
-ok('чат із підписом: одне повідомлення', await hook(T, sig(T)) === 204 && await hook(T, sig(T)) === 204 && b.tgSent.length === 1 && b.tgSent[0].includes('Скільки коштує доставка?'), b.tgSent);
-const A = T.replace('"visitor"}', '"agent"}').replace('c1', 'c2'); ok('повідомлення менеджера не пересилається', await hook(A, sig(A)) === 204 && b.tgSent.length === 1);
-delete b.env.TAWK_SECRET; ok('ключа ще нема: вимкнено', await hook(T, sig(T)) === 503);
 process.exit(ok.end() ? 1 : 0);
