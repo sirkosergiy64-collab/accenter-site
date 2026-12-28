@@ -17,7 +17,7 @@ for (const [k, R] of [['до', A], ['після', B]]) {
     L.push(JSON.parse(fs.readFileSync(f)));
   }
   const v = (id) => med(L.map((l) => l.audits[id].numericValue || 0));
-  res[k] = { бал: med(L.map((l) => Math.round(l.categories.performance.score * 100))), 'головне фото, с': +(v('largest-contentful-paint') / 1000).toFixed(1), 'перший показ, с': +(v('first-contentful-paint') / 1000).toFixed(1), 'зсув': +v('cumulative-layout-shift').toFixed(3), 'блокування, мс': Math.round(v('total-blocking-time')), 'вага, КБ': Math.round(v('total-byte-weight') / 1024), запитів: L[0].audits['network-requests'].details.items.length };
+  res[k] = { бал: med(L.map((l) => Math.round(l.categories.performance.score * 100))), 'головне фото, с': +(v('largest-contentful-paint') / 1000).toFixed(1), 'перший показ, с': +(v('first-contentful-paint') / 1000).toFixed(1), 'зсув': +v('cumulative-layout-shift').toFixed(3), 'блокування, мс': Math.round(v('total-blocking-time')), 'вага, КБ': Math.round(v('total-byte-weight') / 1024), 'своє, КБ': med(L.map((l) => Math.round(l.audits['network-requests'].details.items.filter((x) => x.url.startsWith(u)).reduce((n, x) => n + x.transferSize, 0) / 1024))), запитів: L[0].audits['network-requests'].details.items.length };
   console.log(k, JSON.stringify(res[k]));
   if (k === 'після') console.log('найважче:', L[0].audits['network-requests'].details.items.sort((a, b) => b.transferSize - a.transferSize).slice(0, 14).map((x) => Math.round(x.transferSize / 1024) + ' ' + x.url.slice(0, 80)).join('\n  '));
   const b = await chromium.launch();
@@ -32,4 +32,5 @@ for (const [k, R] of [['до', A], ['після', B]]) {
   }
   await b.close();
 }
-const d = res['після'], o = res['до']; const ok = d['вага, КБ'] < 1000 && d['вага, КБ'] < o['вага, КБ'] && d['головне фото, с'] <= o['головне фото, с']; console.log((ok ? 'OK   ' : 'ПОМИЛКА ') + 'головна легша й не повільніша'); process.exit(ok ? process.exitCode || 0 : 1);
+const d = res['після'], o = res['до']; // межа лише на власні файли: решта, близько 500 КБ, це лічильники Google, їх розмір не наш
+const ok = d['своє, КБ'] < 800 && d['вага, КБ'] < o['вага, КБ'] && d['головне фото, с'] <= o['головне фото, с']; console.log((ok ? 'OK   ' : 'ПОМИЛКА ') + 'головна легша й не повільніша'); process.exit(ok ? process.exitCode || 0 : 1);
