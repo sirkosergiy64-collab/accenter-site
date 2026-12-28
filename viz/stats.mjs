@@ -35,7 +35,8 @@ const list = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
 
 /* Відповідь GA4 batchRunReports → попереднє зведення з оновленими днями й унікальними за періоди. */
 export function mergeStats(prev, batch, now) {
-  const S = prev && prev.v === 2 ? prev : { v: 2, daily: [], uq: {} };
+  const S = prev && Array.isArray(prev.daily) ? prev : { v: 3, daily: [] };
+  S.uq = S.uq || {};
   const T = {}, D = {}, SR = {}, A = {}, C = {}, K = {}; let uq = 0;
   for (const r of batch.reports || []) {
     const dim = (r.dimensionHeaders || []).map((x) => x.name), met = (r.metricHeaders || []).map((x) => x.name);
@@ -93,7 +94,7 @@ export async function statsIngest(req, env, key, sha) {
     return out({ error: 'shape' }, 400);
   }
   const old = await env.VIZ.get('stats', 'json');
-  if (old && old.v !== 2) await env.VIZ.put('stats:old', JSON.stringify(old));   // зріз старого конвеєра (14.12) лишаємо про запас
+  if (old && !Array.isArray(old.daily)) await env.VIZ.put('stats:old', JSON.stringify(old));   // зріз старого конвеєра (14.12) лишаємо про запас
   const S = mergeStats(old, j, new Date());
   if (!S) return out({ error: 'empty' }, 422);
   await env.VIZ.put('stats', JSON.stringify(S));
