@@ -10,6 +10,8 @@ import pytesseract
 CFG = json.load(open(sys.argv[1], encoding='utf-8'))
 JOBS = CFG['arts']
 TXT = bool(CFG.get('txt'))  # лише текст, без вивантаження фото
+TXTA = set(CFG.get('txtarts') or [])  # лише текст для цих артикулів
+W = int(CFG.get('w') or 900)
 OUT = sys.argv[2]
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 
@@ -40,11 +42,11 @@ def work(t):
         return a, i, [], ''
     if im.width < 200:
         return a, i, [], ''
-    if im.width > 900:
-        im = im.resize((900, int(im.height * 900 / im.width)), Image.LANCZOS)
+    if im.width > W:
+        im = im.resize((W, int(im.height * W / im.width)), Image.LANCZOS)
     parts = []
-    for y in range(0, 0 if TXT else im.height, 1400):
-        p = im.crop((0, y, im.width, min(im.height, y + 1400)))
+    for y in range(0, 0 if TXT or a in TXTA else im.height, 1400 if W <= 900 else 2400):
+        p = im.crop((0, y, im.width, min(im.height, y + (1400 if W <= 900 else 2400))))
         if p.height < 60:
             continue
         b = io.BytesIO(); p.save(b, 'JPEG', quality=80, optimize=True); parts.append(b.getvalue())
