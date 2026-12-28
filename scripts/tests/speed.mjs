@@ -22,7 +22,7 @@ for (const k of ['до', 'після']) {
     res[k][how] = { бал: med(L.map((l) => Math.round(l.categories.performance.score * 100))), 'головне фото, с': sec(med([...lcp])), 'усі заміри': lcp.map(sec).sort().join(' '), 'перший показ, с': sec(med(v('first-contentful-paint'))), 'блокування, мс': Math.round(med(v('total-blocking-time'))) };
     console.log(k, how, JSON.stringify(res[k][how]));
   }
-  const L = LH[k].map((x) => x.l), e = L[0].audits['largest-contentful-paint-element'];
+  const L = LH[k].filter((x) => x.how === 'simulate').map((x) => x.l), e = LH[k][0].l.audits['largest-contentful-paint-element'];   // вага першого завантаження; у devtools сторінка живе довше, і новинки встигають догортатись
   res[k]['вага, КБ'] = Math.round(med(L.map((l) => l.audits['total-byte-weight'].numericValue)) / 1024); res[k]['зсув'] = +med(L.map((l) => l.audits['cumulative-layout-shift'].numericValue)).toFixed(3);
   res[k]['своє, КБ'] = med(L.map((l) => Math.round(l.audits['network-requests'].details.items.filter((x) => x.url.startsWith(u)).reduce((n, x) => n + x.transferSize, 0) / 1024)));
   console.log(k, 'вага', JSON.stringify({ всього: res[k]['вага, КБ'], своє: res[k]['своє, КБ'], зсув: res[k]['зсув'] }));
