@@ -259,7 +259,9 @@ T['усі моделі каталогу: останній розмір і кол
   ok(`${DATA.length} моделей: розмір, колір і ціна ті самі`, r.length === DATA.length && !bad.length, bad.slice(0, 5));
   ok('сума всіх рядків', await total(p) === DATA.reduce((t, d) => t + (d.p.at(-1)[1] == null ? 0 : uah(d.ps.at(-1)[0])), 0));
   const q = await client({ accFav: DATA.map((d) => d.a), accFavQ: Object.fromEntries(DATA.map((d) => [d.a, { i: d.p.length - 1, c: Math.max(0, d.o.length - 1), q: 1 }])) }); q.setDefaultTimeout(60000);
-  const o = await cart(q); ok('те саме зі старого кошика з номерами', o.length === DATA.length && o.every((x, i) => x.s === L[i].s && x.c === L[i].c), o.filter((x, i) => x.s !== L[i].s).slice(0, 5));
+  const old = JSON.parse(fs.readFileSync(ROOT + 'catalog/legacy.json')), Z = (k, a, i, v) => (old[k][a] ? old[k][a][i] || '' : v);
+  await cart(q); await q.waitForFunction(() => accCart.get().every((l) => l.s !== undefined)); const o = await rows(q), wr = o.filter((x, i) => { const d = by(x.a); return x.s !== Z('p', x.a, d.p.length - 1, L[i].s) || x.c !== (d.o.length > 1 ? Z('o', x.a, d.o.length - 1, L[i].c) : '') || (x.s !== '' && x.s !== L[i].s) || (x.c !== '' && x.c !== L[i].c); });
+  const ask = o.filter((x) => /Оберіть/.test(x.w)).length; ok(`старий кошик з номерами: той самий варіант або прохання обрати (${ask} моделей), жодного чужого`, o.length === DATA.length && !wr.length && ask > 0 && ask < 200, wr.slice(0, 5));
   await p.context().close(); await q.context().close();
 };
 
