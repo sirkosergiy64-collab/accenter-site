@@ -594,9 +594,10 @@ $('ffab').onclick=openFav;
 
 /* Кошик і «Обране» мають свою адресу: перезавантаження лишає на місці, «Назад» повертає в каталог з тими самими фільтрами */
 let PREV=null;const vq=v=>v&&(v.kind==='fav'||v.kind==='like')?'?'+v.kind:'';
+const toBar=()=>scrollTo({top:document.querySelector('.bar').offsetTop-($('axh')||{offsetHeight:0}).offsetHeight,behavior:'instant'});   // шапка липка: інакше перший рядок під нею
 const paint=()=>{saveFav();document.body.classList.toggle('favv',inCart());render()};
 function setView(v){clearTimeout(tm);const to=vq(v),was=vq(VIEW);try{if(to&&!was){PREV=VIEW;history.replaceState({y:scrollY,n:LIM},'');history.pushState(null,'',location.pathname+to)}else history.replaceState(null,'',location.pathname+to)}catch(_){}
-  VIEW=v;paint();scrollTo({top:document.querySelector('.bar').offsetTop,behavior:'instant'})}
+  VIEW=v;paint();toBar()}
 addEventListener('popstate',e=>{if(!DATA.length)return;const sp=new URLSearchParams(location.search),k=sp.has('fav')?'fav':sp.has('like')?'like':'';if('?'+k===(vq(VIEW)||'?'))return;
   VIEW=k?{kind:k,set:new Set(k==='fav'?FAV:LIKE)}:PREV;if(!k&&e.state&&e.state.n){SIG=sigOf();LIM=e.state.n}paint();scrollTo({top:e.state&&e.state.y||0,behavior:'instant'})});
 $('banner').addEventListener('click',async e=>{
@@ -742,7 +743,7 @@ Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()
   const hc=/^#cat-(\d+)$/.exec(location.hash);if(hc&&!st&&!VIEW&&!ONLY&&CATS[hc[1]]){render();if(!$('cat-'+hc[1]))ONLY={c:CATS[hc[1]],sc:null}}
   if(st){SIG=sigOf();LIM=Math.max(STEP,st.n)}
   render();if(st)toSt(st);saveFav();document.body.classList.toggle('favv',!!(VIEW&&VIEW.kind==='fav'));
-  if(vq(VIEW)||STUDIO)setTimeout(()=>scrollTo({top:document.querySelector('.bar').offsetTop,behavior:'instant'}),50);
+  if(vq(VIEW)||STUDIO)setTimeout(()=>toBar(),50);
   if(sp.has('f1'))setTimeout(()=>$('fbtn').click(),300);
   if(ONLY){setTab('cat-'+CATS.indexOf(ONLY.c));spyLock=Date.now()+1e9}
   if(/^#cat-\d+$/.test(location.hash)){const t=document.querySelector(location.hash);if(t&&!st)go(t)}
