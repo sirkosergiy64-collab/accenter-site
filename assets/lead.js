@@ -147,7 +147,10 @@
     }
     /* без товару менеджер має бачити, звідки людина пише: сторінка й вибрані в каталозі фільтри */
     function from() {
-      if (card) return '';
+      if (card) {   // ціна вибраного розміру так, як її бачить людина, разом із валютою
+        var tr = document.querySelector('table.t tbody tr.sel') || document.querySelector('table.t tbody tr:only-child'), c = tr ? [].map.call(tr.querySelectorAll('td.tot'), function (x) { return x.textContent.trim(); }) : [];
+        return c.length === 2 && /\d/.test(c[0] + c[1]) ? 'На картці: залізницею ' + c[0] + ', морем ' + c[1] : '';
+      }
       if (home) return RU ? 'Со страницы: главная' : 'Зі сторінки: головна';
       var h = document.querySelector('h1'), on = [].map.call(document.querySelectorAll('#tabs a.on, #fp .chip.on'), function (x) { return x.textContent.trim(); });
       return ((RU ? 'Со страницы: ' : 'Зі сторінки: ') + (h ? h.textContent.trim() : P) + (on.length ? ' (' + on.join(', ') + ')' : '')).slice(0, 300);

@@ -251,6 +251,10 @@ T['сторінка дизайнерів і облік дій (список ві
   b.reset(); p = await client(); const lead = async () => { await p.click('.alo'); await p.fill('.alf [name=name]', 'TEST звідки'); await p.fill('.alf [name=phone]', '0501112233'); await p.click('.alb'); await p.waitForSelector('.alok:not([hidden])'); };
   await go(p, '/catalog/komody/'); await lead(); let L = await b.leads(); ok('заявка з категорії каже менеджеру, з якої вона сторінки', L.length === 1 && /Зі сторінки: .*комоди/i.test(L[0].msg) && /комоди/i.test(b.tgSent[0]), { L, t: b.tgSent });
   b.reset(); await go(p, '/catalog/'); await p.click('#fbtn'); await p.locator('#fr .chip', { hasText: 'Спальня' }).click(); await p.click('#fdone'); await p.waitForTimeout(400); await lead(); L = await b.leads(); ok('заявка з каталогу несе вибраний фільтр', L.length === 1 && /Каталог \(.*Спальня.*\)/.test(L[0].msg), L);
+  b.reset(); await card(p, 'SB-01001'); await pick(p, 'i', '160 см'); await p.locator('#curs [data-c=EUR]').click(); await p.waitForFunction(() => /€/.test(document.querySelector('table.t .tot').textContent)); await lead(); L = await b.leads();
+  ok('заявка з картки: назва, артикул, розмір і ціна в тій валюті, яку бачила людина', L.length === 1 && L[0].items[0].a === 'SB-01001' && L[0].items[0].n === 'Комод Мілано' && L[0].items[0].l === '160 см' && /залізницею від €\d.*морем від €\d/.test(L[0].msg) && /SB-01001 — Комод Мілано, 160 см/.test(b.tgSent[0]) && /€/.test(b.tgSent[0]), { L, t: b.tgSent });
+  ok('біля ціни видно «Під замовлення» і строк, головне фото першочергове, решта ледачі', /Під замовлення.*30–40 днів.*2–2,5 місяця/.test(await p.textContent('.pi .ptm')) && await p.locator('.gs img').first().getAttribute('fetchpriority') === 'high' && await p.$$eval('.gs img', (x) => x.slice(1).every((i) => i.loading === 'lazy' && i.width)));
+  await p.evaluate(() => scrollTo(0, 0)); await p.locator('.pi .ptm').scrollIntoViewIfNeeded(); await shot(p, 'kartka-strok'); await p.locator('#curs [data-c=UAH]').click();
   await card(p, 'SB-01001'); await p.click('.mfav'); await cart(p); await p.click('#fsend'); await p.waitForSelector('#lfs:not([hidden])'); e = await ev(p); ok('відкрили заявку в кошику: одна подія begin_checkout, конверсій нема', e.filter((x) => x === 'ga:begin_checkout').length === 1 && !e.some((x) => /^ads:|generate_lead|lead_submit/.test(x)), e);
   await p.click('#lfx'); if (await p.locator('#vizgo').count()) { await p.click('#vizgo'); e = await ev(p); ok('«Створити інтер\'єр»: одна подія open_ai_interior', e.filter((x) => x === 'ga:open_ai_interior').length === 1, e); }
   ok('без помилок', !p.errs.length, p.errs); await p.context().close();
@@ -266,7 +270,7 @@ if (KIND !== 'desktop') T['360 і 390 px: плаваючі кнопки нічо
       for (const e of document.querySelectorAll('main a,main button,main input,main select,.alf button,footer a,footer button')) {
         const r0 = e.getBoundingClientRect(); if (!r0.width || !r0.height || r0.width < 8 || fix(e) || e.closest('[hidden],[aria-hidden=true],details:not([open])') || getComputedStyle(e).visibility === 'hidden') continue;
         e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); await new Promise(requestAnimationFrame);
-        const r = e.getBoundingClientRect(), pts = [.5, .15, .85].map((k) => document.elementFromPoint(Math.min(innerWidth - 2, r.left + r.width * k), r.top + r.height / 2));
+        const r = e.getBoundingClientRect(), pts = [.5, .15, .85, .98].map((k) => document.elementFromPoint(Math.min(innerWidth - 2, r.left + r.width * k), r.top + r.height / 2));
         const cov = pts.filter((t) => t && !e.contains(t) && !t.contains(e) && fix(t)); if (cov.length) out.push((e.textContent.trim() || e.name || e.getAttribute('aria-label') || e.tagName).slice(0, 40) + ' ← ' + cov.map((t) => t.className || t.tagName).join() + ' @' + Math.round(r.top));
       } return out; });
     ok(`${w} px ${u}: кожну кнопку, поле й посилання видно цілими`, !hid.length, hid);
@@ -303,7 +307,7 @@ T['усі моделі каталогу: останній розмір і кол
   ok(`${DATA.length} моделей: розмір, колір і ціна ті самі`, r.length === DATA.length && !bad.length, bad.slice(0, 5));
   ok('сума всіх рядків', await total(p) === DATA.reduce((t, d) => t + (d.p.at(-1)[1] == null ? 0 : uah(d.ps.at(-1)[0])), 0));
   const q = await client({ accFav: DATA.map((d) => d.a), accFavQ: Object.fromEntries(DATA.map((d) => [d.a, { i: d.p.length - 1, c: Math.max(0, d.o.length - 1), q: 1 }])) }); q.setDefaultTimeout(60000);
-  const old = JSON.parse(fs.readFileSync(ROOT + 'catalog/legacy.json')), Z = (k, a, i, v) => (old[k][a] ? old[k][a][i] || '' : v);
+  const old = JSON.parse(fs.readFileSync(ROOT + 'catalog/legacy.json')), Z = (k, a, i, v) => { const d = by(a), now = k === 'p' ? d.p.map((r) => r[0]) : d.o, was = old[k][a] ? old[k][a][i] || '' : now.length > 1 ? '' : v; return now.includes(was) ? was : ''; };   // файл заморожено 28.12: про змінене після того кошик питає
   await cart(q); await q.waitForFunction(() => accCart.get().every((l) => l.s !== undefined)); const o = await rows(q), wr = o.filter((x, i) => { const d = by(x.a); return x.s !== Z('p', x.a, d.p.length - 1, L[i].s) || x.c !== (d.o.length > 1 ? Z('o', x.a, d.o.length - 1, L[i].c) : '') || (x.s !== '' && x.s !== L[i].s) || (x.c !== '' && x.c !== L[i].c); });
   const ask = o.filter((x) => /Оберіть/.test(x.w)).length; ok(`старий кошик з номерами: той самий варіант або прохання обрати (${ask} моделей), жодного чужого`, o.length === DATA.length && !wr.length && ask > 0 && ask < 200, wr.slice(0, 5));
   await p.context().close(); await q.context().close();
