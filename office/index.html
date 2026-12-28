@@ -509,9 +509,9 @@ async function leadToDeal(id,b){const L=(LEADS||[]).find(x=>x.id===id);if(!L)ret
   v[F.client]=L.name;v[F.contact]=L.phone+(L.via?' ('+L.via+')':'');v[F.channel]='Сайт (кошик)';v[F.type]='Приватний клієнт';
   v[F.req]=(L.items||[]).map(x=>x.n+(x.l?', '+x.l:'')+(x.q>1?' ×'+x.q:'')+(x.p?' — '+x.p:'')).join('; ')+(L.msg?' · Коментар: '+L.msg:'');
   v[F.models]=(L.items||[]).map(x=>x.a).join(', ');v[F.src]='Каталог';const t=/^\$\s?([\d\s,.]+)/.exec(L.tot||'');if(t)v[F.sum]=t[1].replace(/[\s,]/g,'');
-  v[F.status]='Нова заявка';v[F.who]=ME().n||'';v[F.next]='Звʼязатися з клієнтом';v[F.date]=toIso(String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear());v[F.ship]=L.dm&&/мор/i.test(L.dm)?'Море':'Залізниця';v[F.note]='Заявка з сайту №'+L.id;
+  v[F.status]='Нова заявка';v[F.who]=ME().n||'';v[F.next]='Звʼязатися з клієнтом';v[F.date]=toIso(String(T0.getDate()).padStart(2,'0')+'.'+String(T0.getMonth()+1).padStart(2,'0')+'.'+T0.getFullYear());v[F.ship]=L.dm&&/мор/i.test(L.dm)?'Море':'Залізниця';v[F.note]='Заявка з сайту №'+L.id+(L.tot&&!t?' · Сума на сайті: '+L.tot:'');
   if(partner){for(const k of ['client','contact','channel','type','req','city','status','note'])v[F[k]]=partner[k];v[F.src]='';v[F.models]='';v[F.ship]='';}
-  try{const known=partner&&DB.deals.rows.find(r=>String(r.v[F.note]||'').includes('Заявка з партнерської анкети №'+L.id));
+  try{const known=DB.deals.rows.find(r=>String(r.v[F.note]||'').includes((partner?'Заявка з партнерської анкети №':'Заявка з сайту №')+L.id));   // вже перенесена: другої угоди не створюємо
     if(known){await confirmPartnerDone(L);L.st='done';drawLeads();drawCrm();openDeal(known.v[F.id]);return}
     const j=await office('saveDeal',{deal:{v,isNew:true,client:(can('clients')&&byPhone(L.phone))||undefined}});DB.deals.rows.push(j.deal);
     if(partner)await confirmPartnerDone(L);else try{await worker('/leads',{code:S.code,done:L.id,st:'done'})}catch(e){}

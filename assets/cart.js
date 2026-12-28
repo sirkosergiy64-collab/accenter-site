@@ -1,3 +1,74 @@
+/* Кошик і «Обране»: спільне сховище для всіх сторінок (28.12.2026).
+   accCart = [{a, s, c, q}]: артикул, назва розміру, назва кольору, кількість. Рядок впізнаємо за назвами, а не за номером
+   у списку: після оновлення каталогу номер може вказувати на інший розмір. s чи c ще невідомі (undefined), поки каталог не
+   завантажить дані (resolve). accLike = [артикули] «Обраного», accSel = {артикул: {s, c}}: останній вибір на сторінках.
+   accFav (артикули рядків) лишається, його читає шапка сайту. За ним же старі кошики переносяться самі: артикул є в accFav,
+   а рядка ще нема, тож розмір і колір беремо зі старого accFavQ. Старе сховище не стираємо. */
+window.accCart = window.accCart || (function () {
+  var MAX = 99;
+  function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (_) { return d; } }
+  function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  function arts(k) { var v = rd(k, []); return Array.isArray(v) ? v.filter(function (x, i) { return typeof x === 'string' && x && v.indexOf(x) === i; }) : []; }
+  function num(q) { return Math.max(1, Math.min(MAX, Math.round(+q) || 1)); }
+  function key(l) { return [l.a, l.s === undefined ? '?' : l.s, l.c === undefined ? '?' : l.c].join('|'); }
+  function find(L, k) { for (var i = 0; i < L.length; i++) if (key(L[i]) === k) return i; return -1; }
+  function get() {
+    var f = arts('accFav'), raw = rd('accCart', []), old = rd('accFavQ', {});
+    var L = (Array.isArray(raw) ? raw : []).filter(function (l) { return l && f.indexOf(l.a) > -1; });
+    f.forEach(function (a) {
+      if (L.some(function (l) { return l.a === a; })) return;
+      var o = old[a], l = { a: a, q: num(o && o.q) };
+      if (o) { l.i = +o.i || 0; l.ci = +o.c || 0; }
+      L.push(l);
+    });
+    return L;
+  }
+  function save(L) {
+    wr('accCart', L); wr('accFav', L.map(function (l) { return l.a; }));
+    try { dispatchEvent(new Event('acccart')); } catch (_) {}
+  }
+  function put(L, l) { var i = find(L, key(l)); if (i > -1) L[i].q = num(L[i].q + l.q); else L.push(l); }
+  function sel(a) { return rd('accSel', {})[a]; }
+  function setSel(a, s, c) { var m = rd('accSel', {}); m[a] = { s: s, c: c }; wr('accSel', m); }
+  return {
+    get: get, key: key, sel: sel, setSel: setSel,
+    has: function (a, s, c) { return get().some(function (l) { return l.a === a && (s === undefined || (l.s === s && (l.c || '') === (c || ''))); }); },
+    add: function (a, s, c) {
+      var m = s === undefined ? sel(a) : null, L = get(), l = { a: a, q: 1 };
+      if (m) { s = m.s; c = m.c; }
+      if (s !== undefined) { l.s = s; l.c = c || ''; setSel(a, l.s, l.c); }
+      put(L, l); save(L);
+    },
+    remove: function (k) { save(get().filter(function (l) { if (key(l) !== k) return true; if (l.s !== undefined) setSel(l.a, l.s, l.c); return false; })); },   // вибір пам'ятаємо: додадуть знову, буде той самий
+    qty: function (k, q) { var L = get(), i = find(L, k); if (i > -1) { L[i].q = num(q); save(L); } },
+    /* інший розмір чи колір у рядку; такий рядок уже є — кількість додається */
+    change: function (k, s, c) {
+      var L = get(), i = find(L, k); if (i < 0) return;
+      var l = L[i], n = { a: l.a, s: s, c: c || '', q: l.q }, j = find(L, key(n));
+      if (j > -1 && j !== i) { L[j].q = num(L[j].q + l.q); L.splice(i, 1); } else L[i] = n;
+      setSel(n.a, n.s, n.c); save(L);
+    },
+    /* каталог знає назви: f(рядок) → {s, c}; null, якщо моделі вже нема */
+    resolve: function (f) {
+      var L = get(), out = [], ch = false;
+      L.forEach(function (l) {
+        var v = l.s === undefined ? f(l) : null;
+        if (v) { ch = true; l = { a: l.a, s: v.s, c: v.c, q: l.q }; }
+        put(out, l);
+      });
+      if (ch) save(out);
+    },
+    /* кнопка на плитці: додати, а якщо вже є — прибрати. Кілька штук чи розмірів одним дотиком не стираємо, відкриваємо кошик */
+    toggle: function (a, s, c) {
+      var L = get().filter(function (l) { return l.a === a && (s === undefined || (l.s === s && (l.c || '') === (c || ''))); });
+      if (!L.length) { this.add(a, s, c); return true; }
+      if (L.length > 1 || L[0].q > 1) { location.href = '/catalog/?fav'; return true; }
+      this.remove(key(L[0])); return false;
+    },
+    likes: function () { return arts('accLike'); },
+    like: function (a) { var f = arts('accLike'), on = f.indexOf(a) < 0; f = on ? f.concat(a) : f.filter(function (x) { return x !== a; }); wr('accLike', f); try { dispatchEvent(new Event('acclike')); } catch (_) {} return on; }
+  };
+})();
 /* Плаваючий кошик на всіх сторінках сайту.
    Те саме сховище, що й скрізь: localStorage 'accFav' = [артикули].
    Кнопка кошика завжди внизу екрана, коли в кошику щось є; після додавання —
@@ -5,6 +76,8 @@
 (function () {
   var P = location.pathname;
   if (/^\/(office|panel)\//.test(P)) return;
+  if (document.readyState === 'loading') return;   // каталогу сховище потрібне раніше; кнопки малює відкладена копія цього ж файлу
+  var second = !!document.querySelector('.acb');   // на сторінці вже працює cart.js зі старого кешу: додаємо лише «Обране»
   var onCart = P.indexOf('/catalog/') === 0 && /[?&]fav\b/.test(location.search);
   var K = 'accFav';
   function n() { try { return (JSON.parse(localStorage.getItem(K) || '[]') || []).length; } catch (_) { return 0; } }
@@ -19,6 +92,7 @@
     '.axct{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));z-index:56;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px);padding:11px 12px 11px 16px;border-radius:14px;background:#1d1a16;color:#EEE8DC;font:500 14px Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:transform .25s ease,opacity .25s ease;white-space:nowrap}' +
     '.axct.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
     '.axct a{color:#1d1a16;background:#C9A063;border-radius:99px;padding:7px 12px;font-weight:600;text-decoration:none}' +
+    '.axh2 span{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#C9A063;color:#1d1a16;font:700 11px/19px Inter,sans-serif;text-align:center;border:2px solid #1d1a16}.axh2 span[hidden]{display:none}' +
     '@media(min-width:900px){.acb{right:22px;bottom:92px}}';
   document.head.appendChild(css);
   var b = document.createElement('a');
@@ -27,11 +101,11 @@
   var t = document.createElement('div');
   t.className = 'axct'; t.setAttribute('role', 'status');
   t.innerHTML = '<span>✓ Додано в кошик</span><a href="/catalog/?fav">Відкрити</a>';
-  function mount() { if (document.getElementById('ffab')) return; document.body.appendChild(b); document.body.appendChild(t); upd(false); }
+  function mount() { if (second || document.getElementById('ffab')) return; document.body.appendChild(b); document.body.appendChild(t); upd(false); }
   var last = n(), tt, lastA = '';
   function upd(anim) {
     var c = n();
-    if (anim && c > last) { try { if (window.gtag) gtag('event', 'add_to_cart', { item_id: lastA, items: lastA ? [{ item_id: lastA }] : [], page_path: P }); } catch (_) {} }
+    if (anim && c > last && !second) { try { if (window.gtag) gtag('event', 'add_to_cart', { item_id: lastA, items: lastA ? [{ item_id: lastA }] : [], page_path: P }); } catch (_) {} }
     b.querySelector('b').textContent = c;
     b.classList.toggle('on', c > 0 && !onCart);
     if (anim && c > last && !onCart) {
@@ -42,6 +116,21 @@
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-a]'); lastA = a ? a.getAttribute('data-a') : ''; setTimeout(function () { upd(true); }, 80); }, true);
-  addEventListener('storage', function () { upd(false); });
-  addEventListener('pageshow', function () { last = n(); upd(false); });
+  /* «Обране» у шапці й меню, поряд із кошиком */
+  var RU = P.indexOf('/ru/') === 0, NM = RU ? 'Избранное' : 'Обране', h;
+  function heart() {
+    var k = document.querySelector('.axc .axk'), m = document.querySelector('.axp a[href="/catalog/?fav"]');
+    if (!k || document.querySelector('.axc .axh2')) return;
+    h = document.createElement('a'); h.className = 'axi axk axh2'; h.href = '/catalog/?like'; h.setAttribute('aria-label', NM);
+    h.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S3.6 15.4 3.6 9.3a4.6 4.6 0 0 1 8.4-2.6 4.6 4.6 0 0 1 8.4 2.6c0 6.1-8.4 11-8.4 11z"/></svg><span hidden>0</span>';
+    k.parentNode.insertBefore(h, k);
+    if (m) { var a = document.createElement('a'); a.href = '/catalog/?like'; a.textContent = NM; m.parentNode.insertBefore(a, m); }
+    likes();
+  }
+  function likes() { var s = h && h.querySelector('span'), c = accCart.likes().length; if (s) { s.textContent = c; s.hidden = !c; } }
+  if (document.body) heart(); else document.addEventListener('DOMContentLoaded', heart);
+  addEventListener('acclike', likes);
+  addEventListener('acccart', function () { if (window.axK) axK(); setTimeout(function () { upd(true); }, 80); });
+  addEventListener('storage', function () { upd(false); likes(); });
+  addEventListener('pageshow', function () { last = n(); upd(false); likes(); });
 })();

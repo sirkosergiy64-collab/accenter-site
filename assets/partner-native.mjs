@@ -79,6 +79,7 @@ export function initPartner(root=document, options={}) {
       form.hidden=true;if(typeof form.reset==='function')form.reset();if(typeof form.remove==='function')form.remove();success.hidden=false;setNote('');success.querySelector('[data-receipt]').textContent=receipt.id;
       success.querySelector('h3').focus();try{sessionStorage.removeItem(key);}catch(_){}
       const test=/^\s*(тест|test)(?![a-zа-яіїєґ])/i.test(body.name);
+      try{if(window.gtag)window.gtag('event',test?'test_lead':'generate_lead',{lead_source:'designer_form',page_path:location.pathname});}catch(_){}
       try{if(!test&&window.awc)window.awc('partner');}catch(_){} // Google Ads: count only a confirmed receipt, no form data; ТЕСТ в імені — не конверсія
       if(!test)await maybeTrack(receipt,settings,consent);
     }catch(err){const msg=err.message==='conflict'?'Попередню спробу вже збережено з іншими даними. Зверніться до менеджера.':err.message==='limit'?'Забагато спроб. Спробуйте пізніше або зателефонуйте.':'Не вдалося підтвердити отримання заявки. Спробуйте ще раз: ми не створимо другу заявку за тією ж спробою.';

@@ -1,0 +1,68 @@
+# Перевірка шляху клієнта на копії: кошик, «Обране», заявки, облік. Нічого не публікує й не шле справжніх заявок.
+name: Перевірка сайту
+on:
+  pull_request:
+    paths: ['assets/**', 'catalog/index.html', 'catalog/data.json', 'viz/**', 'designers/index.html', 'index.html', 'scripts/tests/**', '.github/workflows/site-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [desktop, mobile, iphone, scan]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.html
+            /assets/*
+            !/assets/video/
+            !/assets/real/
+            !/assets/posts/
+            !/assets/tg/
+            /ops/viz_url.txt
+            /viz/
+            /scripts/tests/
+            /designers/
+            /ru/catalog/komody/
+            /stil/loft/
+            /materialy/index.html
+            /vidguky/index.html
+            /dostavka/index.html
+            /interier/index.html
+            /faq/index.html
+            /catalog/*.json
+            /catalog/index.html
+            /catalog/komody/index.html
+            /catalog/svitylnyky/index.html
+            /catalog/m/SB-01001/
+            /catalog/m/SB-02006/
+            /catalog/m/CT-01001/
+            /catalog/m/CH-02016/
+            /catalog/m/CN-12007/
+            /catalog/img/SB-*.jpg
+            /catalog/img/CH-*.jpg
+            /catalog/img/CT-01001.jpg
+            /catalog/img/g/SB-01001/
+            /catalog/img/g/CH-02016/
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/tests/worker.mjs
+      - name: Браузер
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps ${{ matrix.kind == 'iphone' && 'webkit' || 'chromium' }}
+      - run: node scripts/tests/browser.mjs ${{ matrix.kind }} shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.kind }}", path: shots, if-no-files-found: ignore }
