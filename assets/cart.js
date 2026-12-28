@@ -27,10 +27,10 @@ window.accCart = window.accCart || (function () {
   }
   /* Старий кошик пам'ятав лише номер варіанта. Номер → назва беремо зі знімка каталогу (catalog/legacy.json, scripts/legacy_variants.py),
      бо відтоді порядок міг змінитися. Номер, який за цей час означав різне, у знімку порожній: людина обирає сама. */
-  var OLD = null, wait = false;
+  var OLD = null, wait = null;
   function load() {
-    if (OLD || wait) return; wait = true;
-    fetch('/catalog/legacy.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { OLD = m; dispatchEvent(new Event('accold')); }).catch(function () { wait = false; });   // не завантажився: рядок чекає, нічого не вгадуємо
+    if (OLD || wait) return wait;
+    return wait = fetch('/catalog/legacy.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { OLD = m; dispatchEvent(new Event('accold')); }).catch(function () { wait = null; });   // не завантажився: рядок чекає, нічого не вгадуємо
   }
   function oldName(k, a, i, now) { var m = OLD[k][a]; return m ? m[i] || '' : now.length === 1 && !i ? now[0] : ''; }
   /* old(рядок, розміри, кольори, номер розміру для того, хто розміру не вибирав) → {s, c} або null, поки знімка нема */
@@ -39,13 +39,15 @@ window.accCart = window.accCart || (function () {
     if (!OLD) { load(); return null; }
     return { s: oldName('p', l.a, l.i, sizes), c: colors.length ? oldName('o', l.a, l.ci || 0, colors) : '' };
   }
+  /* кошик чекає на знімок лише тоді, коли в ньому є рядок зі старим номером: тоді людина одразу бачить свій розмір, а не прохання обрати */
+  function ready() { return get().some(function (l) { return l.s === undefined && l.i != null; }) ? Promise.race([load(), new Promise(function (f) { setTimeout(f, 4000); })]) : Promise.resolve(); }
   function put(L, l) { var i = find(L, key(l)); if (i > -1) L[i].q = num(L[i].q + l.q); else L.push(l); }
   function sel(a) { return rd('accSel', {})[a]; }
   /* розмір, вибраний ще на старому сайті (навіть якщо моделі в кошику не було) */
   function was(a) { var o = rd('accFavQ', {})[a]; return o ? { a: a, q: num(o.q), i: +o.i || 0, ci: +o.c || 0 } : null; }
   function setSel(a, s, c) { var m = rd('accSel', {}); m[a] = { s: s, c: c }; wr('accSel', m); }
   return {
-    get: get, key: key, sel: sel, setSel: setSel, old: old, was: was,
+    get: get, key: key, sel: sel, setSel: setSel, old: old, was: was, ready: ready,
     has: function (a, s, c) { return get().some(function (l) { return l.a === a && (s === undefined || (l.s === s && (l.c || '') === (c || ''))); }); },
     add: function (a, s, c) {
       var m = s === undefined ? sel(a) : null, L = get(), l = { a: a, q: 1 };
