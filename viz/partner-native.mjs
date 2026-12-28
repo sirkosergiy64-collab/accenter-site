@@ -39,8 +39,7 @@ export async function partnerIntake(body,req,env) {
     const t=new Date().toISOString();
     const msg=[fields.role,studio,city,segment,interests.join(', '),comment].filter(Boolean).join(' · ').slice(0,600);
     const L={...fields,id,t,via:'Телефон',msg,items:[],tot:'',dm:'',page:'/designers/',fingerprint};
-    // Upsert by request ID prevents an extra lead row even if a client retries. No
-    // Telegram side effect here; KV cannot guarantee exactly-once external notification.
+    // Upsert by request ID prevents an extra lead row even if a client retries. Telegram: worker.js, partnerTg().
     await env.VIZ.put(key,JSON.stringify(L),{metadata:{t}});
     const confirmed=await env.VIZ.get(key,'json');
     if(!confirmed||confirmed.kind!=='designer'||confirmed.id!==id||confirmed.fingerprint!==fingerprint)
@@ -48,6 +47,7 @@ export async function partnerIntake(body,req,env) {
     // Noncritical counters may race; authenticated CRM lists the actual stored leads.
     try {await env.VIZ.put(keyRate,String(n+1),{expirationTtl:7200});}catch(_){}
     try {const nn=Number(await env.VIZ.get('leadnew')||0);await env.VIZ.put('leadnew',String(nn+1));}catch(_){}
-    return {status:200,data:{ok:true,committed:true,kind:'designer',id,requestId:body.requestId,eventId:id,marketingConsent}};
+    // lead: лише для нового запису, щоб Worker один раз сповістив у Telegram (повторна спроба сюди не доходить).
+    return {status:200,data:{ok:true,committed:true,kind:'designer',id,requestId:body.requestId,eventId:id,marketingConsent},lead:L};
   } catch(_) {return {status:503,data:{error:'storage'}};}
 }

@@ -235,6 +235,16 @@ async function lead(body, req, env, o) {
   await kvPut(env, 'lt:' + id, JSON.stringify({ tg: L.tg, e: L.tg ? '' : (st.e || '') }), { expirationTtl: 90 * 86400 }); // чи дійшло в Telegram (окремий ключ: KV не дає двічі писати той самий ключ за секунду)
   return json(o, { ok: 1, id });
 }
+/* Анкета дизайнера з /designers/ (28.12.2026): те саме сповіщення в Telegram, що й для заявок. З 26.12 анкета падала лише в панель. */
+async function partnerTg(env, L) {
+  try {
+    const kyiv = new Date(L.t).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const st = {}, src = L.attribution && L.attribution.source;
+    const ok = await tg(env, [`🛎 Анкета дизайнера з сайту · ${kyiv}`, L.name, '📞 ' + L.phone, [L.role, L.studio, L.city].filter(Boolean).join(' · '), L.email && '✉️ ' + L.email, L.portfolio,
+      L.segment && L.segment !== 'Не визначено' && 'Сегмент: ' + L.segment, L.interests.length && 'Цікавить: ' + L.interests.join(', '), L.comment && '💬 ' + L.comment, src && 'Звідки: ' + src, '#' + L.id].filter(Boolean).join('\n'), st);
+    await kvPut(env, 'lt:' + L.id, JSON.stringify({ tg: ok, e: ok ? '' : (st.e || '') }), { expirationTtl: 90 * 86400 });
+  } catch (_) {}   // анкету вже збережено: збій сповіщення не має лякати людину помилкою
+}
 // Статистика сайту (Google Analytics) — лише власник. Дані кладе в KV ключ 'stats' той самий конвеєр, що й панель менеджера.
 async function stats(body, req, env, o) {
   const role = await member(env, body.code);
@@ -292,7 +302,7 @@ export default {
         try{if(!(await env.PARTNER_RATE.limit({key:await sha(ip)})).success)return json(o,{error:'limit'},429);}catch(_){return json(o,{error:'unavailable'},503);}}
       if(Number(req.headers.get('Content-Length')||0)>8192)return json(o,{error:'size'},413);
       let b;try{const raw=await req.text();if(new TextEncoder().encode(raw).length>8192)return json(o,{error:'size'},413);b=JSON.parse(raw);}catch(_){return json(o,{error:'bad'},400);}
-      const result=await partnerIntake(b,req,env);return json(o,result.data,result.status);
+      const result=await partnerIntake(b,req,env);if(result.lead)await partnerTg(env,result.lead);return json(o,result.data,result.status);
     }
     let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
     if (path === '/locate') { try { return await locate(body, req, env, o); } catch (e) { return json(o, { error: 'locate', detail: String(e && e.message || e).slice(0, 300) }, 500); } }
