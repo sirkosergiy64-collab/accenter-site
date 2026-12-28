@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'; import { randomUUID } from 'node:cr
 import { ROOT, checker } from './env.mjs';
 const { Miniflare } = createRequire((process.env.MF || ROOT) + '/')('miniflare');
 const ok = checker('Cloudflare'), sent = [];
-const mf = new Miniflare({ modulesRoot: ROOT + 'viz', modules: ['worker.js', 'partner-native.mjs', 'resend.mjs', 'stats.mjs'].map((f) => ({ type: 'ESModule', path: ROOT + 'viz/' + f })),
+const mf = new Miniflare({ modulesRoot: ROOT + 'viz', modules: ['worker.js', 'partner-native.mjs', 'resend.mjs', 'stats.mjs', 'signal.mjs'].map((f) => ({ type: 'ESModule', path: ROOT + 'viz/' + f })),
   compatibilityDate: '2026-08-01', kvNamespaces: ['VIZ'], bindings: { PARTNER_NATIVE_ENABLED: '1', TG_TOKEN: 'x', TG_CHAT: '1' },
   outboundService: async (q) => { const u = new URL(q.url); if (u.hostname === 'api.telegram.org') sent.push((await q.json()).text); return new Response('{"ok":true}'); } });
 try {
