@@ -2,7 +2,7 @@
 name: Перевірка сайту
 on:
   pull_request:
-    paths: ['assets/**', 'catalog/index.html', 'catalog/data.json', 'viz/**', 'designers/index.html', 'index.html', 'garantiya/index.html', 'scripts/tests/**', '.github/workflows/site-tests.yml']
+    paths: ['assets/**', 'catalog/index.html', 'catalog/data.json', 'viz/**', 'designers/index.html', 'index.html', 'garantiya/index.html', 'scripts/tests/**', 'scripts/vidkat/**', 'scripts/google_fresh.py', '.github/scripts/publish_signal.sh', '.github/workflows/site-tests.yml', '.github/workflows/pages-site.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +35,8 @@ jobs:
             /scripts/tests/
             /scripts/test-native-partner.mjs
             /scripts/google_fresh.py
+            /scripts/vidkat/
+            /.github/scripts/publish_signal.sh
             /office/index.html
             /designers/
             /ru/catalog/komody/
@@ -78,6 +80,32 @@ jobs:
       - name: Анкета дизайнера, перевірка Dot
         if: matrix.kind == 'scan'
         run: node scripts/test-native-partner.mjs
+      - name: Зупинка публікації дає сигнал
+        if: matrix.kind == 'scan'
+        run: node scripts/tests/signal.mjs
+      - name: Старий сайт для перевірки відкату
+        if: matrix.kind == 'scan'
+        uses: actions/checkout@v4
+        with:
+          ref: c9a177397a7acf869a1c776c92157c037091db7c
+          path: staryi
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets/*
+            !/assets/video/
+            !/assets/real/
+            !/assets/posts/
+            !/assets/tg/
+            /ops/viz_url.txt
+            /catalog/*.json
+            /catalog/index.html
+      - name: Відкат, старий кошик питає розмір
+        if: matrix.kind == 'scan'
+        run: |
+          git -C staryi apply ../scripts/vidkat/koshyk.patch
+          node scripts/tests/vidkat.mjs staryi
       - name: Показ по 40
         if: startsWith(matrix.kind, 'katalog')
         run: node scripts/tests/katalog-40.mjs

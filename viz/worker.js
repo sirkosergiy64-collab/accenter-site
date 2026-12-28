@@ -1,6 +1,7 @@
 import {partnerIntake} from './partner-native.mjs';
 import {statsIngest, statsHealth} from './stats.mjs';
 import {resendMissed, tgHealth, notDelivered} from './resend.mjs';
+import {siteSignal} from './signal.mjs';
 /* Accenter — візуалізація кошика в інтер'єрі (Cloudflare Worker → Google Gemini, Nano Banana Pro).
    Сайт надсилає лише артикули й стиль; фото моделей Worker бере з accenter.agency сам.
    Основний (з 07.12.2026, безкоштовно): Cloudflare Workers AI, binding AI. Платні запасні: OPENROUTER_API_KEY (PROVIDER=openrouter) або GEMINI_API_KEY.
@@ -340,6 +341,7 @@ export default {
     const ga = ['GET', 'POST'].includes(req.method) && new URL(req.url).pathname.match(/^\/stats-ga4\/([\w-]{40,60})$/);
     if (ga) return statsIngest(req, env, ga[1], sha);
     if (req.method !== 'POST') return json(o, { error: 'method' }, 405);
+    if (new URL(req.url).pathname === '/site-signal') return siteSignal(req, env, tg);
     if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);
 
     const path = new URL(req.url).pathname;
