@@ -1,5 +1,6 @@
 import {partnerIntake} from './partner-native.mjs';
 import {statsIngest, statsHealth} from './stats.mjs';
+import {resendMissed, tgHealth, notDelivered} from './resend.mjs';
 /* Accenter — візуалізація кошика в інтер'єрі (Cloudflare Worker → Google Gemini, Nano Banana Pro).
    Сайт надсилає лише артикули й стиль; фото моделей Worker бере з accenter.agency сам.
    Основний (з 07.12.2026, безкоштовно): Cloudflare Workers AI, binding AI. Платні запасні: OPENROUTER_API_KEY (PROVIDER=openrouter) або GEMINI_API_KEY.
@@ -207,14 +208,32 @@ const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim(
 async function tg(env, text, st = {}) {
   if (!env.TG_TOKEN || !env.TG_CHAT) { st.e = 'no-secret'; return false; }
   try {
-    const r = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const r = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8000),
       body: JSON.stringify({ chat_id: env.TG_CHAT, text, disable_web_page_preview: true }) });
     if (!r.ok) { try { st.e = String((await r.json()).description || r.status).slice(0, 120); } catch (_) { st.e = String(r.status); } }
     return r.ok;
   } catch (_) { st.e = 'fetch'; return false; }
 }
+const kyivTime = (t) => new Date(t).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+function leadText(L) {
+  const lines = L.items.map((x, i) => `${i + 1}. ${x.a} — ${x.n}${x.l ? ', ' + x.l : ''}${x.q > 1 ? ' ×' + x.q : ''}${x.p ? ' — ' + x.p : ''}`).join('\n');
+  return `🛎 Нова заявка з сайту · ${kyivTime(L.t)}\n${L.name}\n📞 ${L.phone}${L.via ? ' (' + L.via + ')' : ''}\n${lines || 'без моделей'}${L.tot ? '\nРазом: ' + L.tot : ''}${L.dm ? '\nДоставка: ' + L.dm : ''}${L.msg ? '\n💬 ' + L.msg : ''}\n#${L.id}`;
+}
+function partnerText(L) {
+  const src = L.attribution && L.attribution.source;
+  return [`🛎 Анкета дизайнера з сайту · ${kyivTime(L.t)}`, L.name, '📞 ' + L.phone, [L.role, L.studio, L.city].filter(Boolean).join(' · '), L.email && '✉️ ' + L.email, L.portfolio,
+    L.segment && L.segment !== 'Не визначено' && 'Сегмент: ' + L.segment, L.interests.length && 'Цікавить: ' + L.interests.join(', '), L.comment && '💬 ' + L.comment, src && 'Звідки: ' + src, '#' + L.id].filter(Boolean).join('\n');
+}
+const anyText = (L) => (L.kind === 'designer' ? partnerText(L) : leadText(L));
+/* Перше сповіщення. Заявку вже збережено, тож збій тут не показуємо людині: недоставлене повторить resend.mjs. */
+async function notify(env, L) {
+  try {
+    const st = {}, ok = await tg(env, anyText(L), st);
+    await kvPut(env, 'lt:' + L.id, JSON.stringify({ tg: ok, e: ok ? '' : (st.e || ''), n: 1, at: new Date().toISOString() }), { expirationTtl: 90 * 86400 }); // чи дійшло в Telegram (окремий ключ: KV не дає двічі писати той самий ключ за секунду)
+  } catch (_) {}
+}
 async function lead(body, req, env, o) {
-  if (body.hp) return json(o, { ok: 1 });                       // пастка для ботів
+  if (body.hp) return json(o, { error: 'hp' }, 400);            // пастка для ботів; «прийнято» кажемо лише про збережену заявку (28.12.2026)
   const ip = req.headers.get('CF-Connecting-IP') || 'x', rk = 'lr:' + ip + ':' + new Date().toISOString().slice(0, 13);
   const n = +(await env.VIZ.get(rk) || 0);
   if (n >= 6) return json(o, { error: 'limit' }, 429);
@@ -227,24 +246,10 @@ async function lead(body, req, env, o) {
   const L = { id, t: ts.toISOString(), name, phone, via: clean(body.via, 20), msg: clean(body.msg, 600), items,
     tot: clean(body.tot, 40), dm: clean(body.dm, 20), page: clean(body.page, 200), cc: (req.cf && req.cf.country) || '' };
   await env.VIZ.put('lead:' + id, JSON.stringify(L));
-  await kvPut(env, 'leadnew', String(+(await env.VIZ.get('leadnew') || 0) + 1));
+  try { await kvPut(env, 'leadnew', String(+(await env.VIZ.get('leadnew') || 0) + 1)); } catch (_) {}   // заявку вже збережено: далі помилок людині не показуємо
   await kvPut(env, rk, String(n + 1), { expirationTtl: 7200 });
-  const kyiv = ts.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const lines = items.map((x, i) => `${i + 1}. ${x.a} — ${x.n}${x.l ? ', ' + x.l : ''}${x.q > 1 ? ' ×' + x.q : ''}${x.p ? ' — ' + x.p : ''}`).join('\n');
-  const st = {};
-  L.tg = await tg(env, `🛎 Нова заявка з сайту · ${kyiv}\n${name}\n📞 ${phone}${L.via ? ' (' + L.via + ')' : ''}\n${lines || 'без моделей'}${L.tot ? '\nРазом: ' + L.tot : ''}${L.dm ? '\nДоставка: ' + L.dm : ''}${L.msg ? '\n💬 ' + L.msg : ''}\n#${id}`, st);
-  await kvPut(env, 'lt:' + id, JSON.stringify({ tg: L.tg, e: L.tg ? '' : (st.e || '') }), { expirationTtl: 90 * 86400 }); // чи дійшло в Telegram (окремий ключ: KV не дає двічі писати той самий ключ за секунду)
+  await notify(env, L);
   return json(o, { ok: 1, id });
-}
-/* Анкета дизайнера з /designers/ (28.12.2026): те саме сповіщення в Telegram, що й для заявок. З 26.12 анкета падала лише в панель. */
-async function partnerTg(env, L) {
-  try {
-    const kyiv = new Date(L.t).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    const st = {}, src = L.attribution && L.attribution.source;
-    const ok = await tg(env, [`🛎 Анкета дизайнера з сайту · ${kyiv}`, L.name, '📞 ' + L.phone, [L.role, L.studio, L.city].filter(Boolean).join(' · '), L.email && '✉️ ' + L.email, L.portfolio,
-      L.segment && L.segment !== 'Не визначено' && 'Сегмент: ' + L.segment, L.interests.length && 'Цікавить: ' + L.interests.join(', '), L.comment && '💬 ' + L.comment, src && 'Звідки: ' + src, '#' + L.id].filter(Boolean).join('\n'), st);
-    await kvPut(env, 'lt:' + L.id, JSON.stringify({ tg: ok, e: ok ? '' : (st.e || '') }), { expirationTtl: 90 * 86400 });
-  } catch (_) {}   // анкету вже збережено: збій сповіщення не має лякати людину помилкою
 }
 // Статистика сайту (Google Analytics) — лише власник. Дані в KV ключ 'stats' щоранку кладе stats.mjs (з 28.12.2026).
 async function stats(body, req, env, o) {
@@ -279,11 +284,13 @@ async function leads(body, req, env, o) {
   const order=k=>k.metadata&&k.metadata.t?String(k.metadata.t).replace(/[-:T]/g,'').slice(2,12):k.name.slice(5,15);
   const ks=general.concat(partner).filter(k=>k.name!=='lead:'+del).sort((a,b)=>order(b).localeCompare(order(a))||b.name.localeCompare(a.name)).slice(0,60);
   const out=(await Promise.all(ks.map(k=>env.VIZ.get(k.name,'json')))).filter(x=>x&&(allowPartner||x.kind!=='designer')).map(x=>{if(x.kind!=='designer')return x;const {fingerprint,...data}=x;return data;});
+  await notDelivered(env,out);   // nt:1 — Telegram не прийняв сповіщення
   const nn=out.filter(x=>!x.st).length;if(allowPartner&&nn!==+(await env.VIZ.get('leadnew')||0))await kvPut(env,'leadnew',String(nn));
   return json(o, { role: role.role, leads: out });
 }
 
 export default {
+  async scheduled(ev, env) { await resendMissed(env, (text, st) => tg(env, text, st), anyText); },
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
@@ -293,6 +300,7 @@ export default {
       const res=json(o,{ready},ready?200:503);res.headers.set('Cache-Control','no-store');return res;
     }
     if (req.method === 'GET' && new URL(req.url).pathname === '/stats-health') return statsHealth(env);
+    if (req.method === 'GET' && new URL(req.url).pathname === '/tg-health') return tgHealth(env);
     const ga = ['GET', 'POST'].includes(req.method) && new URL(req.url).pathname.match(/^\/stats-ga4\/([\w-]{40,60})$/);
     if (ga) return statsIngest(req, env, ga[1], sha);
     if (req.method !== 'POST') return json(o, { error: 'method' }, 405);
@@ -306,7 +314,7 @@ export default {
         try{if(!(await env.PARTNER_RATE.limit({key:await sha(ip)})).success)return json(o,{error:'limit'},429);}catch(_){return json(o,{error:'unavailable'},503);}}
       if(Number(req.headers.get('Content-Length')||0)>8192)return json(o,{error:'size'},413);
       let b;try{const raw=await req.text();if(new TextEncoder().encode(raw).length>8192)return json(o,{error:'size'},413);b=JSON.parse(raw);}catch(_){return json(o,{error:'bad'},400);}
-      const result=await partnerIntake(b,req,env);if(result.lead)await partnerTg(env,result.lead);return json(o,result.data,result.status);
+      const result=await partnerIntake(b,req,env);if(result.lead)await notify(env,result.lead);return json(o,result.data,result.status);
     }
     let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
     if (path === '/locate') { try { return await locate(body, req, env, o); } catch (e) { return json(o, { error: 'locate', detail: String(e && e.message || e).slice(0, 300) }, 500); } }

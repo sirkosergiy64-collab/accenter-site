@@ -39,7 +39,7 @@ export async function partnerIntake(body,req,env) {
     const t=new Date().toISOString();
     const msg=[fields.role,studio,city,segment,interests.join(', '),comment].filter(Boolean).join(' · ').slice(0,600);
     const L={...fields,id,t,via:'Телефон',msg,items:[],tot:'',dm:'',page:'/designers/',fingerprint};
-    // Upsert by request ID prevents an extra lead row even if a client retries. Telegram: worker.js, partnerTg().
+    // Upsert by request ID prevents an extra lead row even if a client retries. Telegram: worker.js, notify().
     await env.VIZ.put(key,JSON.stringify(L),{metadata:{t}});
     const confirmed=await env.VIZ.get(key,'json');
     if(!confirmed||confirmed.kind!=='designer'||confirmed.id!==id||confirmed.fingerprint!==fingerprint)

@@ -3,6 +3,10 @@ main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
+# Повторна відправка сповіщень, яких не прийняв Telegram (resend.mjs)
+[triggers]
+crons = ["*/10 * * * *"]
+
 [vars]
 PARTNER_NATIVE_ENABLED = "1"
 PARTNER_RATE_REQUIRED = "1"
