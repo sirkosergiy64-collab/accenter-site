@@ -199,7 +199,7 @@ T['пошук, фільтри, кнопки'] = async () => {
   await p.click('#fbtn'); await p.click('#freset'); await p.click('#fdone'); await p.fill('#q', 'йййй'); await p.waitForFunction(() => /Нічого не знайдено/.test(document.getElementById('main').textContent)); ok('порожній пошук пояснює', true);
   await p.fill('#q', 'SB-01001'); await p.waitForFunction(() => document.querySelectorAll('#main article').length === 1); ok('пошук за артикулом', true);
   await p.locator('.cur [data-c=USD]').click(); ok('валюта $', /\$/.test(await p.textContent('.tp'))); await p.locator('.askb').click(); ok('«Запитати» відкриває контакти', await p.isVisible('#sheet')); await p.click('#shx');
-  for (const u of ['/ru/catalog/komody/', '/stil/loft/', '/materialy/', '/vidguky/', '/dostavka/', '/interier/', '/faq/', '/404.html']) { await go(p, u); ok(`${u}: шапка має «Обране» і кошик`, await p.locator('.axh2').count() === 1 && await p.locator('.axk').count() === 2); }
+  for (const u of ['/ru/catalog/komody/', '/stil/loft/', '/materialy/', '/vidguky/', '/dostavka/', '/interier/', '/faq/', '/kontakty/', '/404.html']) { await go(p, u); ok(`${u}: шапка має «Обране» і кошик`, await p.locator('.axh2').count() === 1 && await p.locator('.axk').count() === 2); }
   await go(p, '/ru/catalog/komody/'); ok('російська сторінка: підпис російською', await p.getAttribute('.axh2', 'aria-label') === 'Избранное');
   ok('без помилок', !p.errs.length, p.errs); await p.context().close();
 };

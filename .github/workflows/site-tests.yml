@@ -42,6 +42,7 @@ jobs:
             /interier/index.html
             /faq/index.html
             /garantiya/index.html
+            /kontakty/index.html
             /catalog/*.json
             /catalog/index.html
             /catalog/komody/index.html

@@ -12,7 +12,7 @@ const DATA = JSON.parse(fs.readFileSync(R + '/catalog/data.json', 'utf8')), N = 
 let bad = 0; const ck = (n, ok, d = '') => { if (!ok) bad++; console.log((ok ? 'OK   ' : 'BUG  ') + n + (d === '' ? '' : ' → ' + d)) };
 const run = async (tag, vp, bf) => {
   const b = await start(...(bf ? [] : ['--disable-features=BackForwardCache']));
-  const c = await b.newContext(vp), p = await c.newPage(), er = []; if (WK) await cut(c); p.on('pageerror', e => er.push(e.message));
+  const c = await b.newContext(WK ? { ...vp, serviceWorkers: 'block' } : vp), p = await c.newPage(), er = []; if (WK) await cut(c); p.on('pageerror', e => er.push(e.message));
   const n = () => p.locator('main article.c[data-a]').count(), txt = () => p.locator('#pgm').innerText().catch(() => '');
   const open = async u => { await p.goto(B + u, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('main article, main .empty, #favp'); await p.waitForTimeout(250) };
   const arts = () => p.$$eval('main article.c[data-a]', x => x.map(e => e.dataset.a));
