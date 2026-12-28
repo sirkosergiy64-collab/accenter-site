@@ -1,4 +1,5 @@
 import {partnerIntake} from './partner-native.mjs';
+import {statsIngest, statsHealth} from './stats.mjs';
 /* Accenter — візуалізація кошика в інтер'єрі (Cloudflare Worker → Google Gemini, Nano Banana Pro).
    Сайт надсилає лише артикули й стиль; фото моделей Worker бере з accenter.agency сам.
    Основний (з 07.12.2026, безкоштовно): Cloudflare Workers AI, binding AI. Платні запасні: OPENROUTER_API_KEY (PROVIDER=openrouter) або GEMINI_API_KEY.
@@ -235,6 +236,7 @@ async function lead(body, req, env, o) {
   await kvPut(env, 'lt:' + id, JSON.stringify({ tg: L.tg, e: L.tg ? '' : (st.e || '') }), { expirationTtl: 90 * 86400 }); // чи дійшло в Telegram (окремий ключ: KV не дає двічі писати той самий ключ за секунду)
   return json(o, { ok: 1, id });
 }
+<<<<<<< Updated upstream
 /* Анкета дизайнера з /designers/ (28.12.2026): те саме сповіщення в Telegram, що й для заявок. З 26.12 анкета падала лише в панель. */
 async function partnerTg(env, L) {
   try {
@@ -246,6 +248,9 @@ async function partnerTg(env, L) {
   } catch (_) {}   // анкету вже збережено: збій сповіщення не має лякати людину помилкою
 }
 // Статистика сайту (Google Analytics) — лише власник. Дані кладе в KV ключ 'stats' той самий конвеєр, що й панель менеджера.
+=======
+// Статистика сайту (Google Analytics) — лише власник. Дані в KV ключ 'stats' щоранку кладе stats.mjs (з 28.12.2026).
+>>>>>>> Stashed changes
 async function stats(body, req, env, o) {
   const role = await member(env, body.code);
   if (!role) return json(o, { error: 'code' }, 403);
@@ -291,6 +296,9 @@ export default {
       const ready=env.PARTNER_NATIVE_ENABLED==='1'&&!!env.VIZ&&(env.PARTNER_RATE_REQUIRED!=='1'||!!env.PARTNER_RATE);
       const res=json(o,{ready},ready?200:503);res.headers.set('Cache-Control','no-store');return res;
     }
+    if (req.method === 'GET' && new URL(req.url).pathname === '/stats-health') return statsHealth(env);
+    const ga = req.method === 'POST' && new URL(req.url).pathname.match(/^\/stats-ga4\/([\w-]{40,60})$/);
+    if (ga) return statsIngest(req, env, ga[1], sha);
     if (req.method !== 'POST') return json(o, { error: 'method' }, 405);
     if (!ORIGINS.includes(o)) return json(o, { error: 'origin' }, 403);
 

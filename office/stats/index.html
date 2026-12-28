@@ -50,7 +50,9 @@ function aggX(S,f,e){var A={u:0,s:0,v:0,e:0,n:0,days:0},L={src:{},ai:{},city:{},
  Object.keys(L).forEach(function(k){A[k]=Object.keys(L[k]).map(function(n){return [n,L[k][n]]}).sort(function(a,b){return b[1]-a[1]})});
  var key=XM=='w'?null:null;if(S.uq){var q=S.uq[XM+':'+f];if(q!=null){A.u=q}}return A}
 function dl(a,b){if(b==null||!b)return '';var p=Math.round((a-b)/b*100);return '<small style="color:'+(p>0?'#24753a':p<0?'#b23a2a':'#6f685e')+'">'+(p>0?'+':'')+p+'% до попер.</small>'}
-function drawX(S){var R=rngX(S),C=aggX(S,R.f,R.e),Pv=R.pf?aggX(S,R.pf,R.pe):null,h='';
+/* Панель оновлюється щоранку; якщо даним понад 26 годин, кажемо про це прямо. */
+function stale(S){var t=Date.parse(S.ts||''),h=(Date.now()-t)/36e5;return h<=26?'':'<div class="n" role="alert" style="background:#fbe9e5;border-color:#e2a497;color:#8f2415;font-size:15px;font-weight:600">Дані застаріли: останнє оновлення '+esc(S.upd||'невідомо коли')+'.</div>'}
+function drawX(S){var R=rngX(S),C=aggX(S,R.f,R.e),Pv=R.pf?aggX(S,R.pf,R.pe):null,h=stale(S);
  document.getElementById('per').textContent='Лише Україна, без ботів · дані з '+S.from+' · оновлено '+S.upd;
  h+='<div class="pt">'+['w','m','y','a'].map(function(k){return '<button type="button" class="'+(k==XM?'on':'')+'" onclick="setX(\''+k+'\')">'+XN[k]+'</button>'}).join('')+'</div>';
  h+='<div class="top" style="margin-top:12px;align-items:center">'+(XM!='a'?'<button type="button" class="pt" style="all:unset;cursor:pointer;font:600 20px Inter;padding:4px 10px" onclick="stepX(-1)">‹</button>':'<span></span>')+'<b>'+labX(R)+'</b>'+(XM!='a'&&XO<0?'<button type="button" style="all:unset;cursor:pointer;font:600 20px Inter;padding:4px 10px" onclick="stepX(1)">›</button>':'<span style="width:30px"></span>')+'</div>';
@@ -71,7 +73,7 @@ var ST=null,PK='t',PN={t:'Сьогодні',y:'Вчора',w:'7 днів',a:'В�
 function dur(x){x=x||0;var m=Math.floor(x/60),c=x%60;return m+':'+(c<10?'0':'')+c}
 function setP(k){PK=k;try{sessionStorage.setItem('stP',k)}catch(e){}draw(ST)}
 function draw(S){ST=S;if(S.daily&&S.daily.length)return drawX(S);document.getElementById('per').textContent='Дані з '+S.from+' · оновлено '+S.upd;
- var P=S.p?S.p[PK]:{tot:S.tot,src:S.src,city:S.city,cat:S.cat,mod:S.mod},T=P.tot,h='';
+ var P=S.p?S.p[PK]:{tot:S.tot,src:S.src,city:S.city,cat:S.cat,mod:S.mod},T=P.tot,h=stale(S);
  if(S.p)h+='<div class="pt">'+['t','y','w','a'].map(function(k){return '<button type="button" class="'+(k==PK?'on':'')+'" onclick="setP(\''+k+'\')">'+PN[k]+'</button>'}).join('')+'</div>';
  h+='<div class="k"><div class="t"><b>'+T.u+'</b><span>відвідувачів</span></div><div class="t"><b>'+T.s+'</b><span>візитів</span></div><div class="t"><b>'+T.v+'</b><span>переглядів сторінок</span></div><div class="t"><b>'+T.e+'%</b><span>візитів із залученням</span></div>'+(T.n!=null?'<div class="t"><b>'+T.n+'</b><span>нових людей</span></div><div class="t"><b>'+dur(T.d)+'</b><span>середній візит, хв</span></div>':'')+'</div>';
  if(PK=='t'&&S.hours){var hm=Math.max.apply(null,S.hours.concat([1]));h+='<div class="c"><h2>Сьогодні по годинах (людей)</h2><div class="d">'+S.hours.map(function(x,i){return '<div style="height:'+Math.round(x/hm*100)+'%" title="'+i+':00 — '+x+' людей, '+(S.hv?S.hv[i]:0)+' переглядів">'+(x?'<u>'+x+'</u>':'')+'</div>'}).join('')+'</div><div class="dx">'+S.hours.map(function(x,i){return '<span>'+(i%3==0?i:'')+'</span>'}).join('')+'</div></div>'}

@@ -28,5 +28,7 @@ jobs:
           IMGKEY: ${{ secrets.IMGKEY }}
         run: |
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IMGKEY -in ops/mgr.enc -out "$RUNNER_TEMP/b.json"
+          # статистику щоранку оновлює viz/stats.mjs, старий зріз із цього файлу не має її затирати
+          node -e 'const f=require("fs"),p=process.argv[1];f.writeFileSync(p,JSON.stringify(JSON.parse(f.readFileSync(p,"utf8")).filter(x=>x.key!=="stats")))' "$RUNNER_TEMP/b.json"
           cd viz && npx -y wrangler@4 kv bulk put "$RUNNER_TEMP/b.json" --namespace-id "$(cat /tmp/kvid)" --remote 2>&1 | tail -2
           rm -f "$RUNNER_TEMP/b.json"
