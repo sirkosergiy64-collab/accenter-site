@@ -1,5 +1,5 @@
 /* Відкат сайту: людина зібрала кошик на новому сайті, сайт повернули до старого (зі scripts/vidkat/koshyk.patch), потім знову виклали новий.
-   Запуск: node scripts/tests/vidkat.mjs <папка старого сайту з накладеною правкою>   (потрібен playwright). Сервер заявок завжди новий. */
+   Запуск: node scripts/tests/vidkat.mjs <папка відкоченого сайту, її готує vidkat-git.sh>   (потрібен playwright). Сервер заявок завжди новий. */
 import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { ROOT, backend, checker } from './env.mjs';

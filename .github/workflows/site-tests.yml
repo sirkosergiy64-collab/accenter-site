@@ -36,6 +36,7 @@ jobs:
             /scripts/test-native-partner.mjs
             /scripts/google_fresh.py
             /scripts/vidkat/
+            /.github/workflows/viz-worker.yml
             /.github/scripts/publish_signal.sh
             /office/index.html
             /designers/
@@ -99,13 +100,20 @@ jobs:
             !/assets/posts/
             !/assets/tg/
             /ops/viz_url.txt
+            /viz/
+            /index.html
+            /.github/workflows/viz-worker.yml
             /catalog/*.json
             /catalog/index.html
-      - name: Відкат, старий кошик питає розмір
+            /catalog/komody/index.html
+            /catalog/m/SB-01001/
+            /catalog/m/CT-01001/
+            /catalog/m/SF-01010/
+      - name: Відкат після змін бота, старий кошик питає розмір
         if: matrix.kind == 'scan'
         run: |
-          git -C staryi apply ../scripts/vidkat/koshyk.patch
-          node scripts/tests/vidkat.mjs staryi
+          bash scripts/tests/vidkat-git.sh staryi /tmp/vidkat
+          node scripts/tests/vidkat.mjs /tmp/vidkat
       - name: Показ по 40
         if: startsWith(matrix.kind, 'katalog')
         run: node scripts/tests/katalog-40.mjs
