@@ -63,6 +63,4 @@ jobs:
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
           npx playwright install --with-deps ${{ matrix.kind == 'iphone' && 'webkit' || 'chromium' }}
       - run: node scripts/tests/browser.mjs ${{ matrix.kind }} shots
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "shots-${{ matrix.kind }}", path: shots, if-no-files-found: ignore }
+        env: { SHOT_LOG: '1' }   # знімки екранів лишаються в журналі запуску

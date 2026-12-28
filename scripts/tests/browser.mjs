@@ -43,7 +43,7 @@ const card = (p, a) => go(p, `/catalog/m/${a}/`);
 const pick = (p, k, t) => p.locator(`.vsel[data-k="${k}"] button`, { hasText: new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') }).click();
 const on = (p, k) => p.textContent(`.vsel[data-k="${k}"] button.on`);
 const ev = (p) => p.evaluate(() => (window.dataLayer || []).map((x) => x.event ? 'dl:' + x.event : x[0] === 'event' ? (x[1] === 'conversion' ? 'ads:' + x[2].send_to : 'ga:' + x[1]) : '').filter(Boolean));
-const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.waitForTimeout(400); await p.screenshot({ path: `${SHOTS}/${KIND}-${n}.png` }); } };
+const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.waitForTimeout(400); const i = await p.screenshot({ path: `${SHOTS}/${KIND}-${n}.jpg`, type: 'jpeg', quality: 60, scale: KIND === 'desktop' ? 'css' : 'device' }); if (process.env.SHOT_LOG) console.log(`ЗНІМОК ${KIND}-${n} ${i.toString('base64')}`); } };
 const T = {};
 
 T['розмір не підміняється (пункт 1 аудиту)'] = async () => {
