@@ -71,7 +71,6 @@ def mat_links(cat, sub):
     if not L: return ''
     return '<section class="wrap more"><h2>За матеріалом</h2><div class="links">' + ''.join(f'<a href="/materialy/{m[1]}/{g[1]}/">{esc(g[2])} {esc(m[2])}</a>' for m, g in L) + '<a href="/materialy/">Усі матеріали →</a></div></section>'
 fmt = lambda n: f'{n:,}'.replace(',', ' ')
-RET = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'UA', 'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted'}  # меблі під замовлення
 # shippingDetails не додаємо: Google вимагає в ньому термін доставки (deliveryTime), а реального терміну поки немає (Сергій, 22.12)
 def price(a, b): return 'за запитом' if a is None else f'${fmt(a)}' if a == b else f'від ${fmt(a)}'
 def pl(n,a,b,c):
@@ -154,7 +153,7 @@ def page(cat, slug, h1, kw, where, sub=None):
             '@type': 'Product', 'name': d['n'], 'description': (d.get('x') or d.get('d') or d['n'])[:300], 'sku': d['a'], 'image': f'{SITE}/catalog/img/{d["a"]}.jpg',
             'brand': {'@type': 'Brand', 'name': 'Accenter'},
             **({'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(low([d])),
-                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
+                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/'}} if d['p'][0][1] is not None else {})}}
             for n, d in enumerate(items)]}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Accenter', 'item': SITE + '/'},

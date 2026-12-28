@@ -42,7 +42,7 @@ for f in glob.glob(f'{R}/catalog/m/*/index.html'):
     def ld(x):
         j = json.loads(x[2])
         if j.get('@type') != 'Product': return x[0]
-        j['offers']['price'] = N(usd)
+        j['offers']['price'] = N(usd); j['offers'].pop('hasMerchantReturnPolicy', None)   # умови повернення є в оферті, коротке поле їх спотворює
         main = j['image'] if isinstance(j['image'], str) else j['image'][0]
         j['image'] = [main] + [u if u.startswith('http') else 'https://accenter.agency' + u for u in pics if d['a'] + '.jpg' not in u]
         if d.get('m'): j['material'] = ', '.join(d['m'])
@@ -62,6 +62,7 @@ for f in glob.glob(f'{R}/catalog/**/index.html', recursive=True) + glob.glob(f'{
             j = json.loads(x[2])
             for i in j.get('itemListElement', []):
                 p = i.get('item')
+                if isinstance(p, dict) and p.get('offers'): p['offers'].pop('hasMerchantReturnPolicy', None)
                 if isinstance(p, dict) and p.get('offers') and p.get('sku') in D and low(D[p['sku']]): p['offers']['price'] = N(low(D[p['sku']]))
             return x[1] + json.dumps(j, ensure_ascii=False).replace('</', '<\\/') + x[3]
         new = LD.sub(lst, new)

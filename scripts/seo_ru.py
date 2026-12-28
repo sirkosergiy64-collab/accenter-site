@@ -19,7 +19,6 @@ _SRC = ast.parse(open('scripts/seo.py', encoding='utf-8').read())
 _L = {t.id: n.value for n in _SRC.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
 _lit = lambda k: ast.literal_eval(_L[k])
 SITE, PIN, TILES, SOC_UK = _lit('SITE'), _lit('PIN'), _lit('TILES'), _lit('SOC_HTML')
-RET = _lit('RET')
 SUBS = {'Світильники': ('svitylnyky', _lit('LSUB')), 'Крісла': ('krisla', _lit('KSUB')), 'Меблі для тераси': ('terasa', _lit('TSUB')),
         'Вогонь і гриль': ('vohon-i-hryl', _lit('FSUB')), 'Перголи й альтанки': ('perholy-altanky', _lit('PSUB')), "М'які меблі": ('miaki-mebli', _lit('MSUB'))}
 
@@ -169,7 +168,7 @@ def page(cat, sub, slug, h1, kw, where):
             '@type': 'Product', 'name': name_ru(d['n']), 'sku': d['a'], 'image': f'{SITE}/catalog/img/{d["a"]}.jpg',
             'brand': {'@type': 'Brand', 'name': 'Accenter'},
             **({'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'price': uah_n(low([d])),
-                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/', 'hasMerchantReturnPolicy': RET}} if d['p'][0][1] is not None else {})}}
+                       'availability': 'https://schema.org/PreOrder', 'url': f'{SITE}/catalog/m/{d["a"]}/'}} if d['p'][0][1] is not None else {})}}
             for n, d in enumerate(items)]}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Accenter', 'item': SITE + '/'},

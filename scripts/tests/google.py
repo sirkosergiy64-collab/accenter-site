@@ -1,5 +1,5 @@
 """Ціна для Google така сама, як на сторінці: заголовок, розмітка моделі, розмітка категорії. На копії, після google_fresh.py."""
-import json, math, os, re, shutil, subprocess, sys, tempfile
+import glob, json, math, os, re, shutil, subprocess, sys, tempfile
 os.chdir(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 T = tempfile.mkdtemp(); shutil.copytree('catalog', T + '/catalog', ignore=shutil.ignore_patterns('img'))
 for d in ('ru', 'stil', 'materialy'):
@@ -21,5 +21,7 @@ for rate in (r['USD'], round(r['USD'] * 1.04, 2)):               # сьогод�
         for a, p in re.findall(r'"sku": "([^"]+)".{0,900}?"price": (\d+)', open(f'{T}/{f}/index.html').read()):
             k += 1
             if P.get(a) and P[a] != int(p): bad.append((f, a, P[a], p))
+    left = [f for f in glob.glob(T + '/**/index.html', recursive=True) + glob.glob('*/index.html') + ['index.html'] if 'MerchantReturn' in open(f).read()]
+    print(('ПОМИЛКА ' if left else 'OK   ') + 'у даних для Google нема поля про повернення', left[:5]); bad += left
     print(('ПОМИЛКА ' if bad else 'OK   ') + f'курс {rate}: {len(P)} моделей і {k} рядків категорій з тією самою ціною', bad[:5])
 sys.exit(bool(bad))
