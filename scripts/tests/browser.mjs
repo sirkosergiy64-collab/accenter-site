@@ -112,7 +112,7 @@ T['кількість, видалення, підсумок'] = async () => {
   for (let i = 0; i < 3; i++) await p.click('[data-q="-1"]'); ok('менше однієї не буває', (await rows(p))[0].q === 1 && await p.isDisabled('[data-q="-1"]'));
   await p.click('.fvx'); ok('прибрали останнє: кошик порожній', /Кошик порожній/.test(await p.textContent('#favp')) && await p.isHidden('#axkn'));
   for (const c of ['USD', 'EUR']) { await p.evaluate((c) => localStorage.setItem('accCur', JSON.stringify(c)), c); await card(p, 'CH-02016'); await pick(p, 'i', by('CH-02016').p[1][0]); if (c === 'USD') await p.click('.mfav'); await cart(p); if (c === 'USD') await p.click('[data-q="1"]');
-    const u = await p.textContent('.fvpr'), m = u.match(/[$€][\d\s\u00a0]+/g).map(num); ok(`${c}: рядок = ціна × 2 = разом`, m[0] * 2 === m[1] && m[1] === await total(p), u); }
+    const u = await p.textContent('.fvpr'), m = u.match(/[$€][\d\s\u00a0]+/g).map(num); ok(`${c}: рядок = ціна × 2 = разом`, m[1] * 2 === m[0] && m[0] === await total(p), u); }
   ok('без помилок', !p.errs.length, p.errs); await p.context().close();
 };
 

@@ -92,7 +92,7 @@ window.accCart = window.accCart || (function () {
     '.axct{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));z-index:56;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px);padding:11px 12px 11px 16px;border-radius:14px;background:#1d1a16;color:#EEE8DC;font:500 14px Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:transform .25s ease,opacity .25s ease;white-space:nowrap}' +
     '.axct.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
     '.axct a{color:#1d1a16;background:#C9A063;border-radius:99px;padding:7px 12px;font-weight:600;text-decoration:none}' +
-    '.axh2 span{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#C9A063;color:#1d1a16;font:700 11px/19px Inter,sans-serif;text-align:center;border:2px solid #1d1a16}.axh2 span[hidden]{display:none}.axw>.axh2{flex:none;margin:0 auto 0 -4px;background:transparent}.axw>.axh2 svg{width:24px;height:24px;fill:none}@media(max-width:560px){.axw:has(>.axs)>.axh2{display:none}}' +
+    '.axh2 span{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#C9A063;color:#1d1a16;font:700 11px/19px Inter,sans-serif;text-align:center;border:2px solid #1d1a16}.axh2 span[hidden]{display:none}.axw>.axh2{flex:none;margin:0 auto 0 -8px;width:38px;background:transparent}.axw>.axh2 svg{width:24px;height:24px;fill:none}@media(max-width:560px){.axw:has(>.axs)>.axh2{display:none}}' +
     '@media(min-width:900px){.acb{right:22px;bottom:92px}}';
   document.head.appendChild(css);
   var b = document.createElement('a');
