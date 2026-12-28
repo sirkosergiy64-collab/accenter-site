@@ -41,6 +41,15 @@ const run = async (tag, vp, bf) => {
   await open('/catalog/'); await p.locator('#fbtn').click(); await p.locator('#fpr .chip').nth(1).click(); await p.locator('#fsz .chip').nth(2).click(); await p.locator('#fdone').click(); await p.waitForTimeout(600); const t2 = await txt();
   await p.locator('main article a.tl').nth(3).click(); await p.waitForURL('**/m/**'); await p.goBack({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('main article'); await p.waitForTimeout(900);
   ok('«Назад»: ціна й розмір збережено', await txt() === t2, t2.replace(/\n/g, ' | '));
+  // межі ціни у вибраній валюті за курсом карток, добірка від валюти не залежить (28.12.2026)
+  { const RT = JSON.parse(fs.readFileSync(R + '/catalog/rates.json')), sp = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ' ');
+    const f = { UAH: v => sp(Math.round(v * RT.USD / 10) * 10) + ' ₴', USD: v => '$' + sp(v), EUR: v => '€' + sp(v * RT.USD / RT.EUR) }, low = d => Math.min(...[...d.p, ...(d.ps || []).map(x => ['', ...(x || [])])].map(x => x[1]).filter(x => x != null)), S = {};
+    const chips = () => p.$$eval('#fpr .chip', x => x.map(b => b.textContent.replace(/\s/g, ' ')));
+    await open('/catalog/'); await p.evaluate(() => sessionStorage.clear()); await open('/catalog/'); await p.locator('#fbtn').click(); await p.locator('#fpr .chip').nth(1).click(); await p.locator('#fdone').click(); await p.waitForTimeout(500);
+    for (const c of ['USD', 'EUR', 'UAH']) { await p.locator(`.cur button[data-c="${c}"]`).click(); await p.waitForTimeout(300); const g = f[c], want = ['до ' + g(500), g(500) + ' – ' + g(1000), g(1000) + ' – ' + g(2000), 'від ' + g(2000)], got = await chips();
+      ok(`фільтр ціни, ${c}: межі у валюті карток`, got.join('|') === want.join('|'), got.join(' | ')); S[c] = [(await txt()).split('\n')[0], (await arts()).join()].join(' '); }
+    const need = DATA.filter(d => low(d) >= 500 && low(d) < 1000).length; ok('фільтр ціни: добірка однакова в трьох валютах', S.USD === S.UAH && S.EUR === S.UAH && S.UAH.replace(/\s/g, '').includes('з' + need), `${need}; ${S.UAH.slice(0, 40)}`);
+    await p.reload(); await p.waitForFunction(() => document.querySelector('main article')); ok('фільтр ціни: після перезавантаження гривня', (await chips())[0] === 'до ' + f.UAH(500), (await chips())[0]); }
   // вкладка категорії, до якої не догортали; фільтр їде з собою
   await p.evaluate(() => sessionStorage.clear()); await open('/catalog/'); const tab = p.locator('#tabs a', { hasText: 'Світильники' }); await tab.evaluate(e => e.click()); await p.waitForURL('**cat=**'); await p.waitForSelector('main article'); await p.waitForTimeout(400);
   const lt = DATA.filter(d => d.c === 'Світильники').length; ok('вкладка «Світильники» відкриває саме їх', (await txt()).includes('з ' + lt) && await p.locator('main h2').first().innerText() === 'Світильники', (await txt()).replace(/\n/g, ' | '));
