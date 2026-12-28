@@ -43,7 +43,7 @@ const card = (p, a) => go(p, `/catalog/m/${a}/`);
 const pick = (p, k, t) => p.locator(`.vsel[data-k="${k}"] button`, { hasText: new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') }).click();
 const on = (p, k) => p.textContent(`.vsel[data-k="${k}"] button.on`);
 const ev = (p) => p.evaluate(() => (window.dataLayer || []).map((x) => x.event ? 'dl:' + x.event : x[0] === 'event' ? (x[1] === 'conversion' ? 'ads:' + x[2].send_to : 'ga:' + x[1]) : '').filter(Boolean));
-const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.waitForTimeout(400); const i = await p.screenshot({ path: `${SHOTS}/${KIND}-${n}.jpg`, type: 'jpeg', quality: 60, scale: KIND === 'desktop' ? 'css' : 'device' }); if (process.env.SHOT_LOG) console.log(`ЗНІМОК ${KIND}-${n} ${i.toString('base64')}`); } };
+const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.waitForTimeout(900); const i = await p.screenshot({ path: `${SHOTS}/${KIND}-${n}.jpg`, type: 'jpeg', quality: 60, scale: KIND === 'desktop' ? 'css' : 'device' }); if (process.env.SHOT_LOG) console.log(`ЗНІМОК ${KIND}-${n} ${i.toString('base64')}`); } };
 const T = {};
 
 T['розмір не підміняється (пункт 1 аудиту)'] = async () => {
@@ -244,11 +244,11 @@ T['пошук, фільтри, кнопки'] = async () => {
 
 if (KIND !== 'desktop') T['шапка на телефоні: логотип нічого не накриває'] = async () => {
   const p = await client({ accLike: ['SB-01001'], accCart: [{ a: 'SB-01001', s: '160 см', c: '', q: 1 }], accFav: ['SB-01001'] });
-  for (const w of [360, 390, 430]) for (const u of ['/', '/catalog/', '/catalog/m/SB-01001/']) {
+  for (const w of [360, 390, 430]) for (const u of ['/', '/catalog/', '/catalog/komody/', '/catalog/m/SB-01001/']) {
     await p.setViewportSize({ width: w, height: 800 }); await go(p, u); await p.waitForTimeout(900);
     const x = await p.evaluate(() => { const r = (e) => e.getBoundingClientRect(), l = r(document.querySelector('.axl')); return [...document.querySelectorAll('.axw button,.axc a,.axw>.axh2')].filter((e) => r(e).width && r(e).left < l.right && r(e).right > l.left).map((e) => e.getAttribute('aria-label') + ' ' + Math.round(r(e).left) + '–' + Math.round(r(e).right) + ' логотип ' + Math.round(l.left) + '–' + Math.round(l.right)); });
     if (u !== '/') { const f = await p.evaluate(() => { const e = document.querySelector('.acb.on,.ffab.show'), r = e.getBoundingClientRect(), c = document.querySelector('.achat'), k = c && c.getBoundingClientRect(); return { w: r.width, h: r.height, gap: k ? k.top - r.bottom : 99, n: e.querySelector('b').textContent, l: e.getAttribute('aria-label') }; }); ok(`${w} px ${u}: «Кошик» круглий, не торкається чату, читається вголос`, f.w === 48 && f.h === 48 && f.gap >= 6 && f.n === '1' && /^Кошик.*1$/.test(f.l), f); }
-    ok(`${w} px ${u}: шапка не накладається`, !x.length, x); if (w === 390) await shot(p, 'shapka' + u.replace(/\W/g, '-').slice(0, 9));
+    ok(`${w} px ${u}: шапка не накладається`, !x.length, x); if (w === 390) await shot(p, 'shapka' + u.replace(/\W/g, '-').slice(0, 15));
   }
   await p.context().close();
 };
