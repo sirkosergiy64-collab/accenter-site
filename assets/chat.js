@@ -97,8 +97,9 @@ var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
   if (IOS) return;
   Tawk_API.onLoad = function () { ready = true; Tawk_API.hideWidget(); if (want) open(); };
   Tawk_API.onChatMinimized = function () { closed = true; Tawk_API.hideWidget(); b.style.display = ''; };
-  Tawk_API.onChatStarted = function () { ga('chat_start', { method: 'chat' }); };
-  Tawk_API.onOfflineSubmit = function () { ga('generate_lead', { lead_source: 'chat_offline_form', method: 'chat' }); };
+  /* tawk.to повторює цю подію на кожній сторінці, поки розмова відкрита: одну розмову рахуємо один раз */
+  Tawk_API.onChatStarted = function () { try { if (sessionStorage.accChatS) return; sessionStorage.accChatS = 1; } catch (_) {} ga('chat_start', { method: 'chat' }); };
+  Tawk_API.onOfflineSubmit = function (d) { ga(/^\s*(тест|test)(?![a-zа-яіїєґ])/i.test(d && d.name || '') ? 'test_lead' : 'generate_lead', { lead_source: 'chat_offline_form', method: 'chat' }); };
   Tawk_API.onChatMessageAgent = function () { if (b.style.display !== 'none') b.classList.add('n'); };
   var s1 = document.createElement('script'), s0 = document.getElementsByTagName('script')[0];
   s1.async = true; s1.src = 'https://embed.tawk.to/6b0ed07c120b2f2d81c20838/1k8otspec';

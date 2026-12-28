@@ -170,6 +170,15 @@ T['справжня заявка рахується рівно раз'] = async 
   e = await ev(p); ok('форма на головній, ТЕСТ: конверсій нема', !e.some((x) => /^ads:|generate_lead|lead_submit|lead_sent/.test(x)), e); await p.context().close();
 };
 
+T['гарантійна форма й лічильник чату'] = async () => {
+  b.reset(); const p = await client(); await go(p, '/garantiya/'); await p.fill('#rf [name=name]', 'TEST гарантія'); await p.fill('#rf [name=phone]', '0501112233'); await p.fill('#rf [name=ord]', 'SB-01001'); await p.fill('#rf [name=msg]', 'Подряпина на фасаді'); await p.check('#rf [name=agree]'); await p.click('#rf button'); await p.waitForSelector('#rfm.ok');
+  const L = await b.leads(); ok('звернення з гарантії: одне в панелі й одне в Телеграмі', L.length === 1 && /ГАРАНТІЯ.*SB-01001.*Подряпина/.test(L[0].msg) && b.tgSent.length === 1 && /Подряпина/.test(b.tgSent[0]), { L, t: b.tgSent });
+  ok('це не продаж: конверсій нема', !(await ev(p)).some((x) => /^ads:|generate_lead|lead_submit/.test(x)));
+  if (KIND !== 'iphone') { let n = 0; for (const u of ['/', '/catalog/', '/faq/']) { await go(p, u); await p.waitForFunction(() => window.Tawk_API && Tawk_API.onChatStarted, null, { timeout: 15000 }); await p.evaluate(() => Tawk_API.onChatStarted()); n += (await ev(p)).filter((x) => x === 'ga:chat_start').length; } ok('одна розмова в чаті рахується один раз на всіх сторінках', n === 1, n);
+    await p.evaluate(() => Tawk_API.onOfflineSubmit({ name: 'TEST чат' })); const t = await ev(p); await p.evaluate(() => Tawk_API.onOfflineSubmit({ name: 'Олена' })); const r = await ev(p); ok('форма чату поза робочим часом: TEST не конверсія, справжня одна', !t.includes('ga:generate_lead') && r.filter((x) => x === 'ga:generate_lead').length === 1, r); }
+  await p.context().close();
+};
+
 T['дизайнер: анкета → гайд → CRM → сповіщення'] = async () => {
   b.reset(); const send = async (name, meta) => { const p = await client(); await go(p, '/designers/?utm_source=ig&fbclid=TestClickId_12345'); await p.waitForSelector('#partner-submit:not([disabled])');
     await p.fill('#partner-native-form [name=name]', name); await p.fill('#partner-native-form [name=phone]', '+380000000000'); await p.fill('#partner-native-form [name=city]', 'Львів'); await p.selectOption('#partner-native-form [name=role]', 'designer');

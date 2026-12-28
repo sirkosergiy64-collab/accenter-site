@@ -2,7 +2,7 @@
 name: Перевірка сайту
 on:
   pull_request:
-    paths: ['assets/**', 'catalog/index.html', 'catalog/data.json', 'viz/**', 'designers/index.html', 'index.html', 'scripts/tests/**', '.github/workflows/site-tests.yml']
+    paths: ['assets/**', 'catalog/index.html', 'catalog/data.json', 'viz/**', 'designers/index.html', 'index.html', 'garantiya/index.html', 'scripts/tests/**', '.github/workflows/site-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,7 @@ jobs:
             /dostavka/index.html
             /interier/index.html
             /faq/index.html
+            /garantiya/index.html
             /catalog/*.json
             /catalog/index.html
             /catalog/komody/index.html
