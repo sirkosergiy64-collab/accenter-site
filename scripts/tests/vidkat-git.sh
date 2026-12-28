@@ -15,7 +15,7 @@ python3 - "$T" <<'P'
 import json, re, sys
 T = sys.argv[1]; p = T + '/catalog/data.json'; D = json.load(open(p))
 for d in D:
-    if d['a'] in ('SB-01001', 'SF-01010'): d['p'] = [[r[0], r[1] + 30, r[2] + 30, *r[3:]] for r in d['p']]
+    if d['a'] in ('CT-01001', 'SF-01010'): d['p'] = [[r[0], r[1] + 30, r[2] + 30, *r[3:]] for r in d['p']]
 json.dump(D, open(p, 'w'), ensure_ascii=False, separators=(',', ':'))
 def sub(f, a, b): s = open(T + f).read(); n = re.sub(a, b, s); assert n != s, f; open(T + f, 'w').write(n)
 sub('/catalog/m/SF-01010/index.html', r'(<(?:div class="kv"|section class="spec")[^\n]*)', r'\1<!--бот-->')
@@ -29,7 +29,7 @@ ok "копія чиста, конфліктів нема" '[ -z "$($G status --p
 ok "каталог сьогоднішній" '$G diff --quiet $B HEAD -- catalog/data.json catalog/m/SF-01010'
 ok "сервер заявок новий" '$G diff --quiet $B HEAD -- viz .github/workflows/viz-worker.yml'
 ok "сторінка категорії сьогоднішня й без «Показати ще»" 'grep -q "chat.js?v=99" $T/catalog/komody/index.html && ! grep -q pager.js $T/catalog/komody/index.html'
-ok "код сайту старий, у кошику є запит розміру" '$G diff --quiet $M^1 HEAD -- index.html assets && grep -q "Після відкату на цей сайт" $T/catalog/index.html'
+ok "код сайту старий, з правкою кошика" '$G diff --quiet $M^1 HEAD -- index.html assets ":!assets/fav.js" && grep -q "Після відкату на цей сайт" $T/catalog/index.html'
 # файл, який скрипт сам не зведе: зупинка з назвою, без коміту
 H=$($G rev-parse HEAD); $G checkout -q -b x "$B"; sed -i 's/<title>[^<]*/<title>Інше/; s/\(name="description" content="\)[^"]*/\1Інше/' "$T/index.html"; $G commit -qam x; X=$($G rev-parse HEAD)
 if (cd "$T" && bash scripts/vidkat/vidkat.sh "$M") > "$T/.git/out" 2>&1; then C=0; else C=1; fi

@@ -4,7 +4,7 @@ name: "Worker — лише код"
 on:
   workflow_dispatch:
     inputs:
-      sha: { description: 'Перевірений коміт (повний SHA). Гілка зрушила з нього — не розгортаємо', required: false, default: '' }
+      sha: { description: 'Перевірений коміт (повний SHA). Гілка зрушила з нього — не розгортаємо', required: true }
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Саме той коміт, який перевірили
         env: { WANT: "${{ inputs.sha }}" }
-        run: '[ -z "$WANT" ] || [ "$(git rev-parse HEAD)" = "$WANT" ] || { echo "::error::Гілка на $(git rev-parse HEAD), а перевірено $WANT"; exit 1; }'
+        run: '[ "$(git rev-parse HEAD)" = "$WANT" ] || { echo "::error::Гілка на $(git rev-parse HEAD), а перевірено $WANT"; exit 1; }'
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Розгортання

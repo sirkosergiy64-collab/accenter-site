@@ -15,29 +15,46 @@ await c.route('**/*', async (rt) => {
   return fs.existsSync(f) ? rt.fulfill({ contentType: MIME[f.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(f) }) : rt.fulfill({ status: 404, body: '' });
 });
 const p = await c.newPage(), errs = []; p.setDefaultTimeout(15000); p.on('pageerror', (e) => errs.push(e.message));
-const go = (u) => p.goto(SITE + u, { waitUntil: 'load' }), row = (a) => p.locator(`.fvi[data-a="${a}"]`);
+const go = (u) => p.goto(SITE + u, { waitUntil: 'load' });
 const cart = async () => { await go('/catalog/?fav'); await p.waitForSelector('.fvi'); };
-const val = (a, k) => row(a).locator(k).evaluate((s) => s.selectedOptions[0].textContent);
-const set = async (a, k, t) => row(a).locator(k).selectOption(await row(a).locator(k + ' option').evaluateAll((o, t) => o.find((x) => x.value !== '-1' && x.textContent.startsWith(t)).value, t));
-const W = [['SB-01001', '160 см'], ['CT-01001', '120×120×30 см']];
-for (const [a, s] of W) { await go(`/catalog/m/${a}/`); await p.locator('.vsel[data-k="i"] button', { hasText: new RegExp('^' + s + '$') }).click(); await p.click('.mfav'); }
-await cart(); ok('новий сайт: обидва розміри в кошику', (await val(...['SB-01001', '.fvs'])).startsWith('160 см') && (await val('CT-01001', '.fvs')).startsWith('120×120×30'));
-await p.evaluate(() => localStorage.setItem('accFavQ', JSON.stringify({ 'SB-01001': { i: 0, c: 0, q: 1 } })));   // старий номер, який міг лишитися
-
-root = OLD; await cart();
-const s1 = [await val('SB-01001', '.fvs'), await val('CT-01001', '.fvs')];
-ok('після відкату старий кошик просить вибрати розмір, свого не підставляє', s1.every((x) => x === 'Оберіть розмір'), s1);
-ok('ціни до вибору нема', !(await p.$('.fvi .fvpr')) && !(await p.$('.ftot b')));
+const ls = (k) => p.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), k), put = (m) => p.evaluate((m) => { for (const k in m) localStorage.setItem(k, JSON.stringify(m[k])); }, m);
+const D = JSON.parse(fs.readFileSync(ROOT + 'catalog/data.json')), one = D.find((d) => d.p.length === 1 && d.p[0][1] != null && !(d.o && d.o.length > 1)).a;
+/* рядки, як їх бачить людина: артикул, розмір, кількість */
+const rows = () => p.$$eval('.fvi', (x) => x.map((f) => { const s = f.querySelector('.fvs'), q = f.querySelector('.fvq span'), t = f.textContent.match(/Кількість: (\d+)/); return [f.dataset.a.split('#')[0], s ? s.selectedOptions[0].textContent.split(' — ')[0] : '', q ? +q.textContent : t ? +t[1] : 1].join(' '); }));
+const total = async () => ((await p.textContent('.ftot b')) || '').replace(/\D/g, ''), same = (x, y) => JSON.stringify([...x].sort()) === JSON.stringify([...y].sort());
 const send = async () => { await p.click('#fsend'); await p.fill('#lf [name=name]', 'TEST відкат'); await p.fill('#lf [name=phone]', '+380000000000'); await p.check('#lf [name=agree]'); await p.click('#lfb'); };
+const units = (L) => L.items.reduce((t, x) => t + x.q, 0);
+
+/* 3 рядки, 9 одиниць (приклад Dot): модель з одним розміром ×4, та сама модель у двох розмірах ×2 і ×3 */
+const L0 = [{ a: one, s: D.find((d) => d.a === one).p[0][0], c: '', q: 4 }, { a: 'SB-01001', s: '160 см', c: '', q: 2 }, { a: 'SB-01001', s: '140 см', c: '', q: 3 }];
+const W = [one + '  4', 'SB-01001 160 см 2', 'SB-01001 140 см 3'];
+await go('/catalog/'); await put({ accCart: L0, accFav: [one, 'SB-01001'], accFavQ: { 'SB-01001': { i: 0, c: 0, q: 1 } } });
+await cart(); const r0 = await rows(), t0 = await total(); ok('новий сайт: 3 рядки, 9 одиниць', same(r0, W), r0);
+
+root = OLD; await cart(); const r1 = await rows();
+ok('після відкату ті самі 3 рядки, розміри й 9 одиниць', same(r1, W), r1); const t1 = await total(); ok('сума та сама (старий сайт заокруглює разом, а не по рядках)', +t0 > 0 && Math.abs(t1 - t0) <= 50, [t0, t1]);
+await send(); await p.waitForSelector('#lfok:not([hidden])'); let L = (await b.leads())[0];
+ok('у заявці 3 рядки, 9 одиниць і та сама сума', L.items.length === 3 && units(L) === 9 && L.tot.replace(/\D/g, '') === t1 && L.items.some((x) => x.l === '160 см' && x.q === 2) && L.items.some((x) => x.l === '140 см' && x.q === 3), L);
+await cart(); ok('після перезавантаження нічого не змінилось', same(await rows(), W), await rows());
+
+root = ROOT; await cart(); ok('повторна викладка: 3 рядки, 9 одиниць, та сама сума', same(await rows(), W) && await total() === t0, await rows());
+
+/* новий сайт змінив кошик, а тоді ще один відкат; одного розміру в каталозі вже нема */
+await put({ accCart: [{ ...L0[0], q: 5 }, L0[1], { ...L0[2], s: '777 см' }] }); root = OLD; b.reset(); await cart(); const r2 = await rows();
+ok('другий відкат бере зміни з нового сайту, зниклий розмір просить обрати', same(r2, [one + '  5', 'SB-01001 160 см 2', 'SB-01001 Оберіть розмір 3']), r2);
 await send(); await p.waitForFunction(() => document.querySelector('#lfe').textContent);
 ok('заявка без розміру не йде, людині сказано чому', /Оберіть розмір ще раз/.test(await p.textContent('#lfe')) && !(await b.leads()).length, await p.textContent('#lfe'));
-await cart();
-for (const [a, s] of W) { await set(a, '.fvs', s); if (await row(a).locator('.fvc').count()) await set(a, '.fvc', ''); }
-await cart(); ok('вибране тримається після перезавантаження', (await val('SB-01001', '.fvs')).startsWith('160 см') && (await val('CT-01001', '.fvs')).startsWith('120×120×30'));
-await send(); await p.waitForSelector('#lfok:not([hidden])'); const L = await b.leads();
-ok('заявка зі старого сайту на новий сервер: розміри ті, що вибрала людина', L.length === 1 && W.every(([a, s]) => L[0].items.some((x) => x.a === a && x.l.startsWith(s))), L);
+await cart(); await p.locator('.fvi[data-a="SB-01001#1"] .fvs').selectOption('0'); await cart(); const r3 = await rows();
+ok('обраний розмір тримається, кількість на місці', same(r3, [one + '  5', 'SB-01001 160 см 2', 'SB-01001 140 см 3']), r3);
+await p.click('.fvi[data-a="SB-01001"] .fvx'); ok('прибрали один розмір: другий лишився', same(await rows(), [one + '  5', 'SB-01001 140 см 3']), await rows());
 
-root = ROOT; await cart();
-ok('новий сайт виклали знову: розміри, вибрані на старому, на місці', (await val('SB-01001', '.fvs')).startsWith('160 см') && (await val('CT-01001', '.fvs')).startsWith('120×120×30'));
+/* картка старого сайту: прибрали модель і додали в іншому розмірі */
+await go('/catalog/m/SB-01001/'); await p.click('.mfav'); await p.locator('.vsel[data-k="i"] button', { hasText: /^160 см$/ }).click(); await p.click('.mfav');
+await cart(); ok('прибрали на картці й додали інший розмір: старі рядки не повертаються', same(await rows(), [one + '  5', 'SB-01001 160 см 1']), await rows());
+root = ROOT; await cart(); ok('новий сайт бачить те саме', same(await rows(), [one + '  5', 'SB-01001 160 см 1']), [await rows(), await ls('accCart')]);
+
+/* людина на новому сайті не була: старий кошик працює, як і до відкату */
+await p.evaluate(() => localStorage.clear()); await put({ accFav: ['SB-01001'], accFavQ: { 'SB-01001': { i: 1, c: 0, q: 1 } } }); root = OLD; await cart();
+ok('старий кошик без нового сайту не змінився', same(await rows(), ['SB-01001 160 см 1']) && await ls('accCart') === null, await rows());
 ok('помилок на сторінках нема', !errs.length, errs);
 await br.close(); process.exit(ok.end() ? 1 : 0);
