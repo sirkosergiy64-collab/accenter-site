@@ -93,6 +93,8 @@ window.accCart = window.accCart || (function () {
     '.axct.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
     '.axct a{color:#1d1a16;background:#C9A063;border-radius:99px;padding:7px 12px;font-weight:600;text-decoration:none}' +
     '.axh2 span{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#C9A063;color:#1d1a16;font:700 11px/19px Inter,sans-serif;text-align:center;border:2px solid #1d1a16}.axh2 span[hidden]{display:none}.axw>.axh2{flex:none;margin:0 auto 0 -8px;width:38px;background:transparent}.axw>.axh2 svg{width:24px;height:24px;fill:none}@media(max-width:560px){.axw:has(>.axs)>.axh2{display:none}}' +
+    /* телефон: кругла кнопка з кількістю, щоб не закривати назву й ціну; слово «Кошик» лишається для читача з екрана */
+    '@media(max-width:560px){.acb{justify-content:center;gap:0;width:48px;height:48px;padding:0;right:18px;font-size:0}.acb b{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#1d1a16;color:#EEE8DC;border:2px solid #F6F3EE;font:700 11px/18px Inter,sans-serif;text-align:center}}' +
     '@media(min-width:900px){.acb{right:22px;bottom:92px}}';
   document.head.appendChild(css);
   var b = document.createElement('a');
@@ -106,7 +108,7 @@ window.accCart = window.accCart || (function () {
   function upd(anim) {
     var c = n();
     if (anim && c > last && !second) { try { if (window.gtag) gtag('event', 'add_to_cart', { item_id: lastA, items: lastA ? [{ item_id: lastA }] : [], page_path: P }); } catch (_) {} }
-    b.querySelector('b').textContent = c;
+    b.querySelector('b').textContent = c; b.setAttribute('aria-label', 'Кошик, позицій: ' + c);
     b.classList.toggle('on', c > 0 && !onCart);
     if (anim && c > last && !onCart) {
       b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');

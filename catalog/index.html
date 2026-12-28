@@ -122,7 +122,7 @@ footer{background:var(--band);color:#a69e92;font-size:13px;text-align:center;pad
 body.favv .hlp,body.favv .up{display:none!important}
 .fnote{color:var(--mute);font-size:13px;margin:6px 2px 0}
 .ffab{position:fixed;right:14px;left:auto;bottom:86px;z-index:20;display:none;align-items:center;gap:8px;padding:12px 16px;border-radius:99px;background:var(--gold);color:#1d1a16;font:600 15px Inter,sans-serif;border:0;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
-.ffab.show{display:inline-flex}.ffs{font:500 12px Inter,sans-serif;opacity:.8;border-left:1px solid rgba(29,26,22,.3);padding-left:8px}.ffab svg{width:18px;height:18px;fill:#1d1a16}
+.ffab.show{display:inline-flex}.ffs{font:500 12px Inter,sans-serif;opacity:.8;border-left:1px solid rgba(29,26,22,.3);padding-left:8px}.ffab svg{width:18px;height:18px;fill:#1d1a16}.ffab b{font:inherit}@media(max-width:560px){.ffab{justify-content:center;gap:0;width:48px;height:48px;padding:0;right:18px;font-size:0}.ffab .ffs{display:none}.ffab svg{width:20px;height:20px}.ffab b{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#1d1a16;color:#EEE8DC;border:2px solid #F6F3EE;font:700 11px/18px Inter,sans-serif;text-align:center}}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;background:#1d1a16;color:#EEE8DC;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;font:14px Inter,sans-serif;display:none;gap:10px;align-items:center;max-width:92vw}
 .toast.show{display:flex}.toast span{white-space:nowrap}.toast button{white-space:nowrap;border:0;background:none;color:var(--gold);font:600 14px Inter,sans-serif;cursor:pointer;padding:0}
 @media(max-width:560px){.dmt{display:flex}.dmt button{flex:1 1 auto;padding:8px 6px;font-size:12px;white-space:nowrap}.fvi{grid-template-columns:64px minmax(0,1fr) 42px}.fvi img{width:64px;height:64px}}
@@ -432,7 +432,7 @@ function banner(){
    :`<div class="bn"><b>${VIEW.kind==='like'?'Обране · '+pl(n,'модель','моделі','моделей'):VIEW.kind==='one'?'Модель за посиланням':VIEW.kind==='new'?'Нова колекція · травертин, камінь, скло':VIEW.kind==='nw'?'Новинки тижня':VIEW.kind==='fab'?'Усі моделі однієї фабрики':'Добірка'}</b><span>${VIEW.kind==='sel'?'<button class="tb" id="addall">Додати в кошик</button>':''}<button class="tb g" id="all">Весь каталог</button></span></div>`;
 }
 if($('nwl'))$('nwl').onclick=()=>setView({kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))});
-function saveFav(){const n=C.get().length;$('favn').textContent=n;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').textContent='Кошик · '+n;fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
+function saveFav(){const n=C.get().length;$('favn').textContent=n;$('favbtn').classList.toggle('on',FAV.size>0);const fb=$('ffab');if(fb){$('ffabn').innerHTML='Кошик · <b>'+n+'</b>';fb.setAttribute('aria-label','Кошик, позицій: '+n);fb.classList.toggle('show',FAV.size>0&&!(VIEW&&VIEW.kind==='fav'))}}
 /* У списку видно найнижчу ціну, вона морем: у кошик іде та сама доставка й той самий розмір, доки людина не вибере інше (28.12.2026) */
 let DM=ls.get('accDM','s');
 const byA=a=>DATA.find(d=>d.a===a);
