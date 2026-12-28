@@ -20,7 +20,7 @@ const cart = async () => { await go('/catalog/?fav'); await p.waitForSelector('.
 const ls = (k) => p.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), k), put = (m) => p.evaluate((m) => { for (const k in m) localStorage.setItem(k, JSON.stringify(m[k])); }, m);
 const D = JSON.parse(fs.readFileSync(ROOT + 'catalog/data.json')), one = D.find((d) => d.p.length === 1 && d.p[0][1] != null && !(d.o && d.o.length > 1)).a;
 /* рядки, як їх бачить людина: артикул, розмір, кількість */
-const rows = () => p.$$eval('.fvi', (x) => x.map((f) => { const s = f.querySelector('.fvs'), q = f.querySelector('.fvq span'), t = f.textContent.match(/Кількість: (\d+)/); return [f.dataset.a.split('#')[0], s ? s.selectedOptions[0].textContent.split(' — ')[0] : '', q ? +q.textContent : t ? +t[1] : 1].join(' '); }));
+const rows = () => p.$$eval('.fvi', (x) => x.map((f) => { const s = f.querySelector('.fvs'), q = f.querySelector('.fvq span'), t = [...f.querySelectorAll('.fva')].map((y) => y.textContent.match(/^Кількість: (\d+)$/)).find(Boolean); return [f.dataset.a.split('#')[0], s ? s.selectedOptions[0].textContent.split(' — ')[0] : '', q ? +q.textContent : t ? +t[1] : 1].join(' '); }));
 const total = async () => ((await p.textContent('.ftot b')) || '').replace(/\D/g, ''), same = (x, y) => JSON.stringify([...x].sort()) === JSON.stringify([...y].sort());
 const send = async () => { await p.click('#fsend'); await p.fill('#lf [name=name]', 'TEST відкат'); await p.fill('#lf [name=phone]', '+380000000000'); await p.check('#lf [name=agree]'); await p.click('#lfb'); };
 const units = (L) => L.items.reduce((t, x) => t + x.q, 0);
