@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [desktop, mobile, iphone, scan]
+        kind: [desktop, mobile, iphone, scan, katalog, katalog-safari]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,11 +45,8 @@ jobs:
             /catalog/index.html
             /catalog/komody/index.html
             /catalog/svitylnyky/index.html
-            /catalog/m/SB-01001/
-            /catalog/m/SB-02006/
-            /catalog/m/CT-01001/
-            /catalog/m/CH-02016/
-            /catalog/m/CN-12007/
+            /catalog/m/
+            /ru/catalog/svitylnyky/
             /catalog/img/SB-*.jpg
             /catalog/img/CH-*.jpg
             /catalog/img/CT-01001.jpg
@@ -61,6 +58,14 @@ jobs:
       - name: Браузер
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
-          npx playwright install --with-deps ${{ matrix.kind == 'iphone' && 'webkit' || 'chromium' }}
+          npx playwright install --with-deps ${{ (matrix.kind == 'iphone' || matrix.kind == 'katalog-safari') && 'webkit' || 'chromium' }}
+      - name: Розміри в ціні й характеристиках збігаються
+        if: matrix.kind == 'scan'
+        run: python3 scripts/tests/rozmiry.py
+      - name: Показ по 40
+        if: startsWith(matrix.kind, 'katalog')
+        run: node scripts/tests/katalog-40.mjs
+        env: { ENGINE: "${{ matrix.kind == 'katalog-safari' && 'webkit' || 'chromium' }}" }
       - run: node scripts/tests/browser.mjs ${{ matrix.kind }} shots
+        if: ${{ !startsWith(matrix.kind, 'katalog') }}
         env: { SHOT_LOG: '1' }   # знімки екранів лишаються в журналі запуску

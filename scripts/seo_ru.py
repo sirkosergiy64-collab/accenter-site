@@ -221,6 +221,7 @@ def page(cat, sub, slug, h1, kw, where):
 <section class="wrap more"><h2>Другие категории</h2><div class="links">{others}</div></section>
 <footer><div class="wrap"><span>Accenter · дизайнерская и авторская мебель · <a href="tel:+380735058504" style="color:inherit;text-decoration:none">073 505 85 04</a></span>{SOC}</div></footer>
 <script src="/assets/fav.js?v=2" defer></script>
+<script src="/assets/pager.js?v=1" defer></script>
 </body>
 </html>
 '''

@@ -125,7 +125,8 @@ body.favv .hlp,body.favv .up{display:none!important}
 .ffab.show{display:inline-flex}.ffs{font:500 12px Inter,sans-serif;opacity:.8;border-left:1px solid rgba(29,26,22,.3);padding-left:8px}.ffab svg{width:18px;height:18px;fill:#1d1a16}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;background:#1d1a16;color:#EEE8DC;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;font:14px Inter,sans-serif;display:none;gap:10px;align-items:center;max-width:92vw}
 .toast.show{display:flex}.toast span{white-space:nowrap}.toast button{white-space:nowrap;border:0;background:none;color:var(--gold);font:600 14px Inter,sans-serif;cursor:pointer;padding:0}
-@media(max-width:560px){.fvi{grid-template-columns:64px minmax(0,1fr) 42px}.fvi img{width:64px;height:64px}}
+@media(max-width:560px){.dmt{display:flex}.dmt button{flex:1 1 auto;padding:8px 6px;font-size:12px;white-space:nowrap}.fvi{grid-template-columns:64px minmax(0,1fr) 42px}.fvi img{width:64px;height:64px}}
+.pgm{text-align:center;margin:26px 0 8px}.pgm p{margin:0 0 10px;font-size:14px;color:var(--mute)}.pgm button{min-height:48px;padding:0 28px;border:0;border-radius:99px;background:var(--gold);color:#1d1a16;font:600 16px Inter,sans-serif;cursor:pointer}
 .tb.g{background:var(--gold);color:#1d1a16;border-color:var(--gold)}
 .tb.fv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.tb.fv.on svg{fill:var(--gold);stroke:var(--gold)}
 #fcnt{color:var(--gold)}
@@ -378,13 +379,34 @@ function feedInit(){const g=$('ffg'),sn=$('ffs');if(!g||!sn)return;const cats=ne
   const pool=DATA.filter(d=>!FAV.has(d.a)&&!noP(d));let Q=mix(pool.filter(d=>cats.has(d.c))).concat(mix(pool.filter(d=>!cats.has(d.c))));
   const more=()=>{const part=Q.splice(0,12);if(!part.length){if(FIO)FIO.disconnect();return}g.insertAdjacentHTML('beforeend',part.map(tile).join(''))};
   if(FIO)FIO.disconnect();more();if('IntersectionObserver'in window){FIO=new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{rootMargin:'900px 0px'});FIO.observe(sn)}}
-const FPM=matchMedia('(max-width:820px)');let DIRTY=0,RQ=0,FILL=null,FILLQ=[],RTOK=0;
+const FPM=matchMedia('(max-width:820px)');let DIRTY=0,RQ=0;
+/* показ по 40 (28.12.2026): LIST — усе, що пройшло фільтри, у порядку показу; LIM — скільки з нього на сторінці */
+const STEP=40;let LIST=[],LIM=STEP,SIG='';
+const sigOf=()=>JSON.stringify([q.value.trim(),[...F.s],[...F.mt],[...F.r],[...F.cl],[...F.sz],F.pr,ONLY,VIEW&&[VIEW.kind,VIEW.set.size]]);
 function fcount(list){const n=F.s.size+F.mt.size+F.r.size+F.cl.size+F.sz.size+(F.pr!=null?1:0);$('fcnt').textContent=n?'· '+n:'';$('fdone').textContent='Показати '+pl((list||filtered()).length,'модель','моделі','моделей')}
-function soon(){DIRTY=1;if(RQ)return;RQ=1;requestAnimationFrame(()=>setTimeout(()=>{RQ=0;if(DIRTY)render(true)},0))}
+function soon(){DIRTY=1;if(RQ)return;RQ=1;requestAnimationFrame(()=>setTimeout(()=>{RQ=0;if(DIRTY)render()},0))}
 function refilter(){if(FPM.matches&&!$('fp').hidden){DIRTY=1;fcount()}else soon()}
-function flush(){while(FILL&&FILL());}
-function render(prog){
-  DIRTY=0;FILL=null;FILLQ=[];const tok=++RTOK;
+const secs=items=>{const g=[];items.forEach(d=>{const l=g[g.length-1];l&&l[0].c===d.c?l.push(d):g.push([d])});
+  return g.map(l=>`<section id="cat-${CATS.indexOf(l[0].c)}"><h2>${esc(l[0].c)}</h2><div class="grid tg">${l.map(tile).join('')}</div></section>`).join('')};
+function pgm(){const e=$('pgm');if(!e)return;const n=Math.min(LIM,LIST.length),left=LIST.length-n;
+  e.innerHTML=LIST.length>STEP?`<p aria-live="polite">Показано ${fmt(n)} з ${fmt(LIST.length)}</p>`+(left?`<button type="button" id="pgb">Показати ще ${Math.min(STEP,left)}</button>`:''):''}
+function more(){const i=LIM,part=LIST.slice(i,i+STEP);if(!part.length)return;LIM=i+part.length;
+  let k=0;const g=$('cat-'+CATS.indexOf(part[0].c));
+  if(g){while(k<part.length&&part[k].c===part[0].c)k++;g.querySelector('.grid').insertAdjacentHTML('beforeend',part.slice(0,k).map(tile).join(''))}
+  $('pgm').insertAdjacentHTML('beforebegin',secs(part.slice(k)));pgm();spy();
+  const a=main.querySelector('.c[data-a="'+CSS.escape(part[0].a)+'"] a');a&&a.focus({preventScroll:true})}
+main.addEventListener('click',e=>{if(e.target.closest('#pgb'))more()});
+/* «Назад» з картки: ті самі фільтри, пошук, кількість і місце, навіть якщо браузер завантажує сторінку заново */
+const STK='accCat',here=()=>location.pathname+location.search;
+function saveSt(){if(!DATA.length||inCart())return;const y=barBottom(),c=[...main.querySelectorAll('.c[data-a]')].find(x=>x.getBoundingClientRect().bottom>y);
+  try{sessionStorage.setItem(STK,JSON.stringify({u:here(),n:LIM,q:q.value,s:[...F.s],mt:[...F.mt],r:[...F.r],cl:[...F.cl],sz:[...F.sz],pr:F.pr,a:c&&scrollY>200?c.dataset.a:null,t:c?c.getBoundingClientRect().top:0}))}catch(_){}}
+function backSt(){const t=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;if(t!=='back_forward'&&t!=='reload')return null;
+  try{const s=JSON.parse(sessionStorage.getItem(STK));return s&&s.u===here()?s:null}catch(_){return null}}
+function toSt(s){const f=()=>{const c=s.a&&main.querySelector('.c[data-a="'+CSS.escape(s.a)+'"]');if(c)scrollTo({top:scrollY+c.getBoundingClientRect().top-s.t,behavior:'instant'})};
+  let moved=0;const m=()=>{moved=1};['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,m,{once:true,passive:true}));f();[80,300,800].forEach(ms=>setTimeout(()=>moved||f(),ms))}
+addEventListener('pagehide',saveSt);main.addEventListener('click',e=>{if(e.target.closest('a[href]'))saveSt()},true);
+function render(){
+  DIRTY=0;const sg=sigOf();if(sg!==SIG){SIG=sg;LIM=STEP}
   const list=filtered();
   fcount(list);
   banner();
@@ -392,17 +414,13 @@ function render(prog){
   if(VIEW&&VIEW.kind==='like'&&!LIKE.size){main.innerHTML='<div class="sth"><b>В обраному поки нічого</b><ol><li>Натисніть сердечко на фото моделі, яка сподобалась</li><li>Вона збережеться тут, а кошик не зміниться</li></ol><button class="tb g" id="all2">Обрати меблі</button></div>';return}
   if(!list.length){main.innerHTML='<p class="empty">Нічого не знайдено. Змініть фільтри або пошук.</p>';return}
   const IMC={};main.querySelectorAll('article.c.t[data-a] img.ti').forEach(i=>{if(i.complete&&i.naturalWidth)IMC[i.closest('article').dataset.a]=i});
-  const by={};list.forEach(d=>(by[d.c]||(by[d.c]=[])).push(d));const Q=FILLQ;let left=prog?48:Infinity;
-  main.innerHTML=(STUDIO?`<div class="sth"><b>Інтер'єр зі штучним інтелектом за 3 кроки</b><ol><li>Натисніть <span class="k">+ У кошик</span> на 2–6 моделях</li><li>Відкрийте кошик — кнопка внизу ліворуч</li><li>Оберіть стиль і натисніть «Створити інтер'єр»</li></ol><button class="tb" id="sthx">Зрозуміло</button></div>`:'')+(terms(q.value).length?[...new Set(list.map(d=>d.c))]:CATS).map(c=>{
-    const i=CATS.indexOf(c),items=by[c]; if(!items)return '';
-    const k=Math.min(items.length,Math.max(left,0));left-=k;if(k<items.length)Q.push([i,items.slice(k)]);
-    return `<section id="cat-${i}"><h2>${esc(c)}</h2><div class="grid tg">${items.slice(0,k).map(tile).join('')}</div></section>`;
-  }).join('');
+  const by={};list.forEach(d=>(by[d.c]||(by[d.c]=[])).push(d));
+  LIST=(terms(q.value).length?[...new Set(list.map(d=>d.c))]:CATS).flatMap(c=>by[c]||[]);
+  main.innerHTML=(STUDIO?`<div class="sth"><b>Інтер'єр зі штучним інтелектом за 3 кроки</b><ol><li>Натисніть <span class="k">+ У кошик</span> на 2–6 моделях</li><li>Відкрийте кошик — кнопка внизу ліворуч</li><li>Оберіть стиль і натисніть «Створити інтер'єр»</li></ol><button class="tb" id="sthx">Зрозуміло</button></div>`:'')+secs(LIST.slice(0,LIM))+'<div class="pgm" id="pgm"></div>';
   const keep=r=>r.querySelectorAll('article.c.t[data-a] img.ti').forEach(i=>{const o=IMC[i.closest('article').dataset.a];if(o&&o.src===i.src)i.replaceWith(o)});
   keep(main);
   observe();
-  if(Q.length){FILL=()=>{if(tok!==RTOK||!Q.length){FILL=null;return false}const q0=Q[0],part=q0[1].splice(0,60),g=main.querySelector('#cat-'+q0[0]+' .grid');if(!q0[1].length)Q.shift();if(g){const t=document.createElement('template');t.innerHTML=part.map(tile).join('');keep(t.content);g.append(t.content)}if(!Q.length){FILL=null;return false}return true};
-    const step=()=>{if(FILL&&tok===RTOK&&FILL())setTimeout(step,16)};setTimeout(step,16)}
+  pgm();
 }
 function banner(){
   const b=$('banner');$('vb').hidden=inCart();
@@ -445,7 +463,7 @@ function favPanel(){
     const cs=colors(d),opt=(v,on,t)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(t)}</option>`;
     const sz=d.p.length>1||x.i<0?`<select class="fvs" aria-label="Розмір">${x.i<0?'<option value="" selected disabled>Оберіть розмір</option>':''}${d.p.map((r,i)=>{const o=favLine(d,{a:d.a,s:r[0],c:cs[0]||'',q:1});return opt(r[0],i===x.i,r[0]+(o.lo==null?'':' — '+(o.from?'від ':'')+curF(o.one)))}).join('')}</select>`:`<div class="fva">${esc(x.r[0])}</div>`;
     const cl=cs.length?`<select class="fvc" aria-label="Колір" style="margin-top:6px">${cs.includes(x.l.c)?'':'<option value="" selected disabled>Оберіть колір</option>'}${cs.map(o=>opt(o,o===x.l.c,o)).join('')}</select>`:'';
-    return `<div class="fvi" data-a="${esc(d.a)}" data-k="${esc(x.k)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${sz}${cl}${x.gone?`<div class="fvw">${x.i<0&&x.l.s?'Розміру «'+esc(x.l.s)+'» вже нема в каталозі. ':x.i>=0&&x.l.c?'Варіанта «'+esc(x.l.c)+'» вже нема в каталозі. ':''}Оберіть ${x.i<0?'розмір':'колір'}, поки що в суму не входить.</div>`:x.lo==null?'<div class="fvpr">Ціна за запитом</div>':`<div class="fvpr">${(x.from?'від ':'')+curF(x.one)}${x.q>1?' за шт. · '+(x.from?'від ':'')+curF(x.one*x.q):''}<small>${dmText()}</small></div>`}<div class="fvq" role="group" aria-label="Кількість"><button type="button" data-q="-1" aria-label="Менше"${x.q<2?' disabled':''}>−</button><span>${x.q}</span><button type="button" data-q="1" aria-label="Більше"${x.q>98?' disabled':''}>+</button></div></div>${del}</div>`}).join('');
+    return `<div class="fvi" data-a="${esc(d.a)}" data-k="${esc(x.k)}"><img src="img/${encodeURIComponent(d.a)}.jpg?v=${d.iv||''}" alt="" loading="lazy"><div><div class="fva">${esc(d.a)} · ${esc(d.c)}</div><a class="fvn" href="/catalog/m/${esc(d.a)}/">${esc(d.n)}</a>${sz}${cl}${x.gone?`<div class="fvw">${x.i<0&&x.l.s?'Розміру «'+esc(x.l.s)+'» вже нема в каталозі. ':x.i>=0&&x.l.c?'Варіанта «'+esc(x.l.c)+'» вже нема в каталозі. ':''}Оберіть ${x.i<0?'розмір':'колір'}, поки що в суму не входить.</div>`:x.lo==null?'<div class="fvpr">Ціна за запитом</div>':`<div class="fvpr">${(x.from?'від ':'')+curF(x.one*x.q)}<small>${x.q>1?(x.from?'від ':'')+curF(x.one)+' за шт., ':''}${dmText()}</small></div>`}<div class="fvq" role="group" aria-label="Кількість"><button type="button" data-q="-1" aria-label="Менше"${x.q<2?' disabled':''}>−</button><span>${x.q}</span><button type="button" data-q="1" aria-label="Більше"${x.q>98?' disabled':''}>+</button></div></div>${del}</div>`}).join('');
   const dmb=(k,t)=>`<button data-dm="${k}" class="${DM===k?'on':''}" aria-pressed="${DM===k}">${t}${by[k].v?'<small>'+sumT(by[k])+'</small>':''}</button>`;
   const note=[S.req?'+ '+pl(S.req,'модель','моделі','моделей')+' з ціною за запитом.':'',S.bad?pl(S.bad,'позиція','позиції','позицій')+' без ціни: оберіть варіант.':''].filter(Boolean).join(' ');
   return `${vizBlock(it)}<div class="fvl">${rows}</div>
@@ -484,7 +502,8 @@ function openLead(){const f=$('lf');f.hidden=false;$('lfok').hidden=true;$('lfe'
 $('lfx').onclick=$('lfdone').onclick=()=>{$('lfs').hidden=true};
 $('lfs').addEventListener('click',e=>{if(e.target.id==='lfs')$('lfs').hidden=true});
 document.querySelector('.lfv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LVIA=b.dataset.v;document.querySelectorAll('.lfv button').forEach(x=>x.classList.toggle('on',x===b))});
-['lftg','lfvb'].forEach(id=>$(id).addEventListener('click',()=>{try{navigator.clipboard.writeText(favText())}catch(_){}}));
+const copyList=()=>{try{navigator.clipboard.writeText(favText()).catch(()=>{})}catch(_){}};
+['lftg','lfvb'].forEach(id=>$(id).addEventListener('click',copyList));
 async function leadUrl(){if(VIZ_URL)return VIZ_URL;try{const t=(await (await fetch('/ops/viz_url.txt',{cache:'no-store'})).text()).trim();if(/^https:\/\/[\w.-]+\.workers\.dev$/.test(t))return VIZ_URL=t}catch(_){}return ''}
 $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,er=$('lfe'),b=$('lfb');er.textContent='';
   const name=f.name.value.trim(),phone=f.phone.value.trim(),dg=phone.replace(/\D/g,'');
@@ -497,7 +516,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw j.error||r.status;
     ls.set('accLead',{name,phone});LRID=newRid();f.hidden=true;$('lfokm').textContent='Дякуємо, '+name+'! Менеджер зв’яжеться з вами'+(LVIA==='Дзвінок'?' телефоном':' в '+LVIA)+' найближчим часом. Номер заявки: '+j.id+'.';$('lfok').hidden=false;
     try{if(/^\s*(тест|test)(?![a-zа-яіїєґ])/i.test(name))window.gtag&&gtag('event','test_lead',{page_path:location.pathname});else{window.dataLayer&&dataLayer.push({event:'lead_submit',items:items.length});window.awc&&awc('lead');window.gtag&&gtag('event','generate_lead',{lead_source:'cart_form',method:LVIA,items:items.length,page_path:location.pathname})}}catch(_){}   // ТЕСТ в імені — не конверсія
-  }catch(x){er.textContent=x==='limit'?'Забагато спроб. Напишіть нам у Telegram або Viber.':'Не вдалося надіслати. Напишіть нам у Telegram або Viber — список моделей уже скопійовано.';try{navigator.clipboard.writeText(favText())}catch(_){}}
+  }catch(x){er.textContent=x==='limit'?'Забагато спроб. Напишіть нам у Telegram або Viber.':'Не вдалося надіслати. Натисніть ще раз: друга заявка не створиться. Або напишіть нам у Telegram чи Viber.';copyList()}
   b.disabled=false;b.textContent='Надіслати заявку'});
 
 
@@ -576,10 +595,10 @@ $('ffab').onclick=openFav;
 /* Кошик і «Обране» мають свою адресу: перезавантаження лишає на місці, «Назад» повертає в каталог з тими самими фільтрами */
 let PREV=null;const vq=v=>v&&(v.kind==='fav'||v.kind==='like')?'?'+v.kind:'';
 const paint=()=>{saveFav();document.body.classList.toggle('favv',inCart());render()};
-function setView(v){clearTimeout(tm);const to=vq(v),was=vq(VIEW);try{if(to&&!was){PREV=VIEW;history.replaceState({y:scrollY},'');history.pushState(null,'',location.pathname+to)}else history.replaceState(null,'',location.pathname+to)}catch(_){}
+function setView(v){clearTimeout(tm);const to=vq(v),was=vq(VIEW);try{if(to&&!was){PREV=VIEW;history.replaceState({y:scrollY,n:LIM},'');history.pushState(null,'',location.pathname+to)}else history.replaceState(null,'',location.pathname+to)}catch(_){}
   VIEW=v;paint();scrollTo({top:document.querySelector('.bar').offsetTop,behavior:'instant'})}
 addEventListener('popstate',e=>{if(!DATA.length)return;const sp=new URLSearchParams(location.search),k=sp.has('fav')?'fav':sp.has('like')?'like':'';if('?'+k===(vq(VIEW)||'?'))return;
-  VIEW=k?{kind:k,set:new Set(k==='fav'?FAV:LIKE)}:PREV;paint();flush();scrollTo({top:e.state&&e.state.y||0,behavior:'instant'})});
+  VIEW=k?{kind:k,set:new Set(k==='fav'?FAV:LIKE)}:PREV;if(!k&&e.state&&e.state.n){SIG=sigOf();LIM=e.state.n}paint();scrollTo({top:e.state&&e.state.y||0,behavior:'instant'})});
 $('banner').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='all')setView(null);
@@ -642,9 +661,9 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidd
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('sheet').hidden=true;$('lfs').hidden=true;$('lbx').classList.remove('show')}});
 $('lbx').addEventListener('click',e=>{if(!e.target.closest('.lg'))e.currentTarget.classList.remove('show')});
 $('favbtn').onclick=()=>VIEW&&VIEW.kind==='fav'?setView(null):setView({kind:'fav',set:new Set(FAV)});
-$('fbtn').onclick=()=>{if(inCart())setView(null);const p=$('fp');p.hidden=!p.hidden;$('fbtn').setAttribute('aria-expanded',!p.hidden);document.body.classList.toggle('fopen',!p.hidden);if(p.hidden&&DIRTY)render(true)};
-$('fx').onclick=()=>{$('fp').hidden=true;$('fbtn').setAttribute('aria-expanded','false');document.body.classList.remove('fopen');if(DIRTY)render(true)};
-$('fdone').onclick=()=>{$('fp').hidden=true;document.body.classList.remove('fopen');if(DIRTY)render(true);$('fbtn').setAttribute('aria-expanded','false');{const t=main.querySelector('section');if(t)go(t);else scrollTo({top:main.offsetTop-document.querySelector('.bar').offsetHeight,behavior:'instant'})}};
+$('fbtn').onclick=()=>{if(inCart())setView(null);const p=$('fp');p.hidden=!p.hidden;$('fbtn').setAttribute('aria-expanded',!p.hidden);document.body.classList.toggle('fopen',!p.hidden);if(p.hidden&&DIRTY)render()};
+$('fx').onclick=()=>{$('fp').hidden=true;$('fbtn').setAttribute('aria-expanded','false');document.body.classList.remove('fopen');if(DIRTY)render()};
+$('fdone').onclick=()=>{$('fp').hidden=true;document.body.classList.remove('fopen');if(DIRTY)render();$('fbtn').setAttribute('aria-expanded','false');{const t=main.querySelector('section');if(t)go(t);else scrollTo({top:main.offsetTop-document.querySelector('.bar').offsetHeight,behavior:'instant'})}};
 $('freset').onclick=()=>{F.s.clear();F.mt.clear();F.r.clear();F.cl.clear();F.sz.clear();F.pr=null;chips();refilter()};
 function chips(){
   const cnt=(k,v)=>DATA.filter(d=>d[k].includes(v)).length;
@@ -693,8 +712,8 @@ function barBottom(){return document.querySelector('.bar').getBoundingClientRect
 function setTab(id){for(const a of tabs.children){const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on)tabs.scrollTo({left:a.offsetLeft-tabs.clientWidth/2+a.offsetWidth/2})}}
 function spy(){if(Date.now()<spyLock)return;const y=barBottom()+24;let cur=null;for(const s of document.querySelectorAll('main section[id]')){if(s.getBoundingClientRect().top<=y)cur=s;else break}if(cur)setTab(cur.id)}
 function observe(){if(!io){io=1;addEventListener('scroll',()=>requestAnimationFrame(spy),{passive:true})}spy()}
-tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(!ONLY&&!document.querySelector(a.getAttribute('href'))){location.href='/catalog/?cat='+encodeURIComponent(CATS[+a.getAttribute('href').slice(5)]);return}if(ONLY){const c=CATS[+a.getAttribute('href').slice(5)];ONLY={c};{const h=document.querySelector('header h1, h1');if(h)h.textContent=c;document.title=c+' — Accenter'}const u=new URL(location.href);u.searchParams.set('cat',c);u.searchParams.delete('sc');u.hash='';history.replaceState(null,'',u);render();setTab(a.getAttribute('href').slice(1));scrollTo({top:0,behavior:'instant'});return}const t=document.querySelector(a.getAttribute('href'));if(t){spyLock=Date.now()+700;setTab(t.id);go(t)}});
-function go(t){if(FILLQ.length&&FILLQ[0][0]<+String(t.id).slice(4))flush();const f=()=>{const b=document.querySelector('.bar');scrollTo({top:t.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(b).top)||0)-b.offsetHeight-10,behavior:'instant'})};f();setTimeout(f,250)}
+tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(!ONLY&&!document.querySelector(a.getAttribute('href'))){const c=CATS[+a.getAttribute('href').slice(5)],u=new URLSearchParams({cat:c});if(LIST.some(d=>d.c===c)){if(q.value.trim())u.set('q',q.value.trim());for(const k of ['s','mt','r','cl','sz'])F[k].forEach(x=>u.append(k,x));if(F.pr!=null)u.set('pr',F.pr)}location.href='/catalog/?'+u;return}if(ONLY){const c=CATS[+a.getAttribute('href').slice(5)];ONLY={c};{const h=document.querySelector('header h1, h1');if(h)h.textContent=c;document.title=c+' — Accenter'}const u=new URL(location.href);u.searchParams.set('cat',c);u.searchParams.delete('sc');u.hash='';history.replaceState(null,'',u);render();setTab(a.getAttribute('href').slice(1));scrollTo({top:0,behavior:'instant'});return}const t=document.querySelector(a.getAttribute('href'));if(t){spyLock=Date.now()+700;setTab(t.id);go(t)}});
+function go(t){const f=()=>{const b=document.querySelector('.bar');scrollTo({top:t.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(b).top)||0)-b.offsetHeight-10,behavior:'instant'})};f();setTimeout(f,250)}
 let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>inCart()?setView(null):render(),200)});
 const up=$('up');
 addEventListener('scroll',()=>up.classList.toggle('show',scrollY>600),{passive:true});
@@ -708,7 +727,9 @@ Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()
   const sp=new URLSearchParams(location.search);
   if(sp.get('q'))q.value=sp.get('q');
   if(sp.get('cat')&&CATS.includes(sp.get('cat'))){ONLY={c:sp.get('cat'),sc:sp.get('sc')||null};document.title=ONLY.c+' — Accenter';const h=document.querySelector('header h1, h1');if(h)h.textContent=ONLY.c}
-  for(const v of sp.getAll('s'))F.s.add(v);for(const v of sp.getAll('mt'))F.mt.add(v);for(const v of sp.getAll('r'))if(ROOMS[v])F.r.add(v);for(const v of sp.getAll('cl'))F.cl.add(v);for(const v of sp.getAll('sz'))if(SZ[v])F.sz.add(v);if(F.s.size||F.mt.size||F.r.size||F.cl.size||F.sz.size)chips();
+  for(const v of sp.getAll('s'))F.s.add(v);for(const v of sp.getAll('mt'))F.mt.add(v);for(const v of sp.getAll('r'))if(ROOMS[v])F.r.add(v);for(const v of sp.getAll('cl'))F.cl.add(v);for(const v of sp.getAll('sz'))if(SZ[v])F.sz.add(v);if(PR[sp.get('pr')])F.pr=+sp.get('pr');
+  const st=backSt();if(st){q.value=st.q;for(const k of ['s','mt','r','cl','sz'])F[k]=new Set(st[k]);F.pr=st.pr}
+  if(F.s.size||F.mt.size||F.r.size||F.cl.size||F.sz.size||F.pr!=null)chips();
   if(sp.has('nw')){const L=DATA.reduce((m,x)=>x.nw&&x.nw>m?x.nw:m,'');VIEW={kind:'nw',set:new Set(DATA.filter(x=>x.nw&&x.nw===L).map(x=>x.a))}}
   if(sp.get('f')){const fs=new Set(DATA.filter(x=>x.fb&&x.fb===sp.get('f')).map(x=>x.a));if(fs.size)VIEW={kind:'fab',set:fs}}
   if(sp.has('new'))VIEW={kind:'new',set:new Set(DATA.filter(isNew).map(x=>x.a))};
@@ -718,11 +739,13 @@ Promise.all([Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()
   if(sp.has('fav'))VIEW={kind:'fav',set:new Set(FAV)};
   if(sp.get('sel'))VIEW={kind:'sel',set:new Set(sp.get('sel').split(',').filter(Boolean))};
   else if(sp.get('m'))VIEW={kind:'one',set:new Set([sp.get('m')])};
-  render();saveFav();document.body.classList.toggle('favv',!!(VIEW&&VIEW.kind==='fav'));
+  const hc=/^#cat-(\d+)$/.exec(location.hash);if(hc&&!st&&!VIEW&&!ONLY&&CATS[hc[1]]){render();if(!$('cat-'+hc[1]))ONLY={c:CATS[hc[1]],sc:null}}
+  if(st){SIG=sigOf();LIM=Math.max(STEP,st.n)}
+  render();if(st)toSt(st);saveFav();document.body.classList.toggle('favv',!!(VIEW&&VIEW.kind==='fav'));
   if((VIEW&&VIEW.kind==='fav')||STUDIO)setTimeout(()=>scrollTo({top:document.querySelector('.bar').offsetTop,behavior:'instant'}),50);
   if(sp.has('f1'))setTimeout(()=>$('fbtn').click(),300);
   if(ONLY){setTab('cat-'+CATS.indexOf(ONLY.c));spyLock=Date.now()+1e9}
-  if(/^#cat-\d+$/.test(location.hash)){const t=document.querySelector(location.hash);if(t)go(t)}
+  if(/^#cat-\d+$/.test(location.hash)){const t=document.querySelector(location.hash);if(t&&!st)go(t)}
 }).catch(()=>{main.innerHTML='<p class="empty">Не вдалося завантажити каталог. Оновіть сторінку.</p>'});
 }
 </script>

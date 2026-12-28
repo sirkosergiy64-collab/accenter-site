@@ -132,7 +132,7 @@ T['«Обране» окремо від кошика'] = async () => {
 };
 
 T['«Назад» і перезавантаження в каталозі'] = async () => {
-  const p = await client(); await go(p, '/catalog/'); await p.fill('#q', 'комод'); await p.waitForFunction(() => /Комоди/.test(document.querySelector('#main h2').textContent));
+  const p = await client(); await go(p, '/catalog/'); await p.fill('#q', 'комод'); await p.waitForTimeout(600);
   const n = await p.locator('#main article').count(); const t = p.locator('#main article').nth(5), a = await t.getAttribute('data-a'); await t.locator('.fav').click();
   await p.locator('#ffab').click(); await p.waitForSelector('.fvi'); ok('кошик має свою адресу', p.url().endsWith('/catalog/?fav'));
   await p.goBack(); await p.waitForSelector('#main article'); ok('«Назад»: той самий пошук і список', await p.inputValue('#q') === 'комод' && await p.locator('#main article').count() >= Math.min(n, 40), await p.locator('#main article').count());
@@ -193,6 +193,16 @@ T['пошук, фільтри, кнопки'] = async () => {
   for (const u of ['/ru/catalog/komody/', '/stil/loft/', '/materialy/', '/vidguky/', '/dostavka/', '/interier/', '/faq/', '/404.html']) { await go(p, u); ok(`${u}: шапка має «Обране» і кошик`, await p.locator('.axh2').count() === 1 && await p.locator('.axk').count() === 2); }
   await go(p, '/ru/catalog/komody/'); ok('російська сторінка: підпис російською', await p.getAttribute('.axh2', 'aria-label') === 'Избранное');
   ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
+if (KIND !== 'desktop') T['шапка на телефоні: логотип нічого не накриває'] = async () => {
+  const p = await client({ accLike: ['SB-01001'], accCart: [{ a: 'SB-01001', s: '160 см', c: '', q: 1 }], accFav: ['SB-01001'] });
+  for (const w of [360, 390, 430]) for (const u of ['/', '/catalog/', '/catalog/m/SB-01001/']) {
+    await p.setViewportSize({ width: w, height: 800 }); await go(p, u); await p.waitForTimeout(900);
+    const x = await p.evaluate(() => { const r = (e) => e.getBoundingClientRect(), l = r(document.querySelector('.axl')); return [...document.querySelectorAll('.axw button,.axc a,.axw>.axh2')].filter((e) => r(e).width && r(e).left < l.right && r(e).right > l.left).map((e) => e.getAttribute('aria-label') + ' ' + Math.round(r(e).left) + '–' + Math.round(r(e).right) + ' логотип ' + Math.round(l.left) + '–' + Math.round(l.right)); });
+    ok(`${w} px ${u}: шапка не накладається`, !x.length, x); if (w === 390) await shot(p, 'shapka' + u.replace(/\W/g, '-').slice(0, 9));
+  }
+  await p.context().close();
 };
 
 T['усі моделі каталогу: останній розмір і колір'] = async () => {
