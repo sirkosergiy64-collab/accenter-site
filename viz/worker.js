@@ -216,7 +216,12 @@ async function tg(env, text, st = {}) {
 }
 const kyivTime = (t) => new Date(t).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 function leadText(L) {
-  const lines = L.items.map((x, i) => `${i + 1}. ${x.a} — ${x.n}${x.l ? ', ' + x.l : ''}${x.q > 1 ? ' ×' + x.q : ''}${x.p ? ' — ' + x.p : ''}`).join('\n');
+  let lines = '', n = 0;   // Телеграм не приймає понад 4096 знаків: довгий список обриваємо й кажемо про це, повний лежить у панелі
+  for (const x of L.items) {
+    const s = `${n + 1}. ${x.a} — ${x.n}${x.l ? ', ' + x.l : ''}${x.q > 1 ? ' ×' + x.q : ''}${x.p ? ' — ' + x.p : ''}`;
+    if (lines.length + s.length > 2900) { lines += `\n… і ще ${L.items.length - n} поз., повний список у панелі заявок`; break; }
+    lines += (n++ ? '\n' : '') + s;
+  }
   return `🛎 Нова заявка з сайту · ${kyivTime(L.t)}\n${L.name}\n📞 ${L.phone}${L.via ? ' (' + L.via + ')' : ''}\n${lines || 'без моделей'}${L.tot ? '\nРазом: ' + L.tot : ''}${L.dm ? '\nДоставка: ' + L.dm : ''}${L.msg ? '\n💬 ' + L.msg : ''}\n#${L.id}`;
 }
 function partnerText(L) {
@@ -232,27 +237,45 @@ async function notify(env, L) {
     await kvPut(env, 'lt:' + L.id, JSON.stringify({ tg: ok, e: ok ? '' : (st.e || ''), n: 1, at: new Date().toISOString() }), { expirationTtl: 90 * 86400 }); // чи дійшло в Telegram (окремий ключ: KV не дає двічі писати той самий ключ за секунду)
   } catch (_) {}
 }
-async function lead(body, req, env, o) {
+/* Хто перший (28.12.2026). KV не має замка, тож кожен записує свою мітку, чекає й дивиться, чия лишилась: діє лише той, чия остання.
+   Повертає false, коли справу вже взяв інший. Нема відповіді від KV — вважаємо, що ми перші: краще двічі, ніж ніколи. */
+async function first(env, key, me = crypto.randomUUID(), ttl = 86400) {
+  const was = await env.VIZ.get(key); if (was) return was === me;
+  await kvPut(env, key, me, { expirationTtl: ttl });
+  await new Promise((r) => setTimeout(r, +(env.CLAIM_MS || 900)));
+  const now = await env.VIZ.get(key); return !now || now === me;
+}
+/* Дві однакові заявки одночасно (подвійний дотик, повтор зв'язку): запис один, і сповіщення теж одне. Відповідь людині на це не чекає. */
+async function notifyOnce(env, L, ctx) {
+  const run = (async () => { try { if (!(await first(env, 'lk:' + L.id)) || await env.VIZ.get('lt:' + L.id)) return; } catch (_) {} await notify(env, L); })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(run); else await run;
+}
+const MAX_LINES = 200;   // стільки позицій приймає заявка; більше — відмова зі зрозумілим текстом, а не тихе обрізання
+async function lead(body, req, env, o, ctx) {
   if (body.hp) return json(o, { error: 'hp' }, 400);            // пастка для ботів; «прийнято» кажемо лише про збережену заявку (28.12.2026)
   const ip = req.headers.get('CF-Connecting-IP') || 'x', rk = 'lr:' + ip + ':' + new Date().toISOString().slice(0, 13);
-  const n = +(await env.VIZ.get(rk) || 0);
-  if (n >= 6) return json(o, { error: 'limit' }, 429);
-  /* Та сама спроба ще раз (відповідь не дійшла до людини): віддаємо номер уже збереженої заявки, другої не створюємо */
-  const rid = /^[a-z0-9]{16,40}$/.test(body.rid || '') ? 'lq:' + body.rid : '', was = rid && await env.VIZ.get(rid);
-  if (was && await env.VIZ.get('lead:' + was)) return json(o, { ok: 1, id: was });
   const name = clean(body.name, 60), phone = clean(body.phone, 30), digits = phone.replace(/\D/g, '');
   if (!name || digits.length < 9 || digits.length > 15) return json(o, { error: 'fields' }, 400);
   if (!body.agree) return json(o, { error: 'agree' }, 400);
-  const items = (Array.isArray(body.items) ? body.items : []).slice(0, 40).map((x) => ({
+  const list = Array.isArray(body.items) ? body.items : [];
+  if (list.length > MAX_LINES) return json(o, { error: 'many', max: MAX_LINES }, 400);
+  const items = list.map((x) => ({
     a: clean(x.a, 12), n: clean(x.n, 80), l: clean(x.l, 200), q: Math.max(1, Math.min(99, +x.q || 1)), p: clean(x.p, 30) }));
-  const ts = new Date(), id = ts.toISOString().replace(/[-:T]/g, '').slice(2, 12) + '-' + Math.random().toString(36).slice(2, 5);
-  const L = { id, t: ts.toISOString(), name, phone, via: clean(body.via, 20), msg: clean(body.msg, 600), items,
-    tot: clean(body.tot, 40), dm: clean(body.dm, 20), page: clean(body.page, 200), cc: (req.cf && req.cf.country) || '' };
-  await env.VIZ.put('lead:' + id, JSON.stringify(L));
-  if (rid) await kvPut(env, rid, id, { expirationTtl: 86400 });
+  /* Номер заявки виходить із номера спроби (rid) і самих даних. Та сама заявка ще раз (відповідь не дійшла, подвійний дотик), навіть двічі
+     одночасно, завжди пише в один запис; виправлений телефон чи кількість — це інші дані, отже нова заявка, а не тиха втрата. */
+  const ts = new Date(), via = clean(body.via, 20), msg = clean(body.msg, 600), dm = clean(body.dm, 20);
+  const id = /^[a-z0-9]{16,40}$/.test(body.rid || '') ? 'w-' + (await sha(JSON.stringify([body.rid, name, digits, via, msg, dm, items.map((x) => [x.a, x.l, x.q])]))).slice(0, 12)
+    : ts.toISOString().replace(/[-:T]/g, '').slice(2, 12) + '-' + Math.random().toString(36).slice(2, 5);
+  if (id[0] === 'w' && await env.VIZ.get('lead:' + id)) return json(o, { ok: 1, id });
+  const n = +(await env.VIZ.get(rk) || 0);
+  if (n >= 6) return json(o, { error: 'limit' }, 429);
+  const L = { id, t: ts.toISOString(), name, phone, via, msg, items,
+    tot: clean(body.tot, 40), usd: Math.max(0, Math.round(+body.usd) || 0), dm, page: clean(body.page, 200), cc: (req.cf && req.cf.country) || '' };
+  try { await env.VIZ.put('lead:' + id, JSON.stringify(L), { metadata: { t: L.t } }); }
+  catch (e) { if (!(await env.VIZ.get('lead:' + id).catch(() => null))) return json(o, { error: 'storage' }, 503); }   // KV не пише той самий ключ двічі за секунду: запис уже є
   try { await kvPut(env, 'leadnew', String(+(await env.VIZ.get('leadnew') || 0) + 1)); } catch (_) {}   // заявку вже збережено: далі помилок людині не показуємо
   await kvPut(env, rk, String(n + 1), { expirationTtl: 7200 });
-  await notify(env, L);
+  await notifyOnce(env, L, ctx);
   return json(o, { ok: 1, id });
 }
 // Статистика сайту (Google Analytics) — лише власник. Дані в KV ключ 'stats' щоранку кладе stats.mjs (з 28.12.2026).
@@ -268,18 +291,23 @@ async function leads(body, req, env, o) {
   if (!role) return json(o, { error: 'code' }, 403);
   if (role.role === 'agent') return json(o, { role: role.role, leads: null });   // агент у Китаї не бачить контактів клієнтів
   if (body.count) return json(o, { n: +(await env.VIZ.get('leadnew') || 0) });
+  if (body.take && /^[\w-]{6,30}$/.test(body.take)) {   // менеджер переносить заявку в CRM: двоє одночасно не створять двох угод
+    const L = await env.VIZ.get('lead:' + body.take, 'json');
+    if (!L || (L.kind === 'designer' && !['owner', 'mgr'].includes(role.role))) return json(o, { error: 'role' }, 403);
+    return json(o, { take: L.st ? 'done' : await first(env, 'lm:' + body.take, clean(body.tk, 40) || undefined, 300) ? 'ok' : 'busy' });
+  }
   if (body.done && /^[\w-]{6,30}$/.test(body.done)) {
     const L = await env.VIZ.get('lead:' + body.done, 'json');
     if (L) {
       if(L.kind==='designer'&&!['owner','mgr'].includes(role.role))return json(o,{error:'role'},403);
-      const was = L.st || ''; L.st = body.st === 'new' ? '' : 'done'; L.by = role.n || role.role; await env.VIZ.put('lead:' + body.done, JSON.stringify(L),...(L.kind==='designer'?[{metadata:{t:L.t}}]:[]));
+      const was = L.st || ''; L.st = body.st === 'new' ? '' : 'done'; L.by = role.n || role.role; await env.VIZ.put('lead:' + body.done, JSON.stringify(L), { metadata: { t: L.t } });
       if (was !== L.st) await kvPut(env, 'leadnew', String(Math.max(0, +(await env.VIZ.get('leadnew') || 0) + (L.st ? -1 : 1))));
     }
   }
   const del = body.del ? String(body.del) : '';   // видалити назавжди (25.12.2026) — лише власник, не ШІ-код
   if (del) {
     if (role.role !== 'owner' || role.ai) return json(o, { error: 'role' }, 403);
-    if (!/^(?:\d{10}-[a-z0-9]{1,3}|p-[0-9a-f]{24})$/.test(del)) return json(o, { error: 'bad' }, 400);
+    if (!/^(?:\d{10}-[a-z0-9]{1,3}|p-[0-9a-f]{24}|w-[0-9a-f]{12})$/.test(del)) return json(o, { error: 'bad' }, 400);
     await env.VIZ.delete('lead:' + del); await env.VIZ.delete('lt:' + del);
   }
   const general=(await env.VIZ.list({prefix:'lead:',limit:1000})).keys.filter(k=>!k.name.startsWith('lead:p-'));
@@ -295,7 +323,7 @@ async function leads(body, req, env, o) {
 
 export default {
   async scheduled(ev, env) { await resendMissed(env, (text, st) => tg(env, text, st), anyText); },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
     if(req.method==='GET'&&new URL(req.url).pathname==='/partner-health'){
@@ -318,13 +346,13 @@ export default {
         try{if(!(await env.PARTNER_RATE.limit({key:await sha(ip)})).success)return json(o,{error:'limit'},429);}catch(_){return json(o,{error:'unavailable'},503);}}
       if(Number(req.headers.get('Content-Length')||0)>8192)return json(o,{error:'size'},413);
       let b;try{const raw=await req.text();if(new TextEncoder().encode(raw).length>8192)return json(o,{error:'size'},413);b=JSON.parse(raw);}catch(_){return json(o,{error:'bad'},400);}
-      const result=await partnerIntake(b,req,env);if(result.lead)await notify(env,result.lead);return json(o,result.data,result.status);
+      const result=await partnerIntake(b,req,env);if(result.lead)await notifyOnce(env,result.lead,ctx);return json(o,result.data,result.status);
     }
     let body; try { body = await req.json(); } catch (_) { return json(o, { error: 'bad' }, 400); }
     if (path === '/locate') { try { return await locate(body, req, env, o); } catch (e) { return json(o, { error: 'locate', detail: String(e && e.message || e).slice(0, 300) }, 500); } }
     if (path === '/match') { try { return await match(body, req, env, o); } catch (e) { return json(o, { error: 'match' }, 500); } }
     if (path === '/mgr') return mgr(body, req, env, o);
-    if (path === '/lead') return lead(body, req, env, o);
+    if (path === '/lead') return lead(body, req, env, o, ctx);
     if (path === '/leads') return leads(body, req, env, o);
     if (path === '/team') return team(body, req, env, o);
     if (path === '/stats') return stats(body, req, env, o);

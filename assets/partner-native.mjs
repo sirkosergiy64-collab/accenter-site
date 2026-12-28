@@ -70,7 +70,10 @@ export function initPartner(root=document, options={}) {
     if(!body.operationalConsent){setNote('Потрібна згода на обробку заявки.',true);return;}
     working=true;button.disabled=true;button.textContent='Надсилаємо…';setNote('');
     try{
-      const res=await (options.fetch||fetch)(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer'});
+      const send=()=>(options.fetch||fetch)(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer'});
+      let res=await send();
+      // Минула спроба збереглась, а людина виправила дані: надсилаємо виправлене новою анкетою, щоб воно не загубилось.
+      if(res.status===409){try{sessionStorage.removeItem(key);}catch(_){}body.requestId=requestId=getRequestId();res=await send();}
       const receipt=await res.json();
       if(!res.ok||receipt.ok!==true||receipt.committed!==true||receipt.kind!=='designer'||receipt.requestId!==requestId||!eventId.test(receipt.eventId)||receipt.id!==receipt.eventId){
         if(res.status===409)throw Error('conflict');if(res.status===429)throw Error('limit');throw Error('pending');

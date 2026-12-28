@@ -52,9 +52,9 @@ article.c.t .hl{width:34px;height:34px;top:8px;right:8px}article.c.t .hf{top:50p
   const low = () => { const v = rows.map(r => Math.min(...[...r.cells].slice(1).map(c => +c.textContent.replace(/\D/g, '') || Infinity))); return Math.max(0, v.indexOf(Math.min(...v))) };
   const showSel = () => {
     if (!mf) return;
-    C.resolve(l => l.a !== A ? null : { s: names('i')[l.i ?? low()] ?? '', c: names('c')[l.ci || 0] ?? '' });
-    const L = C.get().filter(l => l.a === A), m = C.sel(A) || L[0];   // останній вибір, а без нього те, що лежить у кошику
-    if (m) { show('i', names('i').indexOf(m.s)); show('c', names('c').indexOf(m.c)) }
+    C.resolve(l => l.a !== A ? null : C.old(l, names('i'), names('c'), low()));
+    const L = C.get().filter(l => l.a === A), w = C.was(A), m = C.sel(A) || L[0] || w && C.old(w, names('i'), names('c'));   // останній вибір, без нього те, що в кошику, далі вибір зі старого сайту
+    if (m && m.s) { show('i', names('i').indexOf(m.s)); show('c', names('c').indexOf(m.c)) }
   };
 
   const ui = () => {
@@ -75,5 +75,6 @@ article.c.t .hl{width:34px;height:34px;top:8px;right:8px}article.c.t .hf{top:50p
   addEventListener('acccart', ui); addEventListener('acclike', ui);
   addEventListener('storage', e => { if (/^acc(Cart|Fav|Like)$/.test(e.key)) ui() });
   addEventListener('pageshow', e => { if (e.persisted) { showSel(); ui() } });
+  addEventListener('accold', () => { showSel(); ui() });
   showSel(); ui();
 })();

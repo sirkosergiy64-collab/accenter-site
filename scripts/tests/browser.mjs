@@ -20,7 +20,7 @@ async function client(ls = {}) {
     if (u.hostname.endsWith('.workers.dev')) {
       if (rq.method() === 'OPTIONS') { const r = await b.call(u.pathname, { method: 'OPTIONS' }); return rt.fulfill({ status: 200, headers: Object.fromEntries(r.headers) }); }
       const r = await b.call(u.pathname, { method: rq.method(), body: rq.postData() || undefined, headers: { Origin: SITE } });
-      if (drop && u.pathname === '/lead') { drop--; return rt.abort(); }
+      if (drop && /^\/(partner-)?lead$/.test(u.pathname)) { drop--; return rt.abort(); }
       return rt.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: await r.text() });
     }
     if (u.hostname === 'connect.facebook.net') return rt.fulfill({ contentType: 'text/javascript', body: 'window.FB=window.fbq.queue.map(a=>[].slice.call(a));window.fbq.callMethod=function(){window.FB.push([].slice.call(arguments))};' });
@@ -97,6 +97,21 @@ T['старі кошики переносяться'] = async () => {
   await p.context().close();
 };
 
+T['старий вибір розміру після зміни каталогу'] = async () => {
+  data = structuredClone(DATA); for (const a of ['SB-01001', 'CH-02016']) { const d = data.find((x) => x.a === a); d.p.reverse(); d.ps.reverse(); d.o.reverse(); }   // порядок у каталозі змінився вже після вибору
+  const Q = { 'SB-01001': { i: 1, q: 2 }, 'CH-02016': { i: 1, c: 2, q: 1 }, 'SB-09001': { i: 0, q: 1 } }; let p = await client({ accFav: Object.keys(Q), accFavQ: Q });
+  await cart(p); await p.waitForFunction(() => document.querySelector('.fvi[data-a="SB-01001"] .fvs').value === '160 см'); let r = await rows(p), g = (a) => r.find((x) => x.a === a);
+  ok('старий кошик, інший порядок: лишився 160 см і кількість', g('SB-01001').s === '160 см' && g('SB-01001').q === 2, r);
+  ok('колір теж той самий', g('CH-02016').s === by('CH-02016').p[1][0] && g('CH-02016').c === by('CH-02016').o[2], g('CH-02016'));
+  ok('номер означав різне: просимо обрати, ціни нема', /Оберіть розмір/.test(g('SB-09001').w) && !g('SB-09001').pr, g('SB-09001')); await p.context().close();
+  p = await client({ accFavQ: { 'SB-01001': { i: 1, q: 1 } } }); await go(p, '/catalog/komody/'); await p.locator('.hf[data-a="SB-01001"]').click(); r = await cart(p); await p.waitForFunction(() => document.querySelector('.fvs').value); r = await rows(p);
+  ok('розмір обрано ще на старому сайті, у кошик кладуть із категорії: 160 см', r.length === 1 && r[0].s === '160 см', r); await p.context().close();
+  p = await client({ accFavQ: { 'SB-01001': { i: 1, q: 1 } } }); await go(p, '/catalog/'); await p.fill('#q', 'SB-01001'); await p.waitForFunction(() => document.querySelectorAll('#main article').length === 1); await p.locator('article[data-a="SB-01001"] .fav').click(); await p.waitForTimeout(400); r = await cart(p);
+  ok('те саме із загального каталогу', r[0].s === '160 см', r); await p.context().close();
+  data = DATA; p = await client({ accFavQ: { 'SB-01001': { i: 1, q: 1 } } }); await card(p, 'SB-01001'); await p.waitForFunction(() => document.querySelector('.vsel[data-k="i"] button.on').textContent.trim() === '160 см'); ok('картка показує старий вибір', true); await shot(p, 'kartka-milano');
+  ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
 T['кількість, видалення, підсумок'] = async () => {
   const p = await client(); await card(p, 'SB-01001'); await pick(p, 'i', '160 см'); await p.click('.mfav'); await pick(p, 'i', '140 см'); await p.click('.mfav');
   let r = await cart(p); ok('два розміри однієї моделі: два рядки', r.length === 2 && await p.textContent('#axkn') === '2', r);
@@ -122,7 +137,7 @@ T['«Обране» окремо від кошика'] = async () => {
   await H('SB-01001').click(); ok('сердечко в категорії: в обраному 1, кошик порожній', await p.textContent('.axh2 span') === '1' && await p.isHidden('#axkn') && await H('SB-01001').getAttribute('aria-pressed') === 'true');
   await p.locator('.hf[data-a="SB-01001"]').click(); ok('кошик окремо', await p.textContent('#axkn') === '1' && await p.textContent('.axh2 span') === '1'); await shot(p, 'katehoriia');
   await card(p, 'CH-02016'); await H('CH-02016').click(); ok('сердечко на картці', await p.textContent('.axh2 span') === '2' && /\+ У кошик/.test(await p.textContent('.mfav'))); await shot(p, 'kartka');
-  await go(p, '/catalog/'); await p.fill('#q', 'Мілано'); await p.waitForSelector('article[data-a="SB-01001"]'); ok('у каталозі сердечко вже стоїть', await H('SB-01001').getAttribute('aria-pressed') === 'true');
+  await go(p, '/catalog/'); await p.fill('#q', 'Мілано'); await p.waitForSelector('article[data-a="SB-01001"]'); await shot(p, 'kataloh'); ok('у каталозі сердечко вже стоїть', await H('SB-01001').getAttribute('aria-pressed') === 'true');
   await go(p, '/catalog/?like'); ok('сторінка «Обране»: обидві моделі', (await p.$$eval('#main article', (x) => x.map((y) => y.dataset.a).sort().join())) === 'CH-02016,SB-01001'); await p.waitForTimeout(300); const y = await p.evaluate(() => document.querySelector('#main article').getBoundingClientRect().top / innerHeight); const z = await p.evaluate(() => document.querySelector('#banner').getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom); ok('моделі «Обраного» й заголовок видно одразу', y > 0 && y < 0.7 && z >= -2 && await p.isHidden('#vb'), { y, z }); await shot(p, 'obrane');
   await H('SB-01001').click(); ok('прибрали з обраного: у кошику лишилась', await p.locator('#main article').count() === 1 && await p.textContent('#axkn') === '1');
   await p.locator('article[data-a="CH-02016"] .fav').click(); ok('з обраного в кошик', await p.textContent('#axkn') === '2');
@@ -161,6 +176,26 @@ T['покупець: комод → обране → світло → столи
   ok('без помилок', !p.errs.length, p.errs); await p.context().close();
 };
 
+T['обрив після збереження: ні дубля, ні втрачених правок'] = async () => {
+  const err = (p) => p.waitForFunction(() => document.getElementById('lfe').textContent), done = (p) => p.waitForSelector('#lfok:not([hidden])');
+  b.reset(); let p = await client({ accCart: [{ a: 'SB-01001', s: '160 см', c: '', q: 1 }], accFav: ['SB-01001'] }); await cart(p); await fill(p, 'TEST обрив'); await p.fill('#lf [name=msg]', 'під вікно'); drop = 1; await p.click('#lfb'); await err(p);
+  await cart(p); await p.click('#fsend'); await p.waitForSelector('#lf:not([hidden])'); ok('після перезавантаження форма пам\'ятає ім\'я, телефон і коментар', await p.inputValue('#lf [name=name]') === 'TEST обрив' && await p.inputValue('#lf [name=msg]') === 'під вікно');
+  await p.check('#lf [name=agree]'); await p.click('#lfb'); await done(p); ok('та сама заявка після перезавантаження: одна', (await b.leads()).length === 1 && b.tgSent.length === 1, await b.leads());
+  b.reset(); await cart(p); await fill(p, 'TEST правка'); drop = 1; await p.click('#lfb'); await err(p); await p.click('#lfx'); await p.locator('[data-q="1"]').click(); await p.locator('[data-q="1"]').click(); await fill(p, 'TEST правка'); await p.fill('#lf [name=phone]', '+38 050 111 22 33'); await p.click('#lfb'); await done(p);
+  let L = await b.leads(); ok('змінили кількість і телефон після обриву: нові дані в панелі й Телеграмі', L.some((x) => x.phone === '+38 050 111 22 33' && x.items[0].q === 3) && b.tgSent.some((t) => t.includes('050 111 22 33') && t.includes('×3')), L); await p.context().close();
+  b.reset(); p = await client(); const form = async (ph) => { await card(p, 'SB-01001'); await p.click('.alo'); await p.fill('.alf [name=name]', 'TEST форма'); await p.fill('.alf [name=phone]', ph); await p.click('.alb'); }, no = () => p.waitForFunction(() => /Не вдалося/.test(document.querySelector('.alf').textContent));
+  drop = 1; await form('0501112233'); await no(); await form('0501112233'); await p.waitForSelector('.alok:not([hidden])'); ok('форма на картці після перезавантаження: одна заявка', (await b.leads()).length === 1 && b.tgSent.length === 1);
+  drop = 1; await form('0502223344'); await no(); await p.fill('.alf [name=phone]', '0503334455'); await p.click('.alb'); await p.waitForSelector('.alok:not([hidden])'); ok('форма на картці: виправлений телефон не губиться', (await b.leads()).some((x) => x.phone === '0503334455'), await b.leads());
+  ok('без помилок', !p.errs.length, p.errs); await p.context().close();
+};
+
+T['великий кошик'] = async () => {
+  const M = (n) => { const A = DATA.slice(0, n).map((d) => ({ a: d.a, s: d.p[0][0], c: d.o.length > 1 ? d.o[0] : '', q: 1 })); return { accCart: A, accFav: A.map((l) => l.a) }; };
+  b.reset(); let p = await client(M(41)); await cart(p); const tot = await total(p); await fill(p, 'TEST 41'); await p.click('#lfb'); await p.waitForSelector('#lfok:not([hidden])');
+  const x = (await b.leads())[0]; ok('41 модель: у панелі всі 41 і та сама сума', x.items.length === 41 && num(x.tot) === tot && b.tgSent.length === 1, [x.items.length, x.tot, tot]); await p.context().close();
+  b.reset(); p = await client(M(201)); await cart(p); await fill(p, 'TEST 201'); await p.click('#lfb'); await p.waitForFunction(() => document.getElementById('lfe').textContent); ok('201 модель: зрозуміла відмова до надсилання', /до 200 позицій/.test(await p.textContent('#lfe')) && !(await b.leads()).length, await p.textContent('#lfe')); await p.context().close();
+};
+
 T['справжня заявка рахується рівно раз'] = async () => {
   b.reset(); const p = await client(); await card(p, 'SB-01001'); await p.click('.mfav'); await cart(p); await fill(p, 'Олена'); await p.dblclick('#lfb'); await p.waitForSelector('#lfok:not([hidden])');
   let e = (await ev(p)).filter((x) => /^ads:|generate_lead|lead_submit/.test(x)); ok('кошик: по одній події Ads, GA4 і dataLayer, заявка одна', e.length === 3 && new Set(e).size === 3 && (await b.leads()).length === 1, e);
@@ -188,6 +223,9 @@ T['дизайнер: анкета → гайд → CRM → сповіщення'
   const L = await b.leads(); ok('одна заявка дизайнера в панелі', L.length === 1 && L[0].kind === 'designer' && L[0].city === 'Львів' && L[0].attribution.source === 'instagram', L);
   ok('одне сповіщення', b.tgSent.length === 1 && /Анкета дизайнера/.test(b.tgSent[0]));
   let e = await ev(p), fb = await p.evaluate(() => window.FB || null); ok('TEST: ні Ads, ні GA4, ні Meta, навіть зі згодою', !e.some((x) => /^ads:|generate_lead/.test(x)) && !fb, { e, fb }); await p.context().close();
+  b.reset(); p = await client(); await go(p, '/designers/'); await p.waitForSelector('#partner-submit:not([disabled])'); await p.fill('#partner-native-form [name=name]', 'TEST правка'); await p.fill('#partner-native-form [name=phone]', '+380000000000'); await p.fill('#partner-native-form [name=city]', 'Львів'); await p.selectOption('#partner-native-form [name=role]', 'designer'); await p.check('[name=operationalConsent]');
+  drop = 1; await p.click('#partner-submit'); await p.waitForFunction(() => /Не вдалося/.test(document.body.innerText)); await p.fill('#partner-native-form [name=phone]', '+380501112233'); await p.click('#partner-submit'); await p.waitForSelector('#partner-success:not([hidden])');
+  ok('анкета: виправлений після обриву телефон доходить, гайд відкривається', (await b.leads()).some((x) => x.phone === '+380501112233') && b.tgSent.some((t) => t.includes('+380501112233')), await b.leads()); await p.context().close();
   p = await send('Олена', false); e = (await ev(p)).filter((x) => /^ads:|generate_lead/.test(x)); fb = await p.evaluate(() => window.FB || null); ok('справжня без згоди Meta: Ads і GA4 по разу, Meta нічого', e.length === 2 && !fb, { e, fb }); await p.context().close();
   p = await send('Олена', true); fb = await p.evaluate(() => window.FB || null); const lead = (fb || []).filter((x) => x.includes('Lead')); ok('справжня зі згодою: один Lead у Meta', lead.length === 1, fb);
   ok('у Meta не йдуть ім\'я, телефон, місто', !/Олена|380|Львів/.test(JSON.stringify(fb)) && !/Олена|380|Львів/.test(p.url())); await p.context().close();

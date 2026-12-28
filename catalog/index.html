@@ -438,10 +438,10 @@ let DM=ls.get('accDM','s');
 const byA=a=>DATA.find(d=>d.a===a);
 const lowi=d=>{const v=d.p.map((r,i)=>r[1]==null?Infinity:Math.min(r[1],(d.ps&&d.ps[i]&&d.ps[i][0])??Infinity));return Math.max(0,v.indexOf(Math.min(...v)))};
 const dmText=()=>DM==='s'?'морем, 2–2,5 місяця':'залізницею, 30–40 днів';
-/* Рядок кошика впізнаємо за назвою розміру й кольору (accCart у cart.js). Старі записи мали лише номер: перетворюємо один раз тут.
-   Номера вже нема у списку — назва лишається порожньою, і людина обирає розмір сама. */
+/* Рядок кошика впізнаємо за назвою розміру й кольору (accCart у cart.js). Старі записи мали лише номер: перетворюємо один раз тут (C.old).
+   Назву не встановити напевно — лишається порожньою, і людина обирає розмір сама. */
 const colors=d=>d.o&&d.o.length>1?d.o:[];
-const syncFav=()=>{C.resolve(l=>{const d=byA(l.a);if(!d)return null;const i=l.i==null?lowi(d):l.i;return{s:d.p[i]?d.p[i][0]:'',c:colors(d)[l.ci||0]||''}});FAV=new Set(C.get().map(l=>l.a))};
+const syncFav=()=>{C.resolve(l=>{const d=byA(l.a);return d?C.old(l,d.p.map(r=>r[0]),colors(d),lowi(d)):null});FAV=new Set(C.get().map(l=>l.a))};
 /* ціна однієї штуки у вибраній валюті, вже заокруглена: сума рядків завжди збігається з «Разом» */
 const cur1=a=>CUR==='USD'?a:Math.round(conv(a)),curF=v=>CUR==='UAH'?fmt(v)+' ₴':CUR==='EUR'?'€'+fmt(v):'$'+fmt(v);
 function favItems(){return [...FAV].map(byA).filter(Boolean)}
@@ -449,7 +449,7 @@ function favLine(d,l,dm=DM){const i=d.p.findIndex(r=>r[0]===l.s),cs=colors(d),go
   const lo=gone||r[1]==null?null:sea?sp[0]:r[1],hi=sea?sp[1]:r[2];return{l,k:C.key(l),r,i,q:l.q,gone,lo,one:lo==null?null:cur1(lo),from:lo!=null&&hi!=null&&lo!==hi,sea}}
 const favOne=d=>favLine(d,C.get().find(l=>l.a===d.a)||{a:d.a,s:d.p[lowi(d)][0],c:colors(d)[0]||'',q:1});
 const favRows=dm=>C.get().map(l=>{const d=byA(l.a);return d?{d,...favLine(d,l,dm)}:{l,k:C.key(l),q:l.q,off:1,lo:null}});
-const sum=R=>({v:R.reduce((t,x)=>t+(x.lo==null?0:x.one*x.q),0),from:R.some(x=>x.from),bad:R.filter(x=>x.off||x.gone).length,req:R.filter(x=>!x.off&&!x.gone&&x.lo==null).length});
+const sum=R=>({v:R.reduce((t,x)=>t+(x.lo==null?0:x.one*x.q),0),usd:R.reduce((t,x)=>t+(x.lo==null?0:x.lo*x.q),0),from:R.some(x=>x.from),bad:R.filter(x=>x.off||x.gone).length,req:R.filter(x=>!x.off&&!x.gone&&x.lo==null).length});
 const sumT=S=>S.v?(S.from?'від ':'')+curF(S.v):'';
 const lineT=x=>x.off?'моделі вже нема в каталозі':x.gone?'цього варіанта вже нема':x.lo==null?'за запитом':(x.from?'від ':'')+curF(x.one)+(x.q>1?' за шт.':'');
 const X='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -484,6 +484,7 @@ function syncCart(){LIKE=new Set(C.likes());if(!DATA.length)return;syncFav();sav
   if(VIEW&&VIEW.kind==='like'){VIEW.set=new Set(LIKE);render();return}
   likeUI();document.querySelectorAll('.c[data-a] .fav').forEach(b=>btnUI(b,FAV.has(b.closest('.c').dataset.a)))}
 addEventListener('pageshow',e=>{if(e.persisted)syncCart()});
+addEventListener('accold',()=>syncCart());
 addEventListener('storage',e=>{if(/^acc(Cart|Fav|Like)$/.test(e.key))syncCart()});
 main.addEventListener('click',e=>{const b=e.target.closest('.dmt button');if(!b)return;DM=b.dataset.dm;ls.set('accDM',DM);render()});
 const cartNow=()=>{syncFav();saveFav();VIEW.set=new Set(FAV);render()};
@@ -495,10 +496,9 @@ main.addEventListener('click',e=>{
   if(e.target.closest('.fvh')){C.remove(k);cartNow()}
 });
 main.addEventListener('click',e=>{if(!e.target.closest('#fsend'))return;$('toast').classList.remove('show');openLead()});
-const newRid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12);
-let LVIA='Дзвінок',LRID=newRid();   // LRID: та сама спроба ще раз (обірвався зв'язок) не створить другої заявки
+let LVIA='Дзвінок';const LMAX=200;   // LMAX: стільки позицій приймає сервер (MAX_LINES у viz/worker.js)
 function openLead(){const f=$('lf');f.hidden=false;$('lfok').hidden=true;$('lfe').textContent='';const it=favItems();$('lfm').textContent=(it.length?'У заявці '+pl(it.length,'модель','моделі','моделей')+'. ':'')+'Залиште ім’я і телефон — менеджер зв’яжеться, підтвердить ціни, строки й наявність. Це ще не оплата.';
-  const c=ls.get('accLead',{});if(c.name&&!f.name.value)f.name.value=c.name;if(c.phone&&!f.phone.value)f.phone.value=c.phone;$('lfs').hidden=false}
+  const c=ls.get('accLead',{});if(c.name&&!f.name.value)f.name.value=c.name;if(c.phone&&!f.phone.value)f.phone.value=c.phone;if(c.msg&&!f.msg.value)f.msg.value=c.msg;if(c.via&&c.via!==LVIA){const v=[...document.querySelectorAll('.lfv button')].find(x=>x.dataset.v===c.via);if(v)v.click()}$('lfs').hidden=false}
 $('lfx').onclick=$('lfdone').onclick=()=>{$('lfs').hidden=true};
 $('lfs').addEventListener('click',e=>{if(e.target.id==='lfs')$('lfs').hidden=true});
 document.querySelector('.lfv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LVIA=b.dataset.v;document.querySelectorAll('.lfv button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -511,10 +511,13 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,
   if(dg.length<9||dg.length>15){er.textContent='Перевірте номер телефону.';f.phone.focus();return}
   if(!f.agree.checked){er.textContent='Потрібна згода на обробку персональних даних.';return}
   const R=favRows(),S=sum(R),items=R.map(x=>({a:x.l.a,n:x.d?x.d.n:'',l:[x.l.s,x.l.c].filter(Boolean).join(', '),q:x.q,p:lineT(x)}));
+  if(R.length>LMAX){er.textContent='В одній заявці може бути до '+LMAX+' позицій, а в кошику '+R.length+'. Приберіть зайві або напишіть нам.';return}
+  const msg=f.msg.value.trim(),rid=accRid.get([name,dg,LVIA,msg,DM,items.map(x=>[x.a,x.l,x.q])]);   // та сама заявка ще раз, навіть після перезавантаження, другої не створить
+  ls.set('accLead',{name,phone,via:LVIA,msg});   // відповідь не дійшла й сторінку перезавантажили: форма та сама, отже й номер спроби той самий
   b.disabled=true;b.textContent='Надсилаємо…';
-  try{const u=await leadUrl();if(!u)throw 0;const r=await fetch(u+'/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,via:LVIA,msg:f.msg.value.trim(),hp:f.hp.value,agree:1,rid:LRID,items,tot:sumT(S),dm:DM==='s'?'морем':'залізницею',page:location.href.slice(0,200)})});
+  try{const u=await leadUrl();if(!u)throw 0;const r=await fetch(u+'/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,via:LVIA,msg,hp:f.hp.value,agree:1,rid,items,tot:sumT(S),usd:S.usd,dm:DM==='s'?'морем':'залізницею',page:location.href.slice(0,200)})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw j.error||r.status;
-    ls.set('accLead',{name,phone});LRID=newRid();f.hidden=true;$('lfokm').textContent='Дякуємо, '+name+'! Менеджер зв’яжеться з вами'+(LVIA==='Дзвінок'?' телефоном':' в '+LVIA)+' найближчим часом. Номер заявки: '+j.id+'.';$('lfok').hidden=false;
+    ls.set('accLead',{name,phone});accRid.done(rid);f.hidden=true;$('lfokm').textContent='Дякуємо, '+name+'! Менеджер зв’яжеться з вами'+(LVIA==='Дзвінок'?' телефоном':' в '+LVIA)+' найближчим часом. Номер заявки: '+j.id+'.';$('lfok').hidden=false;
     try{if(/^\s*(тест|test)(?![a-zа-яіїєґ])/i.test(name))window.gtag&&gtag('event','test_lead',{page_path:location.pathname});else{window.dataLayer&&dataLayer.push({event:'lead_submit',items:items.length});window.awc&&awc('lead');window.gtag&&gtag('event','generate_lead',{lead_source:'cart_form',method:LVIA,items:items.length,page_path:location.pathname})}}catch(_){}   // ТЕСТ в імені — не конверсія
   }catch(x){er.textContent=x==='limit'?'Забагато спроб. Напишіть нам у Telegram або Viber.':'Не вдалося надіслати. Натисніть ще раз: друга заявка не створиться. Або напишіть нам у Telegram чи Viber.';copyList()}
   b.disabled=false;b.textContent='Надіслати заявку'});

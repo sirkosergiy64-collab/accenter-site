@@ -13,13 +13,11 @@ window.accCart = window.accCart || (function () {
   function key(l) { return [l.a, l.s === undefined ? '?' : l.s, l.c === undefined ? '?' : l.c].join('|'); }
   function find(L, k) { for (var i = 0; i < L.length; i++) if (key(L[i]) === k) return i; return -1; }
   function get() {
-    var f = arts('accFav'), raw = rd('accCart', []), old = rd('accFavQ', {});
+    var f = arts('accFav'), raw = rd('accCart', []);
     var L = (Array.isArray(raw) ? raw : []).filter(function (l) { return l && f.indexOf(l.a) > -1; });
     f.forEach(function (a) {
       if (L.some(function (l) { return l.a === a; })) return;
-      var o = old[a], l = { a: a, q: num(o && o.q) };
-      if (o) { l.i = +o.i || 0; l.ci = +o.c || 0; }
-      L.push(l);
+      L.push(was(a) || { a: a, q: 1 });
     });
     return L;
   }
@@ -27,16 +25,33 @@ window.accCart = window.accCart || (function () {
     wr('accCart', L); wr('accFav', L.map(function (l) { return l.a; }));
     try { dispatchEvent(new Event('acccart')); } catch (_) {}
   }
+  /* Старий кошик пам'ятав лише номер варіанта. Номер → назва беремо зі знімка каталогу (catalog/legacy.json, scripts/legacy_variants.py),
+     бо відтоді порядок міг змінитися. Номер, який за цей час означав різне, у знімку порожній: людина обирає сама. */
+  var OLD = null, wait = false;
+  function load() {
+    if (OLD || wait) return; wait = true;
+    fetch('/catalog/legacy.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { OLD = m; dispatchEvent(new Event('accold')); }).catch(function () { wait = false; });   // не завантажився: рядок чекає, нічого не вгадуємо
+  }
+  function oldName(k, a, i, now) { var m = OLD[k][a]; return m ? m[i] || '' : now.length === 1 && !i ? now[0] : ''; }
+  /* old(рядок, розміри, кольори, номер розміру для того, хто розміру не вибирав) → {s, c} або null, поки знімка нема */
+  function old(l, sizes, colors, low) {
+    if (l.i == null) return { s: sizes[low] || '', c: colors[0] || '' };
+    if (!OLD) { load(); return null; }
+    return { s: oldName('p', l.a, l.i, sizes), c: colors.length ? oldName('o', l.a, l.ci || 0, colors) : '' };
+  }
   function put(L, l) { var i = find(L, key(l)); if (i > -1) L[i].q = num(L[i].q + l.q); else L.push(l); }
   function sel(a) { return rd('accSel', {})[a]; }
+  /* розмір, вибраний ще на старому сайті (навіть якщо моделі в кошику не було) */
+  function was(a) { var o = rd('accFavQ', {})[a]; return o ? { a: a, q: num(o.q), i: +o.i || 0, ci: +o.c || 0 } : null; }
   function setSel(a, s, c) { var m = rd('accSel', {}); m[a] = { s: s, c: c }; wr('accSel', m); }
   return {
-    get: get, key: key, sel: sel, setSel: setSel,
+    get: get, key: key, sel: sel, setSel: setSel, old: old, was: was,
     has: function (a, s, c) { return get().some(function (l) { return l.a === a && (s === undefined || (l.s === s && (l.c || '') === (c || ''))); }); },
     add: function (a, s, c) {
       var m = s === undefined ? sel(a) : null, L = get(), l = { a: a, q: 1 };
       if (m) { s = m.s; c = m.c; }
       if (s !== undefined) { l.s = s; l.c = c || ''; setSel(a, l.s, l.c); }
+      else if ((m = was(a))) { l.i = m.i; l.ci = m.ci; }   // назву дасть каталог (old)
       put(L, l); save(L);
     },
     remove: function (k) { save(get().filter(function (l) { if (key(l) !== k) return true; if (l.s !== undefined) setSel(l.a, l.s, l.c); return false; })); },   // вибір пам'ятаємо: додадуть знову, буде той самий
@@ -67,6 +82,23 @@ window.accCart = window.accCart || (function () {
     },
     likes: function () { return arts('accLike'); },
     like: function (a) { var f = arts('accLike'), on = f.indexOf(a) < 0; f = on ? f.concat(a) : f.filter(function (x) { return x !== a; }); wr('accLike', f); try { dispatchEvent(new Event('acclike')); } catch (_) {} return on; }
+  };
+})();
+/* Номер спроби для заявки: та сама заявка (ті самі люди, моделі, сума) має той самий номер і після перезавантаження сторінки чи в іншій
+   вкладці, доки сервер не підтвердив (done). Змінили хоч щось — номер новий. Сервер за номером не створює другої заявки. */
+window.accRid = window.accRid || (function () {
+  var K = 'accRid', DAY = 864e5, mem = {};
+  function rd() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (_) { return mem; } }
+  function wr(m) { mem = m; try { localStorage.setItem(K, JSON.stringify(m)); } catch (_) {} }
+  function hash(s) { for (var a = 5381, b = 52711, i = 0; i < s.length; i++) { a = a * 33 ^ s.charCodeAt(i); b = b * 31 ^ s.charCodeAt(i); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }   // самих контактів не зберігаємо
+  return {
+    get: function (what) {
+      var m = rd(), h = hash(JSON.stringify(what)), now = Date.now(), k;
+      for (k in m) if (!(m[k] && now - m[k].t < DAY)) delete m[k];
+      if (!m[h]) m[h] = { t: now, id: now.toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12) };
+      wr(m); return m[h].id;
+    },
+    done: function (id) { var m = rd(); for (var k in m) if (m[k] && m[k].id === id) delete m[k]; wr(m); }
   };
 })();
 /* Плаваючий кошик на всіх сторінках сайту.

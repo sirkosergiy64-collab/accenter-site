@@ -33,6 +33,8 @@ jobs:
             /ops/viz_url.txt
             /viz/
             /scripts/tests/
+            /scripts/test-native-partner.mjs
+            /office/index.html
             /designers/
             /ru/catalog/komody/
             /stil/loft/
@@ -64,6 +66,14 @@ jobs:
       - name: Розміри в ціні й характеристиках збігаються
         if: matrix.kind == 'scan'
         run: python3 scripts/tests/rozmiry.py
+      - name: Гонки заявок у рушії Cloudflare
+        if: matrix.kind == 'scan'
+        run: |
+          npm install --no-save --no-audit --no-fund miniflare@4
+          node scripts/tests/kv.mjs
+      - name: Анкета дизайнера, перевірка Dot
+        if: matrix.kind == 'scan'
+        run: node scripts/test-native-partner.mjs
       - name: Показ по 40
         if: startsWith(matrix.kind, 'katalog')
         run: node scripts/tests/katalog-40.mjs
