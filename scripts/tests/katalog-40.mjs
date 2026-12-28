@@ -14,7 +14,7 @@ const run = async (tag, vp, bf) => {
   const b = await start(...(bf ? [] : ['--disable-features=BackForwardCache']));
   const c = await b.newContext(WK ? { ...vp, serviceWorkers: 'block' } : vp), p = await c.newPage(), er = []; if (WK) await cut(c); p.on('pageerror', e => er.push(e.message));
   const n = () => p.locator('main article.c[data-a]').count(), txt = () => p.locator('#pgm').innerText().catch(() => '');
-  const open = async u => { await p.goto(B + u, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('main article, main .empty, #favp'); await p.waitForTimeout(250) };
+  const open = async u => { await p.goto(B + u, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => { const m = document.querySelector('main'); return m && !/Завантаження/.test(m.textContent) && m.querySelector('article,.empty,#favp') }); await p.waitForTimeout(250) };
   const arts = () => p.$$eval('main article.c[data-a]', x => x.map(e => e.dataset.a));
   const more = async () => { await p.locator('#pgb').click(); await p.waitForTimeout(60) };
   const top = a => p.evaluate(a => { const e = document.querySelector(`main article [href*="/m/${a}/"]`); return e ? Math.round(e.getBoundingClientRect().top) : null }, a);

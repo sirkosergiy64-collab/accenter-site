@@ -69,8 +69,8 @@ jobs:
       - name: Гонки заявок у рушії Cloudflare
         if: matrix.kind == 'scan'
         run: |
-          npm install --no-save --no-audit --no-fund miniflare@4
-          node scripts/tests/kv.mjs
+          npm install --prefix /tmp/mf --no-audit --no-fund miniflare@4
+          MF=/tmp/mf node scripts/tests/kv.mjs
       - name: Анкета дизайнера, перевірка Dot
         if: matrix.kind == 'scan'
         run: node scripts/test-native-partner.mjs
