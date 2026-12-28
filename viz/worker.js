@@ -238,7 +238,10 @@ async function notify(env, L) {
   } catch (_) {}
 }
 /* Хто перший (28.12.2026). KV не має замка, тож кожен записує свою мітку, чекає й дивиться, чия лишилась: діє лише той, чия остання.
-   Повертає false, коли справу вже взяв інший. Нема відповіді від KV — вважаємо, що ми перші: краще двічі, ніж ніколи. */
+   Повертає false, коли справу вже взяв інший. Нема відповіді від KV — вважаємо, що ми перші: краще двічі, ніж ніколи.
+   ВІДОМИЙ РИЗИК: KV доносить запис між регіонами до хвилини. Той самий запит у двох регіонах майже водночас може дати друге сповіщення.
+   Заявка при цьому одна й ціла (номер = її дані). Точний замок дав би Durable Object (на безкоштовному тарифі є), але після його
+   появи Cloudflare не дає повернути стару версію Worker, тому на час першої викладки його нема. */
 async function first(env, key, me = crypto.randomUUID(), ttl = 86400) {
   const was = await env.VIZ.get(key); if (was) return was === me;
   await kvPut(env, key, me, { expirationTtl: ttl });
@@ -262,15 +265,16 @@ async function lead(body, req, env, o, ctx) {
   const items = list.map((x) => ({
     a: clean(x.a, 12), n: clean(x.n, 80), l: clean(x.l, 200), q: Math.max(1, Math.min(99, +x.q || 1)), p: clean(x.p, 30) }));
   /* Номер заявки виходить із номера спроби (rid) і самих даних. Та сама заявка ще раз (відповідь не дійшла, подвійний дотик), навіть двічі
-     одночасно, завжди пише в один запис; виправлений телефон чи кількість — це інші дані, отже нова заявка, а не тиха втрата. */
+     одночасно, завжди пише в один запис; виправлений телефон, кількість чи нова ціна — це інші дані, отже нова заявка, а не тиха втрата. */
   const ts = new Date(), via = clean(body.via, 20), msg = clean(body.msg, 600), dm = clean(body.dm, 20);
-  const id = /^[a-z0-9]{16,40}$/.test(body.rid || '') ? 'w-' + (await sha(JSON.stringify([body.rid, name, digits, via, msg, dm, items.map((x) => [x.a, x.l, x.q])]))).slice(0, 12)
+  const tot = clean(body.tot, 40), usd = Math.max(0, Math.round(+body.usd) || 0);
+  const id = /^[a-z0-9]{16,40}$/.test(body.rid || '') ? 'w-' + (await sha(JSON.stringify([body.rid, name, digits, via, msg, dm, items.map((x) => [x.a, x.l, x.q, x.p]), tot, usd]))).slice(0, 12)
     : ts.toISOString().replace(/[-:T]/g, '').slice(2, 12) + '-' + Math.random().toString(36).slice(2, 5);
   if (id[0] === 'w' && await env.VIZ.get('lead:' + id)) return json(o, { ok: 1, id });
   const n = +(await env.VIZ.get(rk) || 0);
   if (n >= 6) return json(o, { error: 'limit' }, 429);
   const L = { id, t: ts.toISOString(), name, phone, via, msg, items,
-    tot: clean(body.tot, 40), usd: Math.max(0, Math.round(+body.usd) || 0), dm, page: clean(body.page, 200), cc: (req.cf && req.cf.country) || '' };
+    tot, usd, dm, page: clean(body.page, 200), cc: (req.cf && req.cf.country) || '' };
   try { await env.VIZ.put('lead:' + id, JSON.stringify(L), { metadata: { t: L.t } }); }
   catch (e) { if (!(await env.VIZ.get('lead:' + id).catch(() => null))) return json(o, { error: 'storage' }, 503); }   // KV не пише той самий ключ двічі за секунду: запис уже є
   try { await kvPut(env, 'leadnew', String(+(await env.VIZ.get('leadnew') || 0) + 1)); } catch (_) {}   // заявку вже збережено: далі помилок людині не показуємо

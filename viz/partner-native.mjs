@@ -23,9 +23,10 @@ export async function partnerIntake(body,req,env) {
   const interests=Array.isArray(body.interests)?[...new Set(body.interests)].filter(x=>Object.hasOwn(INTERESTS,x)).map(x=>INTERESTS[x]):[];
   const attribution=attr(body.attribution),marketingConsent=body.marketingConsent===true;
   const fields={kind:'designer',name,phone,city,role:ROLES[role],studio,email,portfolio,segment,interests,comment,attribution,operationalConsent:true,marketingConsent};
-  // Stable opaque UUID-derived key. No contact data or raw URL in the key.
-  const id='p-'+(await sha(body.requestId.toLowerCase())).slice(0,24),key='lead:'+id;
   const fingerprint=await sha(JSON.stringify(fields)); // internal comparison only, never sent to Meta or returned
+  // Stable opaque key from the request UUID and its data. The same form always writes to one record; a corrected phone is other data,
+  // so it gets its own record and can never overwrite (or be lost under) the first one, whatever region or moment it arrives in.
+  const id='p-'+(await sha(body.requestId.toLowerCase()+'|'+fingerprint)).slice(0,24),key='lead:'+id;
   try {
     const old=await env.VIZ.get(key,'json');
     if(old) {

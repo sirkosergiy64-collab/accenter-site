@@ -36,6 +36,15 @@ b.reset(); r = await Promise.all([1, 2, 3].map(() => post('/lead', L)));
 ok('три однакові заявки одночасно: один запис, одне сповіщення, той самий номер', (await b.leads()).length === 1 && b.tgSent.length === 1 && new Set(r.map((y) => y[1].id)).size === 1, [r, b.tgSent.length]);
 await post('/lead', { ...L, phone: '+380501112233', items: [{ ...L.items[0], q: 3 }] });
 x = await b.leads(); ok('виправили телефон і кількість після обриву: нові дані в панелі й у Телеграмі', x.some((y) => y.phone === '+380501112233' && y.items[0].q === 3) && b.tgSent.some((t) => t.includes('+380501112233') && t.includes('×3')), x);
+b.reset(); const T1 = { ...L, tot: '85 880 ₴', usd: 1900, items: [{ a: 'SB-02008', n: 'Буфет Турин', l: '160 см', q: 1, p: '85 880 ₴' }] }, T2 = { ...T1, tot: '86 000 ₴', usd: 1903, items: [{ ...T1.items[0], p: '86 000 ₴' }] };
+await post('/lead', T1); r = await post('/lead', T2); await post('/lead', T2); x = await b.leads();
+ok('ціна змінилась після обриву: клієнтові підтверджено саме нову, стара теж ціла, повтор без дубля', x.length === 2 && (x.find((y) => y.id === r[1].id) || {}).usd === 1903 && x.find((y) => y.id === r[1].id).items[0].p === '86 000 ₴' && x.some((y) => y.usd === 1900), x);
+/* два регіони Cloudflare: кожен бачить лише свої записи, спільне сховище лишає останній (модель Dot) */
+{ const far = async (path, bodies) => { const end = new Map(), out = [];
+    for (const d of bodies) { b.reset(); const y = await post(path, d); out.push(y); for (const [k, v] of b.m) if (k.startsWith('lead:')) end.set(k, JSON.parse(v)); } return [out, [...end.values()]]; };
+  let [o, e] = await far('/lead', [L, { ...L, phone: '+380501112233' }]); ok('два регіони, виправлений телефон у заявці: обидва записи цілі', o.every((y) => y[1].ok) && e.length === 2 && new Set(e.map((y) => y.phone)).size === 2, e);
+  [o, e] = await far('/partner-lead', [P, { ...P, phone: '+380501112233' }]); ok('два регіони, той самий номер анкети з іншим телефоном: обидві цілі, різні номери', o.every((y) => y[1].committed) && e.length === 2 && o[0][1].id !== o[1][1].id, [o, e]);
+  [o, e] = await far('/lead', [L, L]); ok('два регіони, та сама заявка: запис один', e.length === 1 && o[0][1].id === o[1][1].id, e); }
 b.reset(); const many = (n) => ({ ...L, items: Array.from({ length: n }, (_, i) => ({ a: 'SB-0' + (1000 + i), n: 'Комод із довгою назвою', l: long, q: 1, p: 'від 72 320 ₴' })) });
 await post('/lead', many(41)); x = (await b.leads())[0];
 ok('41 позиція: у панелі всі 41, повідомлення в межах Телеграму й каже, що список довший', x.items.length === 41 && b.tgSent[0].length <= 4096 && /і ще \d+ поз\./.test(b.tgSent[0]) && b.tgSent[0].includes('Разом'), [x.items.length, b.tgSent[0].length]);
@@ -47,7 +56,7 @@ const F = { id: 0, created: 1, client: 2, contact: 3, channel: 4, type: 5, req: 
 const sheet = [], manager = async () => {   // кожен менеджер має свою сторінку, таблиця спільна
   const c = { LEADS: await b.leads(), W: 32, F, window: {}, ME: () => ({ n: 'Т' }), T0: new Date(), toIso: (y) => y, DB: { deals: { rows: [] } }, S: { code: 'TEST-OWNR' }, can: () => true, byPhone: () => '', said: [], fail: 0, Set, Math,
     office: async (act, d) => { await new Promise((y) => setTimeout(y, 60)); if (act === 'boot') return { deals: { rows: sheet.slice() } }; const v = d.deal.v.slice(); v[0] = 'CRM-' + (sheet.length + 1); sheet.push({ v }); if (c.fail) { c.fail = 0; throw { code: 'net' }; } return { deal: { v } }; },
-    worker: async (path, d) => ({ j: (await post(path, d))[1] }), drawLeads() {}, drawCrm() {}, openDeal() {}, errText: () => 'помилка' };
+    worker: async (path, d) => ({ j: (await post(path, d))[1] }), drawLeads() {}, drawCrm() {}, opened: [], openDeal: (y) => c.opened.push(y), errText: () => 'помилка' };
   c.alert = (y) => c.said.push(y); vm.createContext(c); vm.runInContext(src, c); return c;
 };
 b.reset(); await post('/lead', { ...L, usd: 4400 }); const id = (await b.leads())[0].id;
@@ -55,7 +64,9 @@ let m1 = await manager(), m2 = await manager();
 await Promise.all([m1.leadToDeal(id, {}), m1.leadToDeal(id, {}), m2.leadToDeal(id, {})]);
 ok('подвійний дотик і два менеджери одночасно: одна угода', sheet.length === 1 && m1.said.length + m2.said.length === 1, [sheet.length, m1.said, m2.said]);
 ok('сума угоди в доларах, гривнева лишилась у примітці', sheet[0].v[F.sum] === '4400' && sheet[0].v[F.note].includes('від 198 880 ₴ ($4400)'), sheet[0].v);
-m2 = await manager(); m2.LEADS.forEach((y) => { y.st = ''; }); await m2.leadToDeal(id, {}); ok('уже перенесену заявку вдруге не переносить', sheet.length === 1 && m2.said.length === 1, m2.said);
+m2 = await manager(); m2.LEADS.forEach((y) => { y.st = ''; }); await m2.leadToDeal(id, {}); ok('уже перенесену заявку вдруге не переносить, а відкриває її угоду', sheet.length === 1 && m2.opened[0] === 'CRM-1', [m2.said, m2.opened]);
+{ const w = m2.worker; m2 = await manager(); m2.LEADS.forEach((y) => { y.st = ''; }); m2.worker = async (p, d) => d.take ? { j: { take: 'ok' } } : w(p, d);   // інший регіон ще не бачить мітки першого менеджера
+  await m2.leadToDeal(id, {}); ok('мітка між регіонами запізнилась: другої угоди все одно нема, бо список угод свіжий', sheet.length === 1 && m2.opened[0] === 'CRM-1', [sheet.length, m2.opened]); }
 sheet.length = 0; b.reset(); await post('/lead', { ...L, tot: '$4 400' }); m1 = await manager(); m1.fail = 1; const id2 = m1.LEADS[0].id;
 await m1.leadToDeal(id2, {}); await m1.leadToDeal(id2, {}); ok('таблиця записала, а відповідь загубилась: повтор знаходить угоду', sheet.length === 1 && m1.said.length === 1, [sheet.length, m1.said]);
 ok('стара заявка без суми в доларах: сума зі знака $', sheet[0].v[F.sum] === '4400', sheet[0].v[F.sum]);

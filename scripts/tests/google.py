@@ -24,4 +24,13 @@ for rate in (r['USD'], round(r['USD'] * 1.04, 2)):               # сьогод�
     left = [f for f in glob.glob(T + '/**/index.html', recursive=True) + glob.glob('*/index.html') + ['index.html'] if 'MerchantReturn' in open(f).read()]
     print(('ПОМИЛКА ' if left else 'OK   ') + 'у даних для Google нема поля про повернення', left[:5]); bad += left
     print(('ПОМИЛКА ' if bad else 'OK   ') + f'курс {rate}: {len(P)} моделей і {k} рядків категорій з тією самою ціною', bad[:5])
+# розбіжність зупиняє публікацію й називає модель; стара ціна далі не проходить мовчки
+def broken(name, art, a, b):
+    f = f'{T}/catalog/m/{art}/index.html'; h = open(f).read(); assert a in h, (name, a); open(f, 'w').write(h.replace(a, b))
+    q = subprocess.run([sys.executable, 'scripts/google_fresh.py', T], capture_output=True, text=True); open(f, 'w').write(h)
+    good = q.returncode == 1 and art in q.stdout and '::error::' in q.stdout
+    print(('OK   ' if good else 'ПОМИЛКА ') + name, '' if good else q.stdout[-300:] + q.stderr[-300:]); return [] if good else [name]
+bad += broken('на сторінці інша ціна, ніж у каталозі: публікацію зупинено', 'SB-02008', '$1 900', '$1 950')
+bad += broken('зникла розмітка товару: публікацію зупинено', 'SB-02008', '"@type": "Product"', '"@type": "Thing"')
+q = subprocess.run([sys.executable, 'scripts/google_fresh.py', T], capture_output=True, text=True); print(('OK   ' if not q.returncode else 'ПОМИЛКА ') + 'без розбіжностей публікація йде далі'); bad += [1] * q.returncode
 sys.exit(bool(bad))

@@ -513,7 +513,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,
   if(!f.agree.checked){er.textContent='Потрібна згода на обробку персональних даних.';return}
   const R=favRows(),S=sum(R),items=R.map(x=>({a:x.l.a,n:x.d?x.d.n:'',l:[x.l.s,x.l.c].filter(Boolean).join(', '),q:x.q,p:lineT(x)}));
   if(R.length>LMAX){er.textContent='В одній заявці може бути до '+LMAX+' позицій, а в кошику '+R.length+'. Приберіть зайві або напишіть нам.';return}
-  const msg=f.msg.value.trim(),rid=accRid.get([name,dg,LVIA,msg,DM,items.map(x=>[x.a,x.l,x.q])]);   // та сама заявка ще раз, навіть після перезавантаження, другої не створить
+  const msg=f.msg.value.trim(),rid=accRid.get([name,dg,LVIA,msg,DM,items.map(x=>[x.a,x.l,x.q,x.p]),sumT(S),S.usd]);   // та сама заявка ще раз, навіть після перезавантаження, другої не створить; змінилась ціна — інша заявка
   ls.set('accLead',{name,phone,via:LVIA,msg});   // відповідь не дійшла й сторінку перезавантажили: форма та сама, отже й номер спроби той самий
   b.disabled=true;b.textContent='Надсилаємо…';
   try{const u=await leadUrl();if(!u)throw 0;const r=await fetch(u+'/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,via:LVIA,msg,hp:f.hp.value,agree:1,rid,items,tot:sumT(S),usd:S.usd,dm:DM==='s'?'морем':'залізницею',page:location.href.slice(0,200)})});
