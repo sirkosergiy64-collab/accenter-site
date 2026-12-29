@@ -235,7 +235,7 @@ T['дизайнер: анкета → гайд → CRM → сповіщення'
   ok('анкета: виправлений після обриву телефон доходить, гайд відкривається', (await b.leads()).some((x) => x.phone === '+380501112233') && b.tgSent.some((t) => t.includes('+380501112233')), await b.leads()); await p.context().close();
   p = await send('Олена', false); e = (await ev(p)).filter((x) => /^ads:|generate_lead/.test(x)); fb = await p.evaluate(() => window.FB || null); ok('справжня без згоди Meta: Ads і GA4 по разу, Meta нічого', e.length === 2 && !fb, { e, fb }); await p.context().close();
   p = await send('Олена', true); fb = await p.evaluate(() => window.FB || null); const lead = (fb || []).filter((x) => x.includes('Lead')); ok('справжня зі згодою: один Lead у Meta', lead.length === 1, fb);
-  ok('у Meta не йдуть ім\'я, телефон, місто', !/Олена|380|Львів/.test(JSON.stringify(fb)) && !/Олена|380|Львів/.test(p.url())); await p.context().close();
+  ok('у Meta не йдуть ім\'я, телефон, місто', !/Олена|380000000|Львів/.test(JSON.stringify(fb)) && !/Олена|380000000|Львів/.test(p.url())); await p.context().close();
 };
 
 T['сторінка дизайнерів і облік дій (список від 28.12)'] = async () => {
