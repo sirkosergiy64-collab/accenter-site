@@ -25,11 +25,10 @@
 "/miaki-mebli/": "/catalog/miaki-mebli/",
 "/kartyny/": "/catalog/kartyny/",
 "/dekor/": "/catalog/dekor/",
-"/kylymy/": "/catalog/",
+"/kylymy/": "/catalog/kylymy/",
 "/dyvany/": "/catalog/miaki-mebli/dyvany/",
 "/lizhka/": "/catalog/miaki-mebli/lizhka/",
 "/lyustry/": "/catalog/svitylnyky/lyustry/",
 "/torshery/": "/catalog/svitylnyky/torshery/",
-"/catalog/kylymy/": "/catalog/",
 "/catalog/dekor-retro/": "/catalog/dekor/"
 }
