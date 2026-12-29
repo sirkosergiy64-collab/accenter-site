@@ -148,7 +148,8 @@
     /* без товару менеджер має бачити, звідки людина пише: сторінка й вибрані в каталозі фільтри */
     function from() {
       if (card) {   // ціна вибраного розміру так, як її бачить людина, разом із валютою
-        var tr = document.querySelector('table.t tbody tr.sel') || document.querySelector('table.t tbody tr:only-child'), c = tr ? [].map.call(tr.querySelectorAll('td.tot'), function (x) { return x.textContent.trim(); }) : [];
+        var bs = [].slice.call(document.querySelectorAll('.vsel[data-k="i"] button')), rows = document.querySelectorAll('table.t tbody tr');
+        var tr = bs.length ? rows[bs.findIndex(function (x) { return x.classList.contains('on'); })] : rows.length === 1 ? rows[0] : null, c = tr ? [].map.call(tr.querySelectorAll('td.tot'), function (x) { return x.textContent.trim(); }) : [];
         return c.length === 2 && /\d/.test(c[0] + c[1]) ? 'На картці: залізницею ' + c[0] + ', морем ' + c[1] : '';
       }
       if (home) return RU ? 'Со страницы: главная' : 'Зі сторінки: головна';
