@@ -13,7 +13,7 @@
   document.head.appendChild(css);
   const box = document.createElement('div');
   box.className = 'pgm'; box.innerHTML = '<p aria-live="polite"></p><button type="button"></button>';
-  all[0].parentNode.after(box);
+  all[all.length - 1].parentNode.after(box);
   const p = box.firstChild, b = box.lastChild;
   const draw = () => {
     n = Math.min(n, all.length);

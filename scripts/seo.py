@@ -156,7 +156,7 @@ def page(cat, slug, h1, kw, where, sub=None):
     for k, d in enumerate(items):
         pr = duo(d)
         if sub == 'kolorovi' and d['sc'] == 'smola' and k and items[k - 1]['sc'] != 'smola':
-            cards.append('<h2 class="gh" style="grid-column:1/-1;font:400 28px Lora,serif;margin:22px 0 4px">Прозора кольорова смола</h2>')
+            cards.append('</div><h2 class="gh" style="font:400 28px Lora,serif;margin:30px 0 14px">Прозора кольорова смола</h2><div class="grid g2">')
         cards.append(
             f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="{"eager" if k < 6 else "lazy"}"{" fetchpriority=\"high\"" if k == 0 else ""} width="400" height="400">'
             f'<div class="ti"><span class="art">{esc(d["a"])}</span><h2>{esc(d["n"])}</h2><b class="tp">{pr}</b></div></a></article>')
