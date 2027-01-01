@@ -7,7 +7,8 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 put() { (cd "$1"; shopt -s nullglob; cp -r --parents assets/*.js assets/*.mjs viz ops/viz_url.txt index.html catalog/*.json catalog/index.html catalog/komody/index.html catalog/m/{SB-01001,CT-01001,SF-01010} .github/workflows/viz-worker.yml "$T"); }
 ok() { if eval "$2"; then echo "OK   [відкат, git] $1"; else echo "ПОМИЛКА [відкат, git] $1"; exit 1; fi; }
 git init -q -b main "$T"; G="git -C $T"
-put "$OLD"; $G add -A; $G commit -qm old
+put "$OLD"; cp "$NEW/catalog/rates.json" "$T/catalog/"   # курс щодня міняє бот, а не PR: після відкату він сьогоднішній
+$G add -A; $G commit -qm old
 $G checkout -q -b pr; put "$NEW"; cp -r --parents scripts/vidkat "$T"; $G add -A; $G commit -qm pr
 $G checkout -q main; $G merge -q --no-ff -m merge pr; M=$($G rev-parse HEAD)
 # боти: нова ціна в data.json і на картці, яку міняв і PR; рядок категорії поруч із новим скриптом

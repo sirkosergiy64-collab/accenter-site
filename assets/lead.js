@@ -143,21 +143,34 @@
     }
     /* розмір і колір, вибрані на картці (.vsel), ідуть у заявку, як із кошика */
     function picked() {
-      return [].map.call(document.querySelectorAll('.vsel button.on'), function (x) { return x.textContent.trim(); }).join(', ');
+      var v = [].map.call(document.querySelectorAll('.vsel button.on'), function (x) { return x.textContent.trim(); }), r = document.querySelectorAll('table.t tbody tr');
+      if (r.length === 1 && !document.querySelector('.vsel[data-k="i"]')) v.unshift(r[0].cells[0].textContent.trim());   // один розмір: кнопок нема, він стоїть у таблиці
+      return v.filter(Boolean).join(', ');
+    }
+    /* без товару менеджер має бачити, звідки людина пише: сторінка й вибрані в каталозі фільтри */
+    function from() {
+      if (card) {   // ціна вибраного розміру так, як її бачить людина, разом із валютою
+        var bs = [].slice.call(document.querySelectorAll('.vsel[data-k="i"] button')), rows = document.querySelectorAll('table.t tbody tr');
+        var tr = bs.length ? rows[bs.findIndex(function (x) { return x.classList.contains('on'); })] : rows.length === 1 ? rows[0] : null, c = tr ? [].map.call(tr.querySelectorAll('td.tot'), function (x) { return x.textContent.trim(); }) : [];
+        return c.length === 2 && /\d/.test(c[0] + c[1]) ? 'На картці: залізницею ' + c[0] + ', морем ' + c[1] : '';
+      }
+      if (home) return RU ? 'Со страницы: главная' : 'Зі сторінки: головна';
+      var h = document.querySelector('h1'), on = [].map.call(document.querySelectorAll('#tabs a.on, #fp .chip.on'), function (x) { return x.textContent.trim(); });
+      return ((RU ? 'Со страницы: ' : 'Зі сторінки: ') + (h ? h.textContent.trim() : P) + (on.length ? ' (' + on.join(', ') + ')' : '')).slice(0, 300);
     }
     f.addEventListener('submit', function (e) {
       e.preventDefault(); er.textContent = '';
       if (item) item.l = picked();
-      var name = fN.value.trim(), phone = fP.value.trim(), dg = phone.replace(/\D/g, '');
+      var name = fN.value.trim(), phone = fP.value.trim(), dg = phone.replace(/\D/g, ''), msg = from();
       if (!name) { er.textContent = T.eName; fN.focus(); return; }
       if (dg.length < 9 || dg.length > 15) { er.textContent = T.ePhone; fP.focus(); return; }
       b.disabled = true; b.textContent = T.sending;
       try { localStorage.setItem('accLead', JSON.stringify({ name: name, phone: phone })); } catch (_) {}
-      var rid = window.accRid ? accRid.get([name, dg, VIA, item]) : '';   // та сама спроба ще раз, навіть після перезавантаження, не створить другої заявки
+      var rid = window.accRid ? accRid.get([name, dg, VIA, item, msg]) : '';   // та сама спроба ще раз, навіть після перезавантаження, не створить другої заявки
       leadUrl().then(function (u) {
         if (!u) throw 0;
         return fetch(u + '/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: name, phone: phone, via: VIA, msg: '', hp: fH.value, agree: 1, rid: rid, items: item ? [item] : [], page: location.href.slice(0, 200) }) });
+          body: JSON.stringify({ name: name, phone: phone, via: VIA, msg: msg, hp: fH.value, agree: 1, rid: rid, items: item ? [item] : [], page: location.href.slice(0, 200) }) });
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw (j.error || r.status); return j; });
       }).then(function (j) {

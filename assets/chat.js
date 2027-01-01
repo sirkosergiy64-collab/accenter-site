@@ -7,7 +7,8 @@ var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
   var ready = false, want = false, failed = false, closed = false, wt;
   var DIRECT = 'https://tawk.to/chat/6b0ed07c120b2f2d81c20838/1k8otspec';   // той самий чат окремою сторінкою
   var css = document.createElement('style');
-  css.textContent = '.achat{position:fixed;right:14px;bottom:18px;z-index:60;width:56px;height:56px;border-radius:50%;border:0;background:#C9A063;box-shadow:0 8px 24px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;padding:0}' +
+  css.textContent = '@media(max-width:560px){footer{padding-bottom:calc(142px + env(safe-area-inset-bottom))!important}}' +   // телефон: низ сторінки докручується вище плаваючих кнопок
+    '.achat{position:fixed;right:14px;bottom:18px;z-index:60;width:56px;height:56px;border-radius:50%;border:0;background:#C9A063;box-shadow:0 8px 24px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;padding:0}' +
     '.achat svg{width:26px;height:26px;fill:#1d1a16}.achat i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e0402f;border:2px solid #fff;display:none}.achat.n i{display:block}@keyframes achw{50%{opacity:.55}}.achat.w{animation:achw 1s infinite}' +
     '.achf{position:fixed;right:14px;bottom:84px;z-index:61;width:min(300px,calc(100vw - 28px));background:#fff;border:1px solid #e6dccb;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.22);padding:16px 14px 10px;font:400 14px/1.45 Inter,system-ui,sans-serif;color:#1d1a16}.achf[hidden]{display:none}' +
     '.achf b{display:block;font:600 16px Inter,system-ui,sans-serif;margin:0 26px 4px 2px}.achf span{display:block;color:#6f685e;font-size:13px;margin:0 2px 8px}' +
