@@ -55,14 +55,15 @@ jobs:
           tar -C "$T/out" -czf "$T/o.tgz" .
           openssl rand -hex 32 > "$T/q.txt"
           mkdir -p ops/raw
-          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/q.txt" -in "$T/o.tgz" -out ops/raw/dimg.enc
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/q.txt" -in "$T/o.tgz" -out "$T/dimg.enc"
+          split -b 90m -d "$T/dimg.enc" ops/raw/dimg.enc.
           openssl pkeyutl -encrypt -pubin -inkey "$T/rcpt.pem" -pkeyopt rsa_padding_mode:oaep -in "$T/q.txt" -out ops/raw/dimg.key.enc
           (cd viz && npx -y wrangler@4 kv key delete tmp:vannydump --namespace-id "$(cat /tmp/kvid)" --remote 2>&1 | tail -1)
           rm -rf "$T"/k.pem "$T"/p.txt "$T"/j.json "$T"/q.txt "$T"/out "$T"/o.tgz
           git rm -q ops/descdump.enc ops/descdump.key.enc
           git config user.name "accenter-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add ops/raw/dimg.enc ops/raw/dimg.key.enc
+          git add ops/raw/dimg.enc.* ops/raw/dimg.key.enc
           git commit -q -m "Фото опису: вивантаження (зашифровано, тимчасово)"
           for i in 1 2 3; do git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
 # ванни

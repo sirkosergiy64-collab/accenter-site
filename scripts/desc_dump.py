@@ -49,6 +49,8 @@ def work(t):
         if p.height < 60:
             continue
         b = io.BytesIO(); p.save(b, 'JPEG', quality=80, optimize=True); parts.append(b.getvalue())
+    if CFG.get('noocr'):
+        return a, i, parts, ''
     try:
         txt = pytesseract.image_to_string(im, lang='chi_sim+eng', config='--psm 6')
     except Exception:
