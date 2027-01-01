@@ -328,7 +328,7 @@ T['усі моделі каталогу: останній розмір і кол
 };
 
 T['усі моделі каталогу: заявка з картки'] = async () => {   // кожна картка відкривається, форму надіслано без дотику до розміру; моделі з одним розміром ще раз з останнім кольором
-  const one = (d) => d.p.length === 1, J = DATA.flatMap((d) => [[d, 0], ...(one(d) && d.o.length > 1 ? [[d, d.o.length - 1]] : [])]), bad = [], Q = [...J]; let n1 = 0, done = 0;
+  const one = (d) => d.p.length === 1, J = DATA.flatMap((d) => [[d, 0], ...(one(d) && d.o.length > 1 ? [[d, Math.min(d.o.length, 12) - 1]] : [])]), bad = [], Q = [...J]; let n1 = 0, done = 0;   // на картці щонайбільше 12 кнопок кольору (products.py)
   await Promise.all([...Array(6)].map(async () => {
     const p = await client(); let got; await p.route(/\.(jpg|png|webp|svg|mp4)(\?|$)/, (r) => r.abort());
     await p.route(/workers\.dev\/lead$/, (r) => { const q = r.request(); if (q.method() === 'POST') got = JSON.parse(q.postData()); return r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, contentType: MIME.json, body: '{"ok":1,"id":"w-1"}' }); });
