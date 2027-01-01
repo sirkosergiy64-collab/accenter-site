@@ -181,7 +181,7 @@ def gallery(d):
     if not k:
         return f'<img src="/catalog/img/{a}.jpg?v={d.get("iv","")}" alt="{esc(n)}" width="400" height="400">'
     srcs = [gsrc(d, i) for i in range(1, k + 1)]
-    big = ''.join(f'<img src="{s}" alt="{esc(n)} — фото {i}" width="800" height="800"{"" if i == 1 else " loading=\"lazy\""}>' for i, s in enumerate(srcs, 1))
+    big = ''.join(f'<img src="{s}" alt="{esc(n)} — фото {i}" width="800" height="800"{" fetchpriority=\"high\"" if i == 1 else " loading=\"lazy\""}>' for i, s in enumerate(srcs, 1))
     th = ''.join(f'<img src="{s}" alt="" loading="lazy"{" class=\"on\"" if i == 1 else ""}>' for i, s in enumerate(srcs, 1))
     return f'<div class="gal"><div class="gs">{big}</div><span class="gn">1 / {k}</span><button class="gb l" aria-label="Попереднє фото">‹</button><button class="gb r" aria-label="Наступне фото">›</button></div><div class="gt">{th}</div>{GJS}'
 
@@ -251,7 +251,7 @@ ADV = {'Перголи й альтанки': 70}
 INFO_TABS = ('<section class="itb" aria-label="Доставка, оплата, повернення">'
  '<input type="radio" name="itb" id="it1" checked><input type="radio" name="itb" id="it2"><input type="radio" name="itb" id="it3">'
  '<div class="itn"><label for="it1">Доставка</label><label for="it2">Оплата</label><label for="it3">Повернення</label></div>'
- '<div class="itp p1"><p>Ціна на картці — під ключ: виготовлення, доставка з Китаю до Львова, розмитнення й упаковка.</p>'
+ '<div class="itp p1"><p>Ціна на картці — під ключ: виготовлення, доставка з Китаю до Львова й упаковка.</p>'
  '<ul><li><b>Залізницею</b> — 30–40 днів у дорозі.</li><li><b>Морем</b> — 2–2,5 місяця, дешевше.</li>'
  '<li>По Україні — Нова пошта або інший перевізник, за його тарифом. Підйом на поверх замовляється в перевізника окремо.</li>'
  '<li>Обробка замовлення — зазвичай до 3 тижнів: виготовлення на фабриці, доставка на наш склад у Гуанчжоу, перевірка й пакування. Після цього меблі їдуть до Львова.</li></ul>'
@@ -274,10 +274,18 @@ INFO_TABS = ('<section class="itb" aria-label="Доставка, оплата, �
  '.itp p{margin:0 0 8px}.itp ul{margin:0 0 10px;padding-left:18px}.itp li{margin:0 0 6px}.itp a{font-weight:600;color:#7a5c25;text-decoration:none}</style>')
 
 
+def rug_term(d):
+    # частину килимів фабрика робить 20–25 днів, зі складом і перевіркою це близько 4 тижнів (01.01.2027)
+    slow = d.get('c') == 'Килими' and any(k == 'Виготовлення' and '25' in v for k, v in d.get('sp', []))
+    return 'близько 4 тижнів' if slow else 'до 3 тижнів'
+
 def info_tabs(d):
     v = ADV.get(d.get('c'), 50)
     w = {'perholy': 'перголу', 'altanky': 'альтанку'}.get(d.get('sc'), 'килим' if d.get('c') == 'Килими' else 'диван')
-    return INFO_TABS.replace('виробляти диван без авансу', f'виробляти {w} без авансу').replace('<b>50% передоплата</b>', f'<b>{v}% передоплата</b>').replace('<b>Решта 50%</b>', f'<b>Решта {100 - v}%</b>')
+    tabs = INFO_TABS
+    if d.get('c') == 'Килими':
+        tabs = tabs.replace('зазвичай до 3 тижнів', rug_term(d)).replace('Після цього меблі їдуть', 'Після цього килим їде').replace('коли меблі прибули', 'коли килим прибув')
+    return tabs.replace('виробляти диван без авансу', f'виробляти {w} без авансу').replace('<b>50% передоплата</b>', f'<b>{v}% передоплата</b>').replace('<b>Решта 50%</b>', f'<b>Решта {100 - v}%</b>')
 
 # Фабричні коди (артикул, модель, номер сертифіката) на сайт не виводимо: за ними легко знайти фабрику (23.12.2026)
 HIDE_SP = {'артикул', 'модель', 'моделі', 'номер сертифіката', 'номер сертифіката 3c'}
@@ -379,7 +387,7 @@ def page(d, rel):
    {'<a href="#vidguk" style="display:inline-block;margin:0 0 12px;padding:6px 12px;border-radius:99px;background:#1d1a16;color:#EEE8DC;font:600 13px Inter,sans-serif;text-decoration:none">▶ Відео-відгук: модель уже в інтер’єрі</a>' if any(it.get('a') == a for r in RV for it in r.get('items', [])) else ''}
    {f'<p class="ds">{esc(d["d"])}</p>' if d.get('d') else ''}
    {f'<p style="margin:0 0 16px;line-height:1.6;color:#4a453e">{esc(d["x"])}</p>' if d.get('x') else ''}
-   {sel}<table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else ('<th>Залізницею<br><small>30–40 днів</small></th><th>Морем<br><small>2–2,5 місяця</small></th>' if sea else '<th>Ціна з доставкою в Україну</th>')}</tr></thead><tbody>{rows}</tbody></table>
+   {sel}{'<p class="ptm" style="margin:0 0 10px;font-size:14px;line-height:1.5;color:#5c564d">Під замовлення: до 3 тижнів виготовлення й перевірка, потім дорога залізницею 30–40 днів або морем 2–2,5 місяця.</p>'.replace('до 3 тижнів', rug_term(d)) if sea and not nop else ''}<table class="t"><thead><tr><th>Розмір</th>{'<th colspan="3" style="text-align:right">Ціна</th>' if nop else ('<th>Залізницею</th><th>Морем</th>' if sea else '<th>Ціна з доставкою в Україну</th>')}</tr></thead><tbody>{rows}</tbody></table>
    {'<p class="sn">Вартість і термін виготовлення назве менеджер — напишіть нам, розрахуємо з доставкою.</p>' if nop else ''}
    {kv}
    <style>.cta{{gap:10px}}.cta .mfav{{background:var(--gold);color:#1d1a16;border:0;min-height:50px;padding:0 26px;border-radius:99px;font:600 15px Inter,sans-serif;cursor:pointer;flex:1 1 180px}}.cta .mfav.on{{background:#e9dcc4}}.ctc{{position:relative;flex:0 0 auto}}.ctb{{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:99px;border:1px solid var(--gold);background:transparent;color:#94723e;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}}.ctb svg{{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}}.ctm{{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:230px;background:#fff;border:1px solid #e6dccb;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column}}.ctm[hidden]{{display:none}}.ctm a{{display:block;padding:12px 14px;border-radius:10px;color:#1d1a16;text-decoration:none;font:500 15px Inter,sans-serif}}.ctm a:hover{{background:#f5efe4}}.ctm a small{{display:block;color:#8a8073;font-size:12.5px;margin-top:2px}}.cta2{{display:flex;gap:18px;margin:4px 0 0}}.cta2 button{{background:none;border:0;padding:6px 0;color:#94723e;font:500 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}}</style><div class="cta"><button class="mfav" data-a="{a}" type="button">+ У кошик</button><div class="ctc"><a class="ctb" href="tel:+380735058504"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-1.8 1.3a11 11 0 0 0 6.5 6.5l1.3-1.8 4 1.3v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>Подзвонити</a></div></div><div class="cta2"><button class="mpdf" type="button">Специфікація PDF</button><button class="msh" type="button" onclick="(function(){{var u=location.href.split('#')[0],t=document.title;if(navigator.share){{navigator.share({{title:t,url:u}}).catch(function(){{}})}}else{{navigator.clipboard&&navigator.clipboard.writeText(u);alert('Посилання скопійовано')}}}})()">Поділитися</button></div><div class="pdfc" hidden><span>Специфікація для клієнта або агенції:</span><button type="button" class="wp">З цінами</button><button type="button" class="np">Без цін</button><span style="flex-basis:100%">Відкриється друк — оберіть «Зберегти як PDF».</span></div><script>document.addEventListener('click',function(e){{var c=document.querySelector('.ctc');if(c&&!c.contains(e.target)){{var m=c.querySelector('.ctm');if(m&&!m.hidden){{m.hidden=true;c.querySelector('.ctb').setAttribute('aria-expanded','false')}}}}}})</script>{FJS}

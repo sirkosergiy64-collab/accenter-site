@@ -147,7 +147,7 @@ def page(cat, slug, h1, kw, where, sub=None):
     for k, d in enumerate(items):
         pr = duo(d)
         cards.append(
-            f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="{"eager" if k < 6 else "lazy"}" width="400" height="400">'
+            f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="{"eager" if k < 6 else "lazy"}"{" fetchpriority=\"high\"" if k == 0 else ""} width="400" height="400">'
             f'<div class="ti"><span class="art">{esc(d["a"])}</span><h2>{esc(d["n"])}</h2><b class="tp">{pr}</b></div></a></article>')
     ld = {
         '@context': 'https://schema.org', '@type': 'ItemList', 'name': h1,
