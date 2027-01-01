@@ -115,8 +115,9 @@ KOMSUB = [('klasychni', 'Класичні', 'Класичні комоди')]
 # підсторінки, які відбирають моделі за стилем (поле st), а не за підкатегорією sc
 STSUB = {('Комоди', 'klasychni'): {'Класика', 'Неокласика'}, ('Сантехніка', 'kolorovi'): set()}
 KOLIR = {'Червоний', 'Рожевий', 'Жовтий', 'Зелений', 'Синій', 'Теракотовий'}
+MARMUR = {'VN-01019', 'VN-01020', 'VN-01021', 'VN-01029', 'VN-01030', 'VN-01032'}   # малюнок під мармур, не однотонні
 def kolorova(d):   # кольорова ванна зі штучного каменю чи прозорої смоли: нові потрапляють сюди самі, за полем cl
-    return (d['n'].startswith('Ванна') and d.get('sc') in ('vanny', 'smola') and not re.search('акрил|травертин', ' '.join(d.get('m') or []).lower())
+    return (d['a'] not in MARMUR and d['n'].startswith('Ванна') and d.get('sc') in ('vanny', 'smola') and not re.search('акрил|травертин', ' '.join(d.get('m') or []).lower())
             and (d['sc'] == 'smola' or bool(KOLIR & set(d.get('cl') or []))))
 def insub(d, cat, sub):
     if sub is None: return True
@@ -136,11 +137,13 @@ GTAG = open('scripts/gtag.html', encoding='utf-8').read()
 def page(cat, slug, h1, kw, where, sub=None):
     items = [d for d in D if d['c'] == cat and insub(d, cat, sub)]
     items.sort(key=lambda d: d['a'] not in PIN.get(cat, ()))  # закріплені моделі — першими
-    if sub == 'kolorovi': items.sort(key=lambda d: d.get('nw', ''), reverse=True)  # однотонні нові попереду
+    if sub == 'kolorovi':
+        items.sort(key=lambda d: d.get('nw', ''), reverse=True); items.sort(key=lambda d: d['sc'] == 'smola')   # матові однотонні, нижче прозора смола
     if not items: return None
     chips = lchips(sub, cat) if cat in SUBS else ''
     i = CATS.index(cat)
     mats = [m if m.isupper() or '/' in m else m.lower() for m in top(items, 'mt', 3)]
+    if sub == 'kolorovi': mats = ['штучний камінь', 'прозора смола']
     stys = [s.lower() for s in top(items, 's', 3)]
     lo = low(items)
     title = f'{kw} — ціни від {uah(lo)} | Accenter'
@@ -152,6 +155,8 @@ def page(cat, slug, h1, kw, where, sub=None):
     cards = []
     for k, d in enumerate(items):
         pr = duo(d)
+        if sub == 'kolorovi' and d['sc'] == 'smola' and k and items[k - 1]['sc'] != 'smola':
+            cards.append('<h2 class="gh" style="grid-column:1/-1;font:400 28px Lora,serif;margin:22px 0 4px">Прозора кольорова смола</h2>')
         cards.append(
             f'<article class="c t"><a class="tl" href="/catalog/m/{esc(d["a"])}/"><img src="/catalog/img/{esc(d["a"])}.jpg?v={d.get("iv","")}" alt="{esc(d["n"])}" loading="{"eager" if k < 6 else "lazy"}"{" fetchpriority=\"high\"" if k == 0 else ""} width="400" height="400">'
             f'<div class="ti"><span class="art">{esc(d["a"])}</span><h2>{esc(d["n"])}</h2><b class="tp">{pr}</b></div></a></article>')
