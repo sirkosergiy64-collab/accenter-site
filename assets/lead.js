@@ -143,7 +143,9 @@
     }
     /* розмір і колір, вибрані на картці (.vsel), ідуть у заявку, як із кошика */
     function picked() {
-      return [].map.call(document.querySelectorAll('.vsel button.on'), function (x) { return x.textContent.trim(); }).join(', ');
+      var v = [].map.call(document.querySelectorAll('.vsel button.on'), function (x) { return x.textContent.trim(); }), r = document.querySelectorAll('table.t tbody tr');
+      if (r.length === 1 && !document.querySelector('.vsel[data-k="i"]')) v.unshift(r[0].cells[0].textContent.trim());   // один розмір: кнопок нема, він стоїть у таблиці
+      return v.filter(Boolean).join(', ');
     }
     /* без товару менеджер має бачити, звідки людина пише: сторінка й вибрані в каталозі фільтри */
     function from() {
