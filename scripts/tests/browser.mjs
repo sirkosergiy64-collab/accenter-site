@@ -336,7 +336,7 @@ T['усі моделі каталогу: заявка з картки'] = async 
       const [d, k] = j; got = null;
       try {
         await p.goto(`${SITE}/catalog/m/${d.a}/`, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.querySelector('.alo') && !/\$\s?\d/.test(document.querySelector('table.t').textContent));
-        await p.evaluate((k) => { if (k) document.querySelectorAll('.vsel[data-k="c"] button')[k].click(); document.querySelector('.alo').click(); const f = document.querySelector('.alf'); f.elements.name.value = 'TEST усі'; f.elements.phone.value = '0501112233'; f.querySelector('.alb').click(); }, k);
+        await p.evaluate((k) => { if (k) document.querySelectorAll('.vsel[data-k="c"] button')[k].click(); document.querySelector('.alo').click(); const f = (s) => document.querySelector('.alf ' + s); f('[name=name]').value = 'TEST усі'; f('[name=phone]').value = '0501112233'; document.querySelector('.alb').click(); }, k);
         await p.waitForSelector('.alok:not([hidden])', { state: 'attached' });
       } catch (e) { bad.push([d.a, String(e.message).split('\n')[0]]); continue; }
       const it = got && got.items[0], l = [d.p[0][0], d.o.length > 1 ? d.o[k] : ''].filter(Boolean).join(', '), pr = (got ? got.msg : '').split(', морем').map(num), r = d.p[0][1], s = ((d.ps || [])[0] || [])[0];
