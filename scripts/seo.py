@@ -216,6 +216,9 @@ for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
     for _k, _n, _h in _SUB:
         _s = page(_c, f'{_b}/{_k}', _h, SUBKW.get(f'{_b}/{_k}', f'{_h}: ціни, фото, доставка в Україну'), SUBWHERE.get(f'{_b}/{_k}', 'у вітальню, спальню й кабінет'), _k)
         if _s: slugs.append(_s)
+import vitryna   # розділи-вітрини без товарів (килими): лише коли є фото
+for _s in ('kylymy',):
+    if vitryna.build(_s, globals()): slugs.append(_s)
 urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/kontakty/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/materialy/', '0.8'), ('/faq/', '0.6'), ('/vidguky/', '0.7'), ('/garantiya/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
 _keep = ''.join(re.findall(r'  <url><loc>[^<]*/(?:stil|materialy)/[^<]+</loc>.*?</url>\n', open(SM, encoding='utf-8').read())) if os.path.exists(SM) else ''  # сторінки стилів додає seo_styles.py: не губимо їх при перезапуску
 open(SM, 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
