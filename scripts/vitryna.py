@@ -70,7 +70,7 @@ def build(slug, S):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(h1)} — Accenter">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="{SITE}/{ph[0]}">
+<meta property="og:image" content="{SITE}/assets/cat/{slug}.jpg?v=2">
 <meta property="og:url" content="{u}">
 <link rel="icon" href="/assets/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
