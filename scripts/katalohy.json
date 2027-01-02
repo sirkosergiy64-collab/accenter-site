@@ -8,6 +8,7 @@
 {"uk": "Комоди із золотистим і сріблястим декором", "ru": "Комоды с золотистым и серебристым декором", "p": [302], "de": ["komody", "komody/klasychni"]},
 {"uk": "Комоди, консолі й шафи", "ru": "Комоды, консоли и шкафы", "p": [309, 310], "de": ["komody", "komody/klasychni", "bufety", "shafy-vitryny:2"]},
 {"uk": "Комоди, тумби й високі шафи", "ru": "Комоды, тумбы и высокие шкафы", "p": [320], "de": ["komody", "komody/klasychni", "bufety", "shafy-vitryny"]},
+{"uk": "Корпусні меблі в ретростилі", "ru": "Корпусная мебель в ретростиле", "p": [375, 376, 377, 378], "de": ["komody", "bufety:1,2,3", "shafy-vitryny", "tv-tumby", "tualetni-stolyky", "zhurnalni-stoly:1,3,4"]},
 {"uk": "Травертин і дерево: столи, консолі, тумби", "ru": "Травертин и дерево: столы, консоли, тумбы", "p": [301], "de": ["zhurnalni-stoly", "obidni-stoly", "prystavni-stolyky", "bufety", "tv-tumby"]},
 {"uk": "Столики, ТВ-тумби й обідні групи", "ru": "Столики, ТВ-тумбы и обеденные группы", "p": [311, 312], "de": ["zhurnalni-stoly:1", "prystavni-stolyky:1", "obidni-stoly", "tv-tumby:1"]},
 {"uk": "Столики й консолі: фото із шоуруму", "ru": "Столики и консоли: фото из шоурума", "p": [305], "de": ["zhurnalni-stoly", "prystavni-stolyky", "bufety"]},
