@@ -1,0 +1,48 @@
+name: Знімки чернетки (тимчасово)
+on:
+  push:
+    branches: [kylymy-znimky-tmp]
+    paths: ['.github/workflows/znimky-tmp.yml']
+permissions:
+  contents: write
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --prefix /tmp/pw --no-audit --no-fund playwright@1.62.1 && cd /tmp/pw && npx playwright install --with-deps chromium
+      - run: |
+          (python3 -m http.server 8080 >/dev/null 2>&1 &) ; sleep 2
+          mkdir -p /tmp/shots; cat > /tmp/pw/s.mjs <<'J'
+          import { chromium } from 'playwright';
+          const B='http://localhost:8080',b=await chromium.launch(),O='/tmp/shots/',log=[];
+          for(const [d,o] of [['tel',{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}],['comp',{viewport:{width:1440,height:900}}]]){
+            const c=await b.newContext(o);await c.route(u=>!/localhost|fonts\.g/.test(u.host),r=>r.abort());
+            const p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(String(e).slice(0,150)));p.on('response',r=>{if(r.status()>=400)er.push(r.status()+' '+r.url().slice(0,120))});
+            await p.goto(B+'/catalog/kylymy/',{waitUntil:'load'});await p.waitForTimeout(2000);
+            const i=await p.evaluate(()=>({top:[...document.querySelectorAll('.vg button')].map(b=>{const r=b.getBoundingClientRect();return [b.querySelector('i').innerText,Math.round(r.top),Math.round(r.left)]}).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,6).map(x=>x[0]),w:document.documentElement.scrollWidth-innerWidth,h1:document.querySelector('h1')?.innerText,over:[...document.querySelectorAll('.vm li')].filter(l=>l.scrollWidth>l.clientWidth+1).length,zayavka:!!document.querySelector('#zayavka'),btn:document.querySelector('.vb')?.href,cart:document.querySelectorAll('.fav,.mfav,.hf').length,product:/"Product"/.test(document.documentElement.innerHTML)}));
+            await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=500){scrollTo(0,y);await new Promise(r=>setTimeout(r,80))}scrollTo(0,0)});await p.waitForTimeout(500);
+            await p.screenshot({path:O+d+'-vitryna.jpg',type:'jpeg',quality:82,fullPage:true});
+            await p.locator('.vg button').nth(1).click();await p.waitForTimeout(600);const z1=await p.locator('.vd p').textContent();await p.locator('.vd .r').click();await p.waitForTimeout(400);const z2=await p.locator('.vd p').textContent();
+            await p.screenshot({path:O+d+'-zbilsh.jpg',type:'jpeg',quality:80});await p.keyboard.press('Escape');const z3=await p.evaluate(()=>document.querySelector('.vd').open);
+            await p.locator('.vl').click();await p.waitForTimeout(700);const f=await p.locator('#zayavka form').isVisible();
+            await p.screenshot({path:O+d+'-zayavka.jpg',type:'jpeg',quality:80});
+            const pr=await p.evaluate(()=>[...document.querySelectorAll('.vm b')].map(x=>{const r=x.getBoundingClientRect(),l=x.closest('li').getBoundingClientRect();return [x.innerText,r.left>=l.left&&r.right<=l.right&&r.right<=innerWidth]}));
+            let mn='';if(d==='tel'){await p.evaluate(()=>scrollTo(0,0));await p.locator('.axb').click();await p.waitForTimeout(500);await p.locator('#axd summary',{hasText:'Декор і мистецтво'}).click();await p.waitForTimeout(400);mn=await p.locator('#axd a[href="/catalog/kylymy/"]').isVisible();await p.screenshot({path:O+'tel-meniu.jpg',type:'jpeg',quality:80});await p.locator('#axd a[href="/catalog/kylymy/"]').click();await p.waitForTimeout(1200);mn+=' '+p.url()}
+            await p.goto(B+'/',{waitUntil:'load'});const t=p.locator('a.cat[href="/catalog/kylymy/"]');await t.scrollIntoViewIfNeeded();await p.waitForTimeout(900);const tl=await t.isVisible()&&await t.locator('img').evaluate(x=>x.naturalWidth);await p.screenshot({path:O+d+'-golovna.jpg',type:'jpeg',quality:80});
+            await p.goto(B+'/dostavka/',{waitUntil:'load'});await p.waitForTimeout(800);const dw=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);await p.screenshot({path:O+d+'-dostavka.jpg',type:'jpeg',quality:80,fullPage:true});
+            log.push(JSON.stringify({d,...i,pr,z1,z2,z3,f,mn,tl,dw,er}));await c.close()}
+          await b.close();(await import('fs')).writeFileSync(O+'log.txt',log.join('\n'));
+          J
+          cd /tmp/pw && node s.mjs; cat /tmp/shots/log.txt
+      - if: always()
+        run: |
+          mkdir -p ops/raw/znimky && cp /tmp/shots/* ops/raw/znimky/ && git config user.name accenter-bot && git config user.email actions@users.noreply.github.com
+          git add ops/raw/znimky && git commit -qm "Знімки чернетки (тимчасово)" && git push -q origin HEAD:kylymy-znimky-tmp
+
+# 2027-01-01
+# 1798878487
