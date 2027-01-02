@@ -100,7 +100,7 @@ LSUB = [('lyustry', 'Люстри та підвіси', 'Дизайнерськ�
         ('bra', 'Бра', 'Дизайнерські бра'), ('nastilni', 'Настільні лампи', 'Дизайнерські настільні лампи'), ('nichnyky', 'Нічники', 'Дизайнерські нічники')]
 KSUB = [('ofisni', 'Офісні крісла', 'Дизайнерські офісні крісла'), ('dlia-vidpochynku', 'Крісла для відпочинку', 'Лаунж-крісла для відпочинку'),
         ('obidni', 'Обідні крісла', 'Обідні крісла та стільці')]
-INTRO = {'santekhnika/kolorovi': 'Тут зібрані ванни, у яких головний колір: масляний жовтий, пильна троянда, м’ятний, оливковий, бірюзовий, винний. Є матові зі штучного каменю, одного тону зовні й усередині або зі світлою чашею, і прозорі з кольорової смоли. Акрилових тут немає. До прозорої ванни можна взяти умивальник у тому самому кольорі, готові пари зібрані в розділі «Комплекти в колір».',
+INTRO = {'santekhnika/kolorovi': 'Тут зібрані ванни, у яких головний колір: пильна троянда, м’ятний, персиковий, кремовий, оливковий, бірюзовий, лимонний, винний. Є матові зі штучного каменю, одного тону зовні й усередині або зі світлою чашею, і прозорі з кольорової смоли. Акрилових тут немає. До прозорої ванни можна взяти умивальник у тому самому кольорі, готові пари зібрані в розділі «Комплекти в колір».',
          'santekhnika/komplekty': 'Ванна й умивальник з однієї прозорої смоли та в одному кольорі. Ціна комплекту дорівнює сумі двох речей, тому кожну можна взяти й окремо.',
          'komody': 'У каталозі є сучасні, мінімалістичні та класичні комоди. Класичні моделі з вигнутими фасадами, різьбленням, ручним розписом, золоченням і перламутровою мушлею зібрані в добірці «Класичні комоди».',
          'komody/klasychni': 'Класичний комод пасує до спальні чи вітальні в класичному стилі або в неокласиці. Тут зібрані моделі з вигнутими фасадами, різьбленим карнизом, канелюрами, ручним розписом і сусальним золотом, а також комоди з фасадами з натуральної перламутрової мушлі. Кожен комод виготовляємо під замовлення.',
@@ -116,9 +116,13 @@ KOMSUB = [('klasychni', 'Класичні', 'Класичні комоди')]
 STSUB = {('Комоди', 'klasychni'): {'Класика', 'Неокласика'}, ('Сантехніка', 'kolorovi'): set()}
 KOLIR = {'Червоний', 'Рожевий', 'Жовтий', 'Зелений', 'Синій', 'Теракотовий'}
 MARMUR = {'VN-01019', 'VN-01020', 'VN-01021', 'VN-01029', 'VN-01030', 'VN-01032'}   # малюнок під мармур, не однотонні
+BEZVAGY = {'VN-01044', 'VN-01045', 'VN-01046', 'VN-01047', 'VN-01048'}   # вага ще не підтверджена
 def kolorova(d):   # кольорова ванна зі штучного каменю чи прозорої смоли: нові потрапляють сюди самі, за полем cl
-    return (d['a'] not in MARMUR and d['n'].startswith('Ванна') and d.get('sc') in ('vanny', 'smola') and not re.search('акрил|травертин', ' '.join(d.get('m') or []).lower())
+    return (d['a'] not in MARMUR | BEZVAGY and d['n'].startswith('Ванна') and d.get('sc') in ('vanny', 'smola') and not re.search('акрил|травертин', ' '.join(d.get('m') or []).lower())
             and (d['sc'] == 'smola' or bool(KOLIR & set(d.get('cl') or []))))
+def barvy(d):   # де біла й кольорова мають різну ціну, у кольорових показуємо ціну кольорової
+    k = [i for i, r in enumerate(d['p']) if 'кольорова' in r[0]]
+    return {**d, 'p': [d['p'][i] for i in k], 'ps': [d['ps'][i] for i in k]} if k and d.get('ps') else d
 def insub(d, cat, sub):
     if sub is None: return True
     if (cat, sub) == ('Сантехніка', 'kolorovi'): return kolorova(d)
@@ -136,6 +140,7 @@ GTAG = open('scripts/gtag.html', encoding='utf-8').read()
 
 def page(cat, slug, h1, kw, where, sub=None):
     items = [d for d in D if d['c'] == cat and insub(d, cat, sub)]
+    if sub == 'kolorovi': items = [barvy(d) for d in items]
     items.sort(key=lambda d: d['a'] not in PIN.get(cat, ()))  # закріплені моделі — першими
     if sub == 'kolorovi':
         items.sort(key=lambda d: d.get('nw', ''), reverse=True); items.sort(key=lambda d: d['sc'] == 'smola')   # матові однотонні, нижче прозора смола
@@ -230,6 +235,9 @@ for _c, (_b, _SUB) in SUBS.items():   # підкатегорії
     for _k, _n, _h in _SUB:
         _s = page(_c, f'{_b}/{_k}', _h, SUBKW.get(f'{_b}/{_k}', f'{_h}: ціни, фото, доставка в Україну'), SUBWHERE.get(f'{_b}/{_k}', 'у вітальню, спальню й кабінет'), _k)
         if _s: slugs.append(_s)
+import vitryna   # розділи-вітрини без товарів (килими): лише коли є фото
+for _s in ('kylymy',):
+    if vitryna.build(_s, globals()): slugs.append(_s)
 urls = [('/', '1.0'), ('/catalog/', '0.9'), ('/designers/', '0.8'), ('/dostavka/', '0.8'), ('/perevirka/', '0.7'), ('/pro-nas/', '0.7'), ('/kontakty/', '0.7'), ('/fabryky/', '0.7'), ('/interier/', '0.7'), ('/stil/', '0.8'), ('/materialy/', '0.8'), ('/faq/', '0.6'), ('/vidguky/', '0.7'), ('/garantiya/', '0.6')] + [(f'/catalog/{s}/', '0.8') for s in slugs]
 _keep = ''.join(re.findall(r'  <url><loc>[^<]*/(?:stil|materialy)/[^<]+</loc>.*?</url>\n', open(SM, encoding='utf-8').read())) if os.path.exists(SM) else ''  # сторінки стилів додає seo_styles.py: не губимо їх при перезапуску
 open(SM, 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -237,3 +245,4 @@ open(SM, 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 print('pages:', slugs)
 import seo_ru  # російські версії головних категорій (/ru/) і hreflang на українських — після запису сторінок і sitemap
+import katalohy  # кнопка «Подивитись каталог» (Telegram) з scripts/katalohy.json
