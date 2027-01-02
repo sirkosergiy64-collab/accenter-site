@@ -4,6 +4,8 @@ import json, os, re, html, shutil
 from urllib.parse import quote
 import sys as _s0; _s0.path.insert(0, 'scripts')
 from uah import uah, uah_n
+from telegram_catalogs import load_registry, telegram_catalog_block
+TELEGRAM_CATALOGS = load_registry()
 SM = 'ops/sitemap_all.xml'  # робочий список усіх адрес; sitemap.xml і його частини будує scripts/sitemaps.py
 
 SITE = 'https://accenter.agency'
@@ -393,7 +395,7 @@ def page(d, rel):
  {real_block(d)}
  {video_block(d)}
  {LBJS}
- {decor_block(d)}
+ {decor_block(d)}{telegram_catalog_block(d, TELEGRAM_CATALOGS)}
  {f'<section class="more"><h2>Схожі моделі</h2><div class="grid">{relh}</div></section>' if rel else ''}
  <div id="mfeed" data-c="{esc(cat)}" data-a="{esc(a)}"></div><script src="/assets/more.js?v=1" defer></script>
 </main>
