@@ -226,3 +226,4 @@ open(SM, 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 print('pages:', slugs)
 import seo_ru  # російські версії головних категорій (/ru/) і hreflang на українських — після запису сторінок і sitemap
+import katalohy  # кнопка «Подивитись каталог» (Telegram) з scripts/katalohy.json
